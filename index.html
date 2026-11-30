@@ -825,6 +825,16 @@ body.print-sizing .sw-pend{display:none}
 .acct-col{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .acct-col .btn{min-height:44px}
 .acct-col .btn[disabled]{opacity:.5}
+.staff-left-btn{display:block;width:100%;margin-top:12px}
+.codes-cur{margin:4px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:14px}
+.codes-store{font-size:12px;color:#888;margin-bottom:2px}
+.codes-row{display:flex;align-items:baseline;gap:8px;padding:2px 0}
+.codes-row span{flex:0 0 auto;font-size:12px;color:#888}
+.codes-row b{word-break:break-all}
+.codes-acts{margin-top:0}
+.codes-join{display:flex;gap:8px;align-items:stretch}
+.codes-join .txt{flex:1;min-width:0;margin:0}
+.codes-join .btn{flex:0 0 auto}
 .acct-code{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:2px 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:13px}
 .acct-code span,.acct-code small{color:#777}
 .acct-code b{font-size:14px;word-break:break-all}
@@ -1621,14 +1631,14 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
   </div>
 </div>
 
-<!-- 已隱藏人員（離職管理） -->
+<!-- 離職人員（從「＋ 人員」開啟） -->
 <div class="overlay" id="ovHidden">
   <div class="modal">
-    <div class="m-title">已隱藏人員</div>
+    <div class="m-title">離職人員</div>
     <div class="small-note">離職人員保留於此，歷史班表不受影響。可完全刪除，或復原至人員清單。</div>
     <div id="hiddenListBody" style="max-height:50vh;overflow-y:auto;margin-top:8px"></div>
     <div class="m-actions">
-      <button class="btn" id="btnCloseHidden">關閉</button>
+      <button class="btn" id="btnCloseHidden">返回</button>
     </div>
   </div>
 </div>
@@ -1638,6 +1648,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
   <div class="modal">
     <div class="m-title">人員</div>
     <div id="staffListBody" style="max-height:55vh;overflow-y:auto"></div>
+    <button class="btn staff-left-btn" id="btnStaffLeft">離職人員</button>
     <div class="m-actions">
       <button class="btn primary" id="btnAddNewStaff">＋ 新增人員</button>
       <button class="btn" id="btnCloseStaffList">關閉</button>
@@ -1960,15 +1971,25 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 <!-- 建立／管理主管代碼 選擇器 -->
 
 
-<!-- 複製代碼 選擇器 -->
-<div class="overlay" id="ovCopyChoice">
+<!-- 代碼：目前的代碼、複製、加入現有代碼、建立新店家（「⋯」→「代碼」） -->
+<div class="overlay" id="ovCodes">
   <div class="modal">
-    <div class="m-title">複製代碼</div>
+    <div class="m-title">代碼</div>
+    <div class="codes-cur" id="codesCur"></div>
+    <div id="codesCopyWrap">
+      <div class="sec-label">複製</div>
+      <div class="m-actions codes-acts" style="flex-direction:column">
+        <button class="btn" id="btnCopyChoiceStore">複製主管代碼</button>
+        <button class="btn" id="btnCopyChoiceView">複製夥伴代碼</button>
+        <button class="btn" id="btnCopyChoiceInvite">複製邀請訊息（LINE 用）</button>
+      </div>
+    </div>
+    <div class="sec-label">加入現有代碼</div>
+    <div class="codes-join"><input class="txt" id="codesJoinIn" placeholder="輸入主管代碼或夥伴代碼" autocapitalize="off" autocorrect="off"><button class="btn primary" id="btnCodesJoin">加入</button></div>
+    <div class="small-note" id="codesJoinNote" style="margin-top:6px"></div>
     <div class="m-actions" style="flex-direction:column">
-      <button class="btn primary" id="btnCopyChoiceStore">複製主管代碼</button>
-      <button class="btn" id="btnCopyChoiceView">複製夥伴代碼</button>
-      <button class="btn" id="btnCopyChoiceInvite">複製邀請訊息（LINE 用）</button>
-      <button class="btn" id="btnCloseCopyChoice">取消</button>
+      <button class="btn" id="btnOpenHub">建立新店家</button>
+      <button class="btn" id="btnCloseCodes">關閉</button>
     </div>
   </div>
 </div>
@@ -2334,13 +2355,10 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="small-note" id="cloudInfo" style="margin:6px 0 12px;font-size:13px;color:#555"></div>
     <div class="m-actions" style="flex-direction:column">
       <button class="btn" id="btnAcct" style="display:none">帳號</button>
-      <button class="btn" id="btnOpenJoin">加入現有代碼</button>
-      <button class="btn" id="btnCopyMenu">複製代碼</button>
-      <button class="btn" id="btnOpenHub">建立新店家</button>
+      <button class="btn" id="btnCodes">代碼</button>
       <button class="btn" id="btnExportMenu">匯出或備份</button>
       <button class="btn" id="btnImport">載入備份</button>
       <button class="btn" id="btnOpenAdmin">後台設定</button>
-      <button class="btn" id="btnHiddenStaff">已隱藏人員</button>
       <input type="file" id="fileImport" accept=".json" style="display:none">
       <button class="btn" id="btnCloseMore">關閉</button>
     </div>
@@ -2545,7 +2563,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li class="view-only">主管發布或更新班表時，工具列的 🔔 出現紅點，開啟 App 時也會跳出通知；點 🔔 可查看發布的日期，更新時分兩種列出：<b>新排</b>＝原本未排的格子排上了；<b>異動</b>＝原本已有標示的格子有更改（包含改回未排）。點選即切換到該月份。尚未發布的月份顯示「尚未發布」。已封存的年份也可以選擇查看。</li>
       <li>有新版本時，打開 App 或切回 App 會自動更新；排班中或視窗開著時，等鎖定、關閉後才更新。</li>
       <li>本頁最上方的「📲 安裝到手機」：Android 與 iPhone／iPad 的安裝步驟示意圖；Android 的 Chrome 可直接按「直接安裝」。安裝後由主畫面的「我的班表」圖示開啟。</li>
-      <li>LINE 內建的瀏覽器無法安裝，代碼也不會保留到手機的瀏覽器。從 LINE 點網址時會自動改用預設瀏覽器開啟；仍在 LINE 內時，畫面上方會提示改用「以預設瀏覽器開啟」。<span class="edit-only">傳網址給夥伴時，可用「⋯ → 複製代碼 → 複製邀請訊息（LINE 用）」，網址與夥伴代碼一起複製。</span></li>
+      <li>LINE 內建的瀏覽器無法安裝，代碼也不會保留到手機的瀏覽器。從 LINE 點網址時會自動改用預設瀏覽器開啟；仍在 LINE 內時，畫面上方會提示改用「以預設瀏覽器開啟」。<span class="edit-only">傳網址給夥伴時，可用「⋯ → 代碼 → 複製邀請訊息（LINE 用）」，網址與夥伴代碼一起複製。</span></li>
       <li>App 啟動或下拉重整時會播開啟動畫，點一下畫面可跳過。從其他 App 切回來不會重播，畫面維持在原本的位置。</li>
       <li>啟動或下拉重整時，表格從最上面開始。看的是本月時，左右自動捲動，讓今天出現在畫面中；其他月份從 1 號開始。整個月份一次放得下時（例如電腦的大螢幕）不捲動。</li>
     </ul>
@@ -2581,7 +2599,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <ul class="hul">
         <li><b>離職</b>　點名字 →「離職」。可先填<b>最後上班日</b>：那天之後自動畫紅線，同月已排的班也一併改為紅線，取消預定離職或改日期時恢復原本的排班（紅線同樣優先算成月休），下個月起不再出現在班表，該月戰績附上道別卡；日期可隨時修改或取消。自動畫的紅線不能直接清除，要改請回到「離職」修改日期。</li>
         <li>不填日期則自操作當下所在的月份起直接離職，該月之前的班表與姓名均不受影響。</li>
-        <li>離職後移出該月名單，可於「⋯」選單的「已隱藏人員」查看離職月份、復原或完全刪除。</li>
+        <li>離職後移出該月名單，可於「＋ 人員」下方的「離職人員」查看離職月份、復原或完全刪除。</li>
         <li><b>刪除</b>　清除所有紀錄，僅適用於輸入錯誤的情況。</li>
         <li>開關用於決定該員本月是否列入排班。</li>
         <li><b>到職年月</b>　選填。僅用於戰績道別卡的年資計算，不影響排班、時數與任何檢查。</li>
@@ -6549,6 +6567,7 @@ document.getElementById('btnStaff').addEventListener('click',()=>{
 });
 function renderStaffList(){
   const box=document.getElementById('staffListBody');
+  {const n=staffLeftList().length;document.getElementById('btnStaffLeft').textContent='離職人員'+(n?'（'+n+'）':'')}
   const visible=state.staff.filter(s=>!s.hidden&&!staffGoneIn(s,state.y,state.m));
   if(!visible.length){box.innerHTML='<div class="small-note">還沒有任何人員，按下方「新增人員」開始。</div>';return}
   const roster=monthData().roster||[];
@@ -6588,16 +6607,21 @@ document.getElementById('btnAddNewStaff').addEventListener('click',()=>{
   openStaff(null);
 });
 document.getElementById('btnCloseStaffList').addEventListener('click',()=>document.getElementById('ovStaffList').classList.remove('show'));
-document.getElementById('btnHiddenStaff').addEventListener('click',()=>{
-  document.getElementById('ovMore').classList.remove('show');
+document.getElementById('btnStaffLeft').addEventListener('click',()=>{ // 「＋ 人員」→「離職人員」
+  document.getElementById('ovStaffList').classList.remove('show');
   renderHiddenList();
   document.getElementById('ovHidden').classList.add('show');
 });
-document.getElementById('btnCloseHidden').addEventListener('click',()=>document.getElementById('ovHidden').classList.remove('show'));
+document.getElementById('btnCloseHidden').addEventListener('click',()=>{ // 返回人員清單（復原的人員會出現在清單上）
+  document.getElementById('ovHidden').classList.remove('show');
+  renderStaffList();
+  document.getElementById('ovStaffList').classList.add('show');
+});
+function staffLeftList(){return state.staff.filter(s=>s.hidden||(s.leaveDate&&todayStr()>s.leaveDate))} // 離職人員：已移出，或已過最後上班日
 function renderHiddenList(){
   const box=document.getElementById('hiddenListBody');
-  const hidden=state.staff.filter(s=>s.hidden||(s.leaveDate&&todayStr()>s.leaveDate));
-  if(!hidden.length){box.innerHTML='<div class="small-note">目前沒有已隱藏（離職）的人員。</div>';return}
+  const hidden=staffLeftList();
+  if(!hidden.length){box.innerHTML='<div class="small-note">目前沒有離職人員。</div>';return}
   box.innerHTML=hidden.map(st=>
     '<div class="hidden-row" data-sid="'+st.id+'">'+
     '<span class="name-txt">'+esc(st.name)+(st.leaveDate?'<small class="c-fade" style="font-weight:400"> · '+esc(st.leaveDate.replace(/-/g,'/'))+' 離職</small>'
@@ -7051,7 +7075,7 @@ function resignNow(st){ // 沒填日期：從目前這個月起直接離職（�
   if(!confirm('將 '+st.name+' 從 '+state.y+' 年 '+state.m+' 月起設為離職？\n\n'+
       '· '+state.m+' 月之前的班表與姓名均不受影響\n'+
       '· 自 '+state.m+' 月起，姓名加註「（離）」\n'+
-      '· 同時移出本月名單，日後可於「⋯」選單的「已隱藏人員」復原'))return false;
+      '· 同時移出本月名單，日後可於「＋ 人員」的「離職人員」復原'))return false;
   const md=monthData();
   md.roster=md.roster.filter(id=>id!==st.id);
   st.leftYm=ym();   // 只記「從哪個月起離職」，姓名保持原樣，過去月份才不會被追溯標記
@@ -7175,9 +7199,11 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1（劃假上線那次為 000）。
    每次更新：APP_VERSION 改成「3.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151130.001';
+const APP_VERSION='4.1151130.002';
 const CHANGELOG=[
-  {v:'2026.11.30',ver:'4.1151130.001',add:[
+  {v:'2026.11.30',ver:'4.1151130.002',add:[
+    ['「⋯」的「加入現有代碼」「複製代碼」「建立新店家」合併為「代碼」：顯示目前的代碼，可複製、加入其他代碼或建立新店家。'],
+    ['「已隱藏人員」改名為「離職人員」，移至「＋ 人員」視窗下方。',1],
   ],fix:[
     ['開啟帳號驗證時，整份劃假紀錄與帳號選名字用的名單，只限主管與後台人員刪除或修改。',1],
     ['主管代碼在其他裝置被刪除或改名時，正在使用的主管裝置不再誤將夥伴帳號自動停用。',1],
@@ -7559,10 +7585,8 @@ document.getElementById('btnMore').addEventListener('click',()=>{
   document.getElementById('appVer').textContent='目前版本 '+APP_VERSION;
   document.getElementById('calStatus').textContent='行事曆來源：'+calSourceText();
   document.getElementById('cloudInfo').textContent=cloudStatus;
-  document.getElementById('btnCopyMenu').style.display=(storeCode||viewerMode)?'':'none';
   document.getElementById('btnImport').style.display=viewerMode?'none':'';
   document.getElementById('btnOpenAdmin').style.display=''; // 夥伴代碼也顯示：後台人員可從這裡登入後台
-  document.getElementById('btnHiddenStaff').style.display=viewerMode?'none':'';
   acctRefresh();
   document.getElementById('ovMore').classList.add('show');
 });
@@ -8020,7 +8044,8 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
      leave:()=>{document.getElementById('ovStaffList').classList.remove('show');if(tourStaffDemo())renderStaffList()},
      el:()=>tourShown($('#ovStaffList .modal')),h:'人員清單（預覽）',
      b:()=>(tourStaffDemo()?'目前尚無人員，以下以示範人員 <b>Rich</b>、<b>Amanda</b> 預覽。<br>':'')+'依正職、計時、支援分組，點選姓名進入編輯。<br>'+
-       '右側<b>開關</b>決定該員<b>本月是否排班</b>：請長假、留職停薪或支援結束時關閉即可，人員資料與其他月份不受影響。'},
+       '右側<b>開關</b>決定該員<b>本月是否排班</b>：請長假、留職停薪或支援結束時關閉即可，人員資料與其他月份不受影響。<br>'+
+       '下方<b>「離職人員」</b>列出已離職的人員，可復原或完全刪除。'},
     {enter:()=>tourStaffWith(()=>openStaff(null)),
      leave:()=>{document.getElementById('ovStaff').classList.remove('show');curStaffId=null},
      el:()=>tourShown($('#ovStaff .modal')),h:'新增人員（預覽）',
@@ -8031,7 +8056,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
      leave:()=>{document.getElementById('ovStaff').classList.remove('show');curStaffId=null},
      el:()=>(tourStaffDemo()||tourStaff0())?tourShown($('#ovStaff .modal')):null,h:'編輯人員（預覽）',
      b:()=>(tourStaffDemo()?'以示範人員 <b>Rich</b> 為例。':'')+'點選清單中的姓名開啟。可修改姓名、身分，或以<b>上移／下移</b>調整班表上的順序。<br>'+
-       '<b>離職</b>：可先填<b>最後上班日</b>，該日之後自動畫紅線，次月起自動移出；未填則自當月起直接移出，之後可於 ⋯ 的「已隱藏人員」復原。<br>'+
+       '<b>離職</b>：可先填<b>最後上班日</b>，該日之後自動畫紅線，次月起自動移出；未填則自當月起直接移出，之後可於「＋ 人員」下方的「離職人員」復原。<br>'+
        '<b>刪除</b>：僅用於輸入錯誤，該員所有月份的班表一併刪除。<br>月中到職者，以排班格子的「紅線」標出到職前的日子。'},
     {el:()=>tourShown($('#btnLeave')),h:'劃假管理',b:()=>'查看夥伴的劃假內容，並可<b>代為修改</b>；截止後的修改另列出截止前的劃法。<br>下方「⚙ 開放設定」可設定開放月份、截止日、截止後的候補，以及為新進夥伴<b>個別開放</b>。'+
       (full?'<br>下一步起依序介紹開放設定，以及夥伴的劃假畫面。':'<br>夥伴的劃假方式可於「？」的「🏖 劃假教學」以練習畫面查看；開放設定另有「⚙ 開放劃假教學」。')},
@@ -8040,11 +8065,11 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:'<b>幫夥伴登記</b>：夥伴已談好的換班，直接寫入班表並發布，雙方的 🔔 收到通知。<br><b>我要換班</b>：以自己綁定的名字申請。<br>夥伴的換班申請與開放設定，可於「？」的「🔁 換班教學」查看。'},
     {el:()=>tourShown($('#btnFilter')),h:'篩選日期',b:'僅顯示指定的日期範圍，例如 1～15 號；也可將該範圍存成<b>圖片</b>。'},
     {el:()=>tourShown($('#btnNotice')),h:'通知',b:()=>'有夥伴劃假或修改時，🔔 顯示'+RED('紅點')+'；點開可查看最近異動與各夥伴的備註。<br>換班申請'+(acctVerify()?'、帳號申請':'')+'也列於此，點選即可審核。'},
-    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'<b>複製代碼</b>：提供<b>夥伴代碼</b>給夥伴查看班表與劃假；主管代碼僅提供給共同排班的人。<br>'+
+    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'<b>代碼</b>：查看與複製代碼——<b>夥伴代碼</b>提供給夥伴查看班表與劃假，主管代碼僅提供給共同排班的人；也可加入現有代碼或建立新店家。<br>'+
       '<b>匯出或備份</b>：匯出 PDF／列印，或存成備份檔。<br><b>載入備份</b>：由備份檔還原。<br>'+
-      '<b>後台設定</b>：班段、人力規則、劃假、分段工時、發布、帳號驗證、換班、行事曆、更新日誌，以及換發夥伴代碼（需管理者帳號）。<br><b>已隱藏人員</b>：查看或復原已離職的人員。<br>'+
+      '<b>後台設定</b>：班段、人力規則、劃假、分段工時、發布、帳號驗證、換班、行事曆、更新日誌，以及換發夥伴代碼（需管理者帳號）。<br>'+
       (acctVerify()?'<b>帳號</b>：審核夥伴的帳號，並設定每個人是主管或夥伴；登出也在這裡。<br>':'')+
-      '<b>加入現有代碼</b>、<b>建立新店家</b>：切換門市或建立新的班表。<br>最下方顯示目前版本號。'},
+      '最下方顯示目前版本號。'},
     ...OT,
     {opt:1,el:()=>tourShown($('#btnReportTop')),h:'🏆 每月戰績',b:t=>(t?'<b>目前正在顯示。</b>':'')+
       '每月<b>倒數第二天至下月 3 號</b>，工具列出現金色「🏆 ○月戰績」按鈕，主管與夥伴皆可查看，其餘時間不顯示。<br>'+
@@ -8077,7 +8102,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'申請由其他夥伴代班，或與其他夥伴互換班別。'+swFlowText(normSwapCfg((state.config||{}).swap))+'<br>操作方式可於「？」的「🔁 換班教學」查看。'},
     {el:()=>tourShown($('#btnLook')),h:'外觀設定',b:'可調整字級、顏色與深色模式，僅影響本裝置。'},
     {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:()=>'主管發布或更新班表時，這裡出現紅點，開啟 App 時也會跳出通知。<br>點開可查看發布的日期，更新時分「新排」（原本未排的格子排上了）與「異動」（已排的格子有更改）列出，點選即切換到該月份。'+(normSwapCfg((state.config||{}).swap).on?'<br>跟自己有關的換班申請也列於此。':'')},
-    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:()=>(acctVerify()?'<b>帳號登入</b>：登入並綁定自己的名字，劃假、換班自動帶入；登出也在這裡。<br>':'')+'<b>匯出或備份</b>：將班表存成 PDF 或列印。<br><b>複製代碼</b>：複製夥伴代碼，提供給新進同事。<br><b>加入現有代碼</b>：切換至其他代碼，例如支援其他門市。<br><b>後台設定</b>：限管理者帳號。<br>最下方顯示目前版本號。'},
+    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:()=>(acctVerify()?'<b>帳號登入</b>：登入並綁定自己的名字，劃假、換班自動帶入；登出也在這裡。<br>':'')+'<b>匯出或備份</b>：將班表存成 PDF 或列印。<br><b>代碼</b>：複製夥伴代碼提供給新進同事，或加入其他代碼，例如支援其他門市。<br><b>後台設定</b>：限管理者帳號。<br>最下方顯示目前版本號。'},
     {opt:1,el:()=>tourShown($('#btnReportTop')),h:'🏆 每月戰績',b:t=>(t?'<b>目前正在顯示。</b>':'')+
       '每月<b>倒數第二天至下月 3 號</b>，工具列出現金色「🏆 ○月戰績」按鈕，其餘時間不顯示。<br>'+
       '內容為當月的小統計，例如開店與收班次數、最常同班的組合、人數最多的一天；期間首次開啟 App 時會詢問是否查看。'},
@@ -8429,17 +8454,31 @@ async function copyViewCode(){
   try{await navigator.clipboard.writeText(state.viewCode);alert('已複製夥伴代碼：'+state.viewCode+'\n\n拿到這組代碼的人只能查看班表，無法修改。')}
   catch(e){prompt('請手動複製夥伴代碼：',state.viewCode)}
 }
-document.getElementById('btnCopyMenu').addEventListener('click',()=>{
+function renderCodes(){ // 「代碼」視窗：目前的代碼（夥伴端只有夥伴代碼）、複製、加入、建立
+  const vc=viewerMode?storeCode:(state.viewCode||''),mc=!viewerMode&&storeCode?storeCode:'';
+  const row=(k,v)=>'<div class="codes-row"><span>'+k+'</span><b>'+esc(v)+'</b></div>';
+  const cur=document.getElementById('codesCur');
+  cur.innerHTML=(mc||vc)?(state.store?'<div class="codes-store">'+esc(state.store)+'</div>':'')+(mc?row('主管代碼',mc):'')+(vc?row('夥伴代碼',vc):'')
+    :'<div class="small-note">尚未連線雲端（僅存本機）。</div>';
+  document.getElementById('codesCopyWrap').style.display=(mc||vc)?'':'none';
+  document.getElementById('btnCopyChoiceStore').style.display=mc?'':'none';
+  document.getElementById('btnCopyChoiceView').style.display=vc?'':'none';
+  document.getElementById('btnCopyChoiceInvite').style.display=vc?'':'none';
+  document.getElementById('codesJoinIn').value='';
+  const n=document.getElementById('codesJoinNote');
+  n.textContent=authUser?'切換到其他代碼時，會先登出目前的帳號。':'';n.style.display=authUser?'':'none';
+}
+document.getElementById('btnCodes').addEventListener('click',()=>{
   document.getElementById('ovMore').classList.remove('show');
-  if(viewerMode){copyViewCode();return} // 檢視模式手上只有夥伴代碼，直接複製不用選
-  document.getElementById('ovCopyChoice').classList.add('show');
+  renderCodes();
+  document.getElementById('ovCodes').classList.add('show');
 });
 document.getElementById('btnCopyChoiceStore').addEventListener('click',()=>{
-  document.getElementById('ovCopyChoice').classList.remove('show');
+  document.getElementById('ovCodes').classList.remove('show');
   copyStoreCode();
 });
 document.getElementById('btnCopyChoiceView').addEventListener('click',()=>{
-  document.getElementById('ovCopyChoice').classList.remove('show');
+  document.getElementById('ovCodes').classList.remove('show');
   copyViewCode();
 });
 function inviteUrl(){ // 傳到 LINE 的網址：加上 openExternalBrowser=1，點了直接用手機的預設瀏覽器開啟
@@ -8452,14 +8491,14 @@ async function copyInvite(){
   catch(e){prompt('請手動複製邀請訊息：',txt)}
 }
 document.getElementById('btnCopyChoiceInvite').addEventListener('click',()=>{
-  document.getElementById('ovCopyChoice').classList.remove('show');
+  document.getElementById('ovCodes').classList.remove('show');
   copyInvite();
 });
 if(IN_LINE){ // 還在 LINE 裡（自動改用預設瀏覽器沒有成功）：上方提示
   document.getElementById('lineBanner').style.display='';
   document.getElementById('btnLineBannerX').addEventListener('click',()=>{document.getElementById('lineBanner').style.display='none'});
 }
-document.getElementById('btnCloseCopyChoice').addEventListener('click',()=>document.getElementById('ovCopyChoice').classList.remove('show'));
+document.getElementById('btnCloseCodes').addEventListener('click',()=>document.getElementById('ovCodes').classList.remove('show'));
 document.getElementById('btnCloseMore').addEventListener('click',()=>document.getElementById('ovMore').classList.remove('show'));
 
 /* ── 外觀設定 ── */
@@ -8548,7 +8587,7 @@ document.getElementById('btnExportMenu').addEventListener('click',()=>{
 });
 document.getElementById('btnCloseExportChoice').addEventListener('click',()=>document.getElementById('ovExportChoice').classList.remove('show'));
 document.getElementById('btnOpenHub').addEventListener('click',()=>{
-  document.getElementById('ovMore').classList.remove('show');
+  document.getElementById('ovCodes').classList.remove('show');
   openSetup();
 });
 function requireAdmin(after){ // 需要後台權限的操作：已登入直接執行，否則先跳登入
@@ -8559,11 +8598,6 @@ function requireAdmin(after){ // 需要後台權限的操作：已登入直接�
   document.getElementById('adminLoginMsg').style.display='none';
   document.getElementById('ovAdminLogin').classList.add('show');
 }
-document.getElementById('btnOpenJoin').addEventListener('click',()=>{
-  document.getElementById('ovMore').classList.remove('show');
-  document.getElementById('joinCode').value='';
-  document.getElementById('ovJoinStore').classList.add('show');
-});
 document.getElementById('btnCloseJoin').addEventListener('click',()=>document.getElementById('ovJoinStore').classList.remove('show'));
 /* ────────── 帳號（登入制）：夥伴以帳號登入、選擇自己的名字，主管啟用後綁定 ──────────
    views/{夥伴代碼}/members/{uid}：申請與狀態（pending 等待啟用／active 已啟用／rejected 已退回／disabled 已停用）
@@ -8996,7 +9030,7 @@ function acctInviteParam(saved){ // 網址 ?c=夥伴代碼&acct=1：開啟後連
   if(!code)return null;
   if(saved&&saved!==code){
     let mode='';try{mode=localStorage.getItem('paiban-mode')||''}catch(e){}
-    if(mode==='edit'&&!confirm('要用邀請連結的夥伴代碼開啟嗎？\n這台裝置目前使用主管代碼；之後可從「⋯」→「加入現有代碼」切換回來。'))return null;
+    if(mode==='edit'&&!confirm('要用邀請連結的夥伴代碼開啟嗎？\n這台裝置目前使用主管代碼；之後可從「⋯」→「代碼」切換回來。'))return null;
   }
   return {code,acct};
 }
@@ -10880,6 +10914,9 @@ document.getElementById('newCode').addEventListener('keydown',ev=>{
 document.getElementById('joinCode').addEventListener('keydown',ev=>{
   if(ev.key==='Enter'){ev.preventDefault();document.getElementById('btnJoinStore').click();}
 });
+document.getElementById('codesJoinIn').addEventListener('keydown',ev=>{
+  if(ev.key==='Enter'){ev.preventDefault();document.getElementById('btnCodesJoin').click();}
+});
 document.getElementById('btnNewStore').addEventListener('click',async()=>{
   let code=document.getElementById('newCode').value.trim().toLowerCase();
   if(code){
@@ -10905,14 +10942,14 @@ document.getElementById('btnNewStore').addEventListener('click',async()=>{
     alert('已建立主管代碼：'+code+'\n\n其他裝置輸入這組代碼即可看到同一份班表（「⋯」選單可隨時複製）。');
   }
 });
-document.getElementById('btnJoinStore').addEventListener('click',async()=>{
-  const code=document.getElementById('joinCode').value;
-  if(!code.trim()){alert('請輸入主管代碼');return}
+async function joinCodeFrom(inputId,ovId){ // 加入現有代碼（首次設定的視窗、「代碼」視窗共用）
+  const code=document.getElementById(inputId).value;
+  if(!code.trim()){alert('請輸入主管代碼或夥伴代碼');return}
   await acctSignOutForSwitch(code);
-  if(await connectStore(code,false,false)){
-    document.getElementById('ovJoinStore').classList.remove('show');
-  }
-});
+  if(await connectStore(code,false,false))document.getElementById(ovId).classList.remove('show');
+}
+document.getElementById('btnJoinStore').addEventListener('click',()=>joinCodeFrom('joinCode','ovJoinStore'));
+document.getElementById('btnCodesJoin').addEventListener('click',()=>joinCodeFrom('codesJoinIn','ovCodes'));
 document.getElementById('btnSkipCloud').addEventListener('click',()=>{
   document.getElementById('ovFirstSetup').classList.remove('show');
   setHint('僅本機模式');
@@ -11396,7 +11433,7 @@ document.getElementById('sheetTitle').addEventListener('input',scheduleSave);
 /* 點空白處：純選單／說明類視窗＝按它的「關閉」鈕（走同一套流程）；其他有輸入或設定的視窗一律不關，避免誤觸放棄修改 */
 const BACKDROP_CLOSE={ovNotice:'btnCloseNotice',ovMore:'btnCloseMore',ovHelp:'btnCloseHelp',ovHidden:'btnCloseHidden',ovStaffList:'btnCloseStaffList',
   ovOT:'btnCloseOT',ovTotal:'btnCloseTotal',ovCoverage:'btnCloseCoverage',ovReport:'btnCloseReport',
-  ovExportChoice:'btnCloseExportChoice',ovCopyChoice:'btnCloseCopyChoice',ovLook:'btnCloseLook',ovUpdates:'btnCloseUpdates',ovInstall:'btnCloseInstall',ovPublish:'btnPubLater',ovLvChk:'btnLvChkBack',ovPubChk:'btnPubChkBack',ovRedline:'btnRlCancel',ovAcctAdmin:'btnCloseAcctAdmin',ovAcctReject:'btnArCancel',ovCfgAdmins:'btnCloseAdmins',ovSwap:'btnSwapClose',ovSwapRv:'btnSwapRvClose'};
+  ovExportChoice:'btnCloseExportChoice',ovCodes:'btnCloseCodes',ovLook:'btnCloseLook',ovUpdates:'btnCloseUpdates',ovInstall:'btnCloseInstall',ovPublish:'btnPubLater',ovLvChk:'btnLvChkBack',ovPubChk:'btnPubChkBack',ovRedline:'btnRlCancel',ovAcctAdmin:'btnCloseAcctAdmin',ovAcctReject:'btnArCancel',ovCfgAdmins:'btnCloseAdmins',ovSwap:'btnSwapClose',ovSwapRv:'btnSwapRvClose'};
 document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',ev=>{
   if(ev.target!==ov||ov.id==='ovCell')return; // 排班格子另有處理：改動即時套用，點外面直接關
   const btn=BACKDROP_CLOSE[ov.id]&&document.getElementById(BACKDROP_CLOSE[ov.id]);
