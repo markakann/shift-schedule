@@ -825,6 +825,14 @@ body.print-sizing .sw-pend{display:none}
 .acct-col{display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .acct-col .btn{min-height:44px}
 .acct-col .btn[disabled]{opacity:.5}
+.im-cmp{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+.im-cmp th,.im-cmp td{border:0;border-bottom:1px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top;word-break:break-all}
+.im-cmp th{font-weight:400;color:#888;font-size:12px}
+.im-cmp td:first-child{color:#888;font-size:12px;width:64px}
+.im-cmp small{color:#888;font-size:12px}
+.im-cmp .im-bad{color:var(--red);font-weight:700}
+.im-warn{color:var(--red);font-size:13px;font-weight:700;margin-top:8px}
+.im-warn:empty{display:none}
 .staff-left-btn{display:block;width:100%;margin-top:12px}
 .codes-cur{margin:4px 0 2px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:14px}
 .codes-store{font-size:12px;color:#888;margin-bottom:2px}
@@ -2069,8 +2077,26 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="m-actions" style="flex-direction:column">
       <button class="btn primary" id="btnAdminSave">儲存設定</button>
       <button class="btn" id="btnAdminMgrCodes">管理主管代碼</button>
+      <button class="btn" id="btnAdminImport">載入備份</button>
+      <button class="btn" id="btnAdminUndoImport" style="display:none">復原載入前的資料</button>
+      <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
       <button class="btn" id="btnAdminReset">全部回復預設值</button>
       <button class="btn" id="btnCloseAdmin">關閉</button>
+    </div>
+  </div>
+</div>
+
+<!-- 載入備份：確認（後台設定 → 載入備份） -->
+<div class="overlay" id="ovImport">
+  <div class="modal">
+    <div class="m-title">載入備份</div>
+    <div class="small-note" id="imTarget" style="margin-bottom:8px"></div>
+    <div id="imCmp"></div>
+    <div class="im-warn" id="imDiff"></div>
+    <div class="small-note" id="imNote" style="line-height:1.7;margin-top:8px"></div>
+    <div class="m-actions" style="flex-direction:column">
+      <button class="btn danger" id="btnImportOk">載入並取代</button>
+      <button class="btn" id="btnImportCancel">取消</button>
     </div>
   </div>
 </div>
@@ -2357,9 +2383,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <button class="btn" id="btnAcct" style="display:none">帳號</button>
       <button class="btn" id="btnCodes">代碼</button>
       <button class="btn" id="btnExportMenu">匯出或備份</button>
-      <button class="btn" id="btnImport">載入備份</button>
       <button class="btn" id="btnOpenAdmin">後台設定</button>
-      <input type="file" id="fileImport" accept=".json" style="display:none">
       <button class="btn" id="btnCloseMore">關閉</button>
     </div>
     <div class="small-note" id="appVer" style="text-align:center;margin-top:10px"></div>
@@ -2814,6 +2838,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <li>需管理者帳號登入；後台人員已和這間店的名字綁定時直接進入。主管代碼、夥伴代碼的「⋯」都有「後台設定」。</li>
         <li>採選單形式，各項分別設定，右側顯示目前內容。分兩組：上方是所選主管代碼的設定（班段、覆蓋檢查規則、時段提醒、劃假、分段工時、發布、帳號驗證、換班），只套用到該代碼；下方「所有主管代碼共用」為行事曆與更新日誌。</li>
         <li>「更新日誌」逐日列出各版本的新增功能與問題改善；目前版本號另顯示於「⋯ 更多」最下方。</li>
+        <li>「載入備份」：選擇「⋯ → 匯出或備份 → 備份成 JSON 檔」存下的檔案。載入前列出備份檔與目前的店名、備份時間、月份與在職人數供對照；載入後取代這間店的人員、班表與設定，主管代碼、夥伴代碼與帳號驗證設定維持目前的，劃假與換班紀錄不受影響。載入前的資料存在這台裝置，7 天內可按「復原載入前的資料」。</li>
         <li>修改後需按「儲存設定」。右側摘要平常為灰色；改過還沒儲存的項目，摘要與外框改為重點色，按鈕顯示 ●。未儲存即關閉將出現確認提示。</li>
         <li>每組主管代碼各有獨立設定，亦可於此設定其他主管代碼。行事曆例外：所有主管代碼共用，儲存後套用到全部主管代碼。</li>
       </ul>
@@ -7199,8 +7224,14 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1（劃假上線那次為 000）。
    每次更新：APP_VERSION 改成「3.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151130.002';
+const APP_VERSION='4.1151201.001';
 const CHANGELOG=[
+  {v:'2026.12.01',ver:'4.1151201.001',add:[
+    ['「載入備份」移至後台設定。載入前列出備份檔與目前的店名、備份時間、月份與在職人數對照，店名不同時提醒；主管代碼、夥伴代碼與帳號驗證設定維持目前的。',1],
+    ['載入備份前的資料保留在這台裝置，7 天內可於後台設定「復原載入前的資料」。',1],
+    ['備份檔記錄備份時間，檔名加上店名與日期。',1],
+  ],fix:[
+  ]},
   {v:'2026.11.30',ver:'4.1151130.002',add:[
     ['「⋯」的「加入現有代碼」「複製代碼」「建立新店家」合併為「代碼」：顯示目前的代碼，可複製、加入其他代碼或建立新店家。'],
     ['「已隱藏人員」改名為「離職人員」，移至「＋ 人員」視窗下方。',1],
@@ -7585,7 +7616,6 @@ document.getElementById('btnMore').addEventListener('click',()=>{
   document.getElementById('appVer').textContent='目前版本 '+APP_VERSION;
   document.getElementById('calStatus').textContent='行事曆來源：'+calSourceText();
   document.getElementById('cloudInfo').textContent=cloudStatus;
-  document.getElementById('btnImport').style.display=viewerMode?'none':'';
   document.getElementById('btnOpenAdmin').style.display=''; // 夥伴代碼也顯示：後台人員可從這裡登入後台
   acctRefresh();
   document.getElementById('ovMore').classList.add('show');
@@ -8066,7 +8096,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     {el:()=>tourShown($('#btnFilter')),h:'篩選日期',b:'僅顯示指定的日期範圍，例如 1～15 號；也可將該範圍存成<b>圖片</b>。'},
     {el:()=>tourShown($('#btnNotice')),h:'通知',b:()=>'有夥伴劃假或修改時，🔔 顯示'+RED('紅點')+'；點開可查看最近異動與各夥伴的備註。<br>換班申請'+(acctVerify()?'、帳號申請':'')+'也列於此，點選即可審核。'},
     {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'<b>代碼</b>：查看與複製代碼——<b>夥伴代碼</b>提供給夥伴查看班表與劃假，主管代碼僅提供給共同排班的人；也可加入現有代碼或建立新店家。<br>'+
-      '<b>匯出或備份</b>：匯出 PDF／列印，或存成備份檔。<br><b>載入備份</b>：由備份檔還原。<br>'+
+      '<b>匯出或備份</b>：匯出 PDF／列印，或存成備份檔（由後台設定「載入備份」還原）。<br>'+
       '<b>後台設定</b>：班段、人力規則、劃假、分段工時、發布、帳號驗證、換班、行事曆、更新日誌，以及換發夥伴代碼（需管理者帳號）。<br>'+
       (acctVerify()?'<b>帳號</b>：審核夥伴的帳號，並設定每個人是主管或夥伴；登出也在這裡。<br>':'')+
       '最下方顯示目前版本號。'},
@@ -10500,6 +10530,7 @@ function openAdminPanel(){
   renderCfgTargetOptions();
   document.getElementById('cfgTargetOther').value='';
   document.getElementById('btnAdminMgrCodes').style.display=viewerMode?'none':'';
+  renderImportBtns();
   if(viewerMode)adminViewTarget();else loadCfgTarget(storeCode);
   loadAdmins(); // 選單上顯示管理者人數
   document.getElementById('ovAdmin').classList.add('show');
@@ -11211,9 +11242,11 @@ document.getElementById('btnGenColorPdf').addEventListener('click',()=>{
 });
 document.getElementById('btnExport').addEventListener('click',()=>{
   document.getElementById('ovExportChoice').classList.remove('show');
-  const blob=new Blob([JSON.stringify(state,null,1)],{type:'application/json'});
+  const at=Date.now(),t=new Date(at),p2=n=>String(n).padStart(2,'0');
+  const blob=new Blob([JSON.stringify(Object.assign({},state,{_backupAt:at}),null,1)],{type:'application/json'}); // 記錄備份時間，載入時對照
   const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download='排班表備份.json';a.click();
+  a.href=URL.createObjectURL(blob);
+  a.download='排班表備份'+(state.store?'_'+String(state.store).replace(/[\\/:*?"<>|]/g,''):'')+'_'+t.getFullYear()+p2(t.getMonth()+1)+p2(t.getDate())+'.json';a.click();
 });
 /* ────────── 行事曆手動匯入 ────────── */
 function calSourceText(){ // 目前顯示年份實際用的是哪一份
@@ -11379,23 +11412,86 @@ document.getElementById('calList').addEventListener('click',ev=>{
   fetchCalendar(y).then(renderCalList); // 先抓線上資料，清單才看得到改回後的內容
 });
 
-document.getElementById('btnImport').addEventListener('click',()=>document.getElementById('fileImport').click());
+/* ────────── 載入備份（後台設定）：先對照確認；代碼與帳號驗證維持目前的；載入前的資料留在這台裝置 7 天可復原 ────────── */
+const IMPORT_UNDO_KEY='paiban-import-undo',IMPORT_UNDO_DAYS=7;
+let importPending=null;
+function importUndo(){ // 這個主管代碼、7 天內的復原資料
+  try{
+    const u=JSON.parse(localStorage.getItem(IMPORT_UNDO_KEY)||'null');if(!u)return null;
+    if(Date.now()-u.at>IMPORT_UNDO_DAYS*864e5){localStorage.removeItem(IMPORT_UNDO_KEY);return null}
+    return u.code===(storeCode||'')?u:null;
+  }catch(e){return null}
+}
+function renderImportBtns(){
+  document.getElementById('btnAdminImport').style.display=viewerMode?'none':'';
+  const u=viewerMode?null:importUndo(),b=document.getElementById('btnAdminUndoImport');
+  b.style.display=u?'':'none';
+  if(u)b.textContent='復原載入前的資料（'+fmtMdHm(u.at)+' 載入）';
+}
+function bkSummary(d){ // 店名、月份範圍、在職人數
+  const ks=Object.keys(d.months||{}).filter(k=>/^\d{4}-\d{1,2}$/.test(k)).map(k=>{const [y,m]=k.split('-').map(Number);return {y,m,n:y*12+m}}).sort((a,b)=>a.n-b.n);
+  const ym=x=>(x.y-1911)+'年'+x.m+'月';
+  const today=todayStr(),staff=(d.staff||[]).filter(x=>x&&!x.hidden&&!(x.leaveDate&&today>x.leaveDate));
+  return {store:d.store||'（未命名）',months:ks.length?(ks.length===1?ym(ks[0]):ym(ks[0])+'～<br>'+ym(ks[ks.length-1]))+'<br><small>共 '+ks.length+' 個月</small>':'無',staff:staff.length+' 人'};
+}
+document.getElementById('btnAdminImport').addEventListener('click',()=>{if(viewerMode)return;document.getElementById('fileImport').value='';document.getElementById('fileImport').click()});
 document.getElementById('fileImport').addEventListener('change',ev=>{
-  const f=ev.target.files[0];if(!f)return;
+  const f=ev.target.files[0];ev.target.value='';if(!f)return; // 清掉選取，同一個檔案可以再選一次
   const r=new FileReader();
   r.onload=()=>{
-    try{
-      const d=JSON.parse(r.result);
-      if(!d.staff||!d.months)throw 0;
-      state=d;
-      document.getElementById('storeName').value=state.store||'';
-      document.getElementById('selYear').value=state.y;
-      document.getElementById('selMonth').value=state.m;
-      scheduleSave();renderAll();fetchCalendar(state.y);
-      alert('匯入完成');
-    }catch(e){alert('檔案格式不正確')}
+    let d=null;
+    try{d=JSON.parse(r.result);if(!d||!d.staff||!d.months)throw 0}catch(e){alert('檔案格式不正確，請選擇「備份成 JSON 檔」存下的檔案。');return}
+    importPending=d;
+    const a=bkSummary(d),c=bkSummary(state),diff=a.store!==c.store;
+    const tr=(k,x,y,bad,html)=>'<tr><td>'+k+'</td><td'+(bad?' class="im-bad"':'')+'>'+(html?x:esc(x))+'</td><td>'+(html?y:esc(y))+'</td></tr>';
+    document.getElementById('imTarget').textContent=storeCode?'載入到目前開啟的主管代碼：'+storeCode:'載入到這台裝置（未連線雲端）';
+    document.getElementById('imCmp').innerHTML='<table class="im-cmp"><tr><th></th><th>備份檔</th><th>目前</th></tr>'+
+      tr('店名',a.store,c.store,diff)+tr('備份時間',d._backupAt?fmtMdHm(d._backupAt):'未記錄（舊版備份檔）','—')+tr('月份',a.months,c.months,false,true)+tr('在職人員',a.staff,c.staff)+'</table>';
+    document.getElementById('imDiff').textContent=diff?'備份檔的店名與目前的店不同，請確認沒有選錯檔案。':'';
+    document.getElementById('imNote').textContent=(storeCode?'載入後，雲端上這間店的人員、班表（含已發布的內容）與後台設定，會改成備份檔的內容，所有主管與夥伴都會看到。主管代碼、夥伴代碼與帳號驗證設定維持目前的；劃假與換班紀錄不受影響。'
+      :'載入後，這台裝置的人員、班表與設定會改成備份檔的內容。')+'目前的資料會先存在這台裝置，'+IMPORT_UNDO_DAYS+' 天內可於後台設定「復原載入前的資料」。';
+    document.getElementById('ovImport').classList.add('show');
   };
   r.readAsText(f);
+});
+function applyBackup(d){ // 取代整份資料；已連線時，代碼、帳號驗證、年份封存維持目前的；顯示的月份不變
+  const keep={viewCode:state.viewCode,acct:(state.config||{}).acct,arcYears:state.arcYears,arcHold:state.arcHold,y:state.y,m:state.m};
+  d=Object.assign({},d);delete d._backupAt;
+  state=d;
+  if(storeCode&&!viewerMode){
+    state.viewCode=keep.viewCode;
+    state.config=Object.assign({},state.config||{});
+    if(keep.acct)state.config.acct=keep.acct;else delete state.config.acct;
+    state.arcYears=keep.arcYears||[];
+    if(keep.arcHold)state.arcHold=keep.arcHold;else delete state.arcHold;
+  }
+  if(keep.y&&keep.m){state.y=keep.y;state.m=keep.m}
+  document.getElementById('storeName').value=state.store||'';
+  document.getElementById('sheetTitle').value=state.title||'排班表';
+  document.getElementById('selYear').value=state.y;
+  document.getElementById('selMonth').value=state.m;
+  scheduleSave();renderAll();fetchCalendar(state.y);
+}
+document.getElementById('btnImportCancel').addEventListener('click',()=>{importPending=null;document.getElementById('ovImport').classList.remove('show')});
+document.getElementById('btnImportOk').addEventListener('click',()=>{
+  const d=importPending;if(!d)return;
+  let saved=true;
+  try{localStorage.setItem(IMPORT_UNDO_KEY,JSON.stringify({code:storeCode||'',at:Date.now(),data:JSON.stringify(state)}))}catch(e){saved=false}
+  if(!saved&&!confirm('這台裝置的儲存空間不足，無法保留載入前的資料，載入後將無法復原。仍要載入嗎？'))return;
+  importPending=null;
+  document.getElementById('ovImport').classList.remove('show');
+  document.getElementById('ovAdmin').classList.remove('show'); // 後台的欄位是載入前的設定，關掉免得按「儲存設定」蓋回去
+  applyBackup(d);
+  showToast('<div class="ts-h">已載入備份 ✓</div><div class="ts-n">'+(saved?IMPORT_UNDO_DAYS+' 天內可於後台設定「復原載入前的資料」。':'未保留載入前的資料。')+'</div>',5000,true);
+});
+document.getElementById('btnAdminUndoImport').addEventListener('click',()=>{
+  const u=importUndo();if(!u){renderImportBtns();return}
+  if(!confirm('將這間店的資料復原為 '+fmtMdHm(u.at)+' 載入備份前的內容？\n載入之後的修改也會一併取代。'))return;
+  let d=null;try{d=JSON.parse(u.data)}catch(e){alert('復原資料已損毀，無法復原。');return}
+  try{localStorage.removeItem(IMPORT_UNDO_KEY)}catch(e){}
+  document.getElementById('ovAdmin').classList.remove('show');
+  applyBackup(d);
+  showToast('<div class="ts-h">已復原載入前的資料 ✓</div>',4000,true);
 });
 
 /* 年月／店名 */
