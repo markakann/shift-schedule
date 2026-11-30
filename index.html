@@ -3811,7 +3811,9 @@ async function connectStore(code,isNew,silent){
     if(!s.exists()){
       // 這個主管代碼在雲端被刪除了（可能在別的分頁/裝置操作），這個視窗也要立即反應，不能停留在已失效的舊畫面
       if(storeCode!==code)return; // 已經切換到別的店家了，跟這個舊監聽無關
+      if(s.metadata&&(s.metadata.hasPendingWrites||s.metadata.fromCache))return; // 本機送出、雲端還沒確認的刪除（可能被拒絕）不算，等雲端確認
       storeCode=null;
+      acctWatchList(); // 停止監聽帳號：畫面清空後不能拿空的人員名單去自動停用帳號
       try{localStorage.removeItem('paiban-store-code');localStorage.removeItem('paiban-mode')}catch(e){}
       if(unsubCloud){unsubCloud();unsubCloud=null}
       if(unsubLeave){unsubLeave();unsubLeave=null}
@@ -4463,6 +4465,7 @@ function scheduleSave(){
   window.__saveAt=Date.now(); // 自動更新：存檔中不重新載入
   saveTimer=setTimeout(async()=>{
     if(tourHoldSave)return; // 教學開始前排定的存檔，剛好在教學中觸發也不存（免得把示範的格子存上去）
+    if(viewerMode){setHint('夥伴代碼');return} // 排定後切換成夥伴代碼：不存，也不顯示寫入失敗
     state.store=document.getElementById('storeName').value;
     state.title=document.getElementById('sheetTitle').value||'排班表';
     if(FB&&storeCode&&!viewerMode)pubTrack(); // 本機這份也要留著發布當下的版本，下次打開、雲端還沒連上前才不會漏掉未發布的修改
@@ -7172,8 +7175,15 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1（劃假上線那次為 000）。
    每次更新：APP_VERSION 改成「3.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151127.001';
+const APP_VERSION='4.1151130.001';
 const CHANGELOG=[
+  {v:'2026.11.30',ver:'4.1151130.001',add:[
+  ],fix:[
+    ['開啟帳號驗證時，整份劃假紀錄與帳號選名字用的名單，只限主管與後台人員刪除或修改。',1],
+    ['主管代碼在其他裝置被刪除或改名時，正在使用的主管裝置不再誤將夥伴帳號自動停用。',1],
+    ['後台「管理主管代碼」不再列出共用行事曆的系統文件。',1],
+    ['由主管代碼切換到夥伴代碼後，右上角不再誤顯示「雲端寫入失敗」。'],
+  ]},
   {v:'2026.11.27',ver:'4.1151127.001',add:[
   ],fix:[
     ['新裝置輸入代碼後，新手教學不再蓋住登入畫面。'],
@@ -9038,6 +9048,7 @@ async function acctSet(vc,uid,data,quiet){
 }
 function acctAutoSync(){ // 過了最後上班日：自動停用；取消離職後，自動停用的恢復
   const vc=acctListVc;if(!vc)return;
+  if(!storeCode||viewerMode||!state.staff.length||vc!==state.viewCode)return; // 人員名單還沒載入或已清空（切換、代碼被刪除）：不判斷，免得把所有帳號停用
   acctList.forEach(m=>{
     const st=acctStaffById(m.sid),left=!st||acctLeftOfStaff(st);
     if(m.status==='active'&&left)acctSet(vc,m.uid,{status:'disabled',auto:1,reason:st?'已過最後上班日':'已不在人員名單',decidedAt:Date.now()},true);
@@ -10702,7 +10713,7 @@ async function mgrLoadCloud(){ // 列出雲端上的主管代碼（含其他裝�
   mgrCloudBusy=true;
   try{
     const qs=await FB.getDocs(FB.collection(FB.db,'stores'));
-    mgrCloud=qs.docs.filter(d=>!d.id.includes('_')).map(d=>{let st='';try{st=JSON.parse(d.data().data||'{}').store||''}catch(e){}return {code:d.id,store:st}});
+    mgrCloud=qs.docs.filter(d=>!d.id.includes('_')&&!isReservedCode(d.id)).map(d=>{let st='';try{st=JSON.parse(d.data().data||'{}').store||''}catch(e){}return {code:d.id,store:st}});
   }catch(e){mgrCloud=null}
   mgrCloudBusy=false;
   if(document.getElementById('ovMgrPanel').classList.contains('show'))renderMgrList(true);
