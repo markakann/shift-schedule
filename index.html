@@ -3375,6 +3375,7 @@ function pubNotesChanged(k){const m=state.months[k];if(!m)return false;return !p
    選到封存的年份時才讀那一份，唯讀；要修改按「取回編輯」搬回主檔。 */
 const ARC_HOLD_DAYS=14;
 let arcCache={}, arcLoading={}, arcFailAt={}, arcBusy=false, leaveReady=false;
+let arcFixedSig=''; // 年份封存已對過的代碼與設定（arcFixFields）：同一次開啟、設定沒變就不再讀
 function arcId(code,y){return code+'_'+y}
 function isArcYear(y){return (state.arcYears||[]).includes(+y)}
 function liveMonths(){ // 存進主檔的月份：已封存年份的（查看用的副本）不存
@@ -4106,6 +4107,7 @@ async function pushCloud(){
       if(state.viewCode===vc)viewAcked=vp;
     }
     cloudWriteOk();
+    arcFixFields(); // 班表保護、帳號驗證改了：年份封存跟著改（設定沒變時不讀）
     return true;
   }catch(e){cloudWriteFail();return false}
 }
@@ -7572,8 +7574,13 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151201.021';
+const APP_VERSION='4.1151202.022';
 const CHANGELOG=[
+  {v:'2026.12.02',ver:'4.1151202.022',add:[
+  ],fix:[
+    ['年份封存的班表也跟著目前的「帳號驗證」「班表保護」設定把關：封存後才開啟保護，封存的年份同樣需要登入才能查看。',1],
+    ['更換夥伴代碼或重新命名主管代碼後，新代碼的主管與夥伴仍可查看年份封存的班表。',1],
+  ]},
   {v:'2026.12.01',ver:'4.1151201.021',add:[
     ['劃假截止後的補位抽籤：「⚙ 開放設定」可設定平日、假日最少可上班人數。截止後，「全員總覽」列出正職、計時可上班人數低於門檻的日子，開啟 App 時提醒一次；按「補位抽籤」從當天劃「整天不能上」的人中抽出差的人數（先抽臨時劃的，同月抽中次數平均分散），可重抽、逐天決定是否採用，採用後可撤銷。',1],
     ['截止後人數不足、被補位抽籤抽中時，🔔 收到通知，班表上自己那一列標「抽」（帳號驗證開啟且已綁定名字），其他夥伴看不到；是否排班以發布的班表為準。'],
@@ -7581,6 +7588,7 @@ const CHANGELOG=[
     ['載入備份前的資料保留在這台裝置，7 天內可於後台設定「復原載入前的資料」。',1],
     ['備份檔記錄備份時間，檔名加上店名與日期。',1],
   ],fix:[
+    ['App 開著一段時間後，劃假開放、截止與各種紀錄時間不再越算越慢。'],
   ]},
   {v:'2026.11.30',ver:'4.1151130.017',add:[
     ['「⋯」的「加入現有代碼」「複製代碼」「建立新店家」合併為「代碼」：顯示目前的代碼，可複製、加入其他代碼或建立新店家。'],
@@ -9134,6 +9142,24 @@ function acctFixLock(ref,sd){ // 主管代碼、夥伴代碼兩份文件的 lock
   if(!!(sd&&sd.lock)!==on||(vc&&(sd&&sd.viewCode)!==vc))FB.setDoc(ref,vc?{lock:on,viewCode:vc}:{lock:on},{merge:true}).catch(()=>{}); // viewCode：雲端規則用來確認主管身分
   if(vc)FB.getDoc(FB.doc(FB.db,'views',vc)).then(v=>{if(!v.exists())return;const d=v.data()||{};
     if(!!d.lock!==lk||!!d.verify!==on)FB.setDoc(FB.doc(FB.db,'views',vc),{lock:lk,verify:on},{merge:true}).catch(()=>{})}).catch(()=>{});
+  arcFixFields(); // 年份封存也一起補
+}
+function arcFixFields(){ // 年份封存的 lock／verify／vc／viewCode 跟目前的代碼與設定一致（雲端規則看這幾個欄位決定誰能讀；封存只在封存當下寫一次）
+  if(!FB||viewerMode||!storeCode)return;
+  const ys=state.arcYears||[];if(!ys.length)return;
+  const code=storeCode,vc=state.viewCode||'',on=acctVerify(),lk=acctLocked();
+  const sig=[code,vc,on,lk,ys.join(',')].join('|');
+  if(sig===arcFixedSig)return;
+  arcFixedSig=sig; // 寫入被拒（例如一般主管）就等下次開啟 App 再試，不在這次重複讀寫
+  ys.forEach(Y=>{
+    const sr=FB.doc(FB.db,'stores',arcId(code,Y));
+    FB.getDoc(sr).then(x=>{if(!x.exists())return;const d=x.data()||{};
+      if(!!d.lock!==on||(d.viewCode||'')!==vc)return FB.setDoc(sr,{lock:on,viewCode:vc},{merge:true})}).catch(()=>{});
+    if(!vc)return;
+    const vr=FB.doc(FB.db,'views',arcId(vc,Y));
+    FB.getDoc(vr).then(x=>{if(!x.exists())return;const d=x.data()||{};
+      if(!!d.lock!==lk||!!d.verify!==on||d.vc!==vc)return FB.setDoc(vr,{lock:lk,verify:on,vc},{merge:true})}).catch(()=>{});
+  });
 }
 async function acctCanEnter(vc,mgr){ // 這台登入的帳號能不能進（mgr：用主管代碼排班，要是已核准的主管；後台人員都可以）
   const u=(FB&&FB.auth&&FB.auth.currentUser)||authUser;if(!u)return false;
@@ -11094,7 +11120,8 @@ document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
     await FB.setDoc(FB.doc(FB.db,'views',newCode),{data:vp,updatedAt:FB.serverTimestamp(),lock:acctLocked(),verify:acctVerify()});
     await acctMoveMembers(oldCode,newCode); // 帳號掛在夥伴代碼底下：一起搬到新代碼
     await FB.deleteDoc(FB.doc(FB.db,'views',oldCode)); // 舊代碼立即失效：正在用舊代碼的夥伴會被登出
-    await arcMoveDocs('views',oldCode,newCode,state.arcYears); // 夥伴那份的年份封存一起搬到新代碼
+    await arcMoveDocs('views',oldCode,newCode,state.arcYears,{vc:newCode,lock:acctLocked(),verify:acctVerify()}); // 夥伴那份的年份封存一起搬到新代碼，vc 改成新的（雲端規則用 vc 找帳號）
+    await arcSetFields('stores',storeCode,state.arcYears,{viewCode:newCode,lock:acctVerify()}); // 主管那份的年份封存：viewCode 改成新的夥伴代碼（雲端規則用來確認主管身分）
     try{await FB.deleteDoc(FB.doc(FB.db,'leaves',oldCode))}
     catch(e){try{await FB.setDoc(FB.doc(FB.db,'leaves',oldCode),{})}catch(e2){}} // 刪不掉就清空，舊代碼查不到任何劃假
     lastWritten=cloudAcked=p;cloudVer=nv;rememberVer(nv,p);viewAcked=vp;
@@ -11107,13 +11134,21 @@ document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
     alert('更改失敗，請檢查網路連線。');
   }
 });
-async function arcMoveDocs(col,oldCode,newCode,years){ // 代碼改了：年份封存跟著搬（新代碼底下寫一份、舊的刪掉）
+async function arcMoveDocs(col,oldCode,newCode,years,fields){ // 代碼改了：年份封存跟著搬（新代碼底下寫一份、舊的刪掉）；fields＝新文件要改的欄位（vc／viewCode 等）
   for(const Y of (years||[])){
     try{
       const s=await FB.getDoc(FB.doc(FB.db,col,arcId(oldCode,Y)));
       if(!s.exists())continue;
-      await FB.setDoc(FB.doc(FB.db,col,arcId(newCode,Y)),s.data());
+      await FB.setDoc(FB.doc(FB.db,col,arcId(newCode,Y)),Object.assign({},s.data(),fields||{}));
       await FB.deleteDoc(FB.doc(FB.db,col,arcId(oldCode,Y)));
+    }catch(e){}
+  }
+}
+async function arcSetFields(col,code,years,fields){ // 年份封存沒搬、只改欄位（換夥伴代碼時，主管那份的 viewCode）
+  for(const Y of (years||[])){
+    try{
+      const r=FB.doc(FB.db,col,arcId(code,Y)),s=await FB.getDoc(r);
+      if(s.exists())await FB.setDoc(r,fields,{merge:true});
     }catch(e){}
   }
 }
@@ -11187,7 +11222,7 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
       try{await FB.setDoc(newRef,od);await FB.deleteDoc(oldRef)}
       catch(e){if(isCur)await connectStore(oldCode,false,true);throw e}
       let ys=[],vc=od.viewCode||'';try{const o=JSON.parse(od.data);ys=o.arcYears||[];vc=vc||o.viewCode||''}catch(e){}
-      await arcMoveDocs('stores',oldCode,newCode,ys); // 主管那份的年份封存一起搬
+      await arcMoveDocs('stores',oldCode,newCode,ys,vc?{viewCode:vc}:null); // 主管那份的年份封存一起搬（viewCode 以主檔為準）
       try{await FB.deleteDoc(FB.doc(FB.db,'gates',oldCode))}catch(e){} // 舊代碼的登入對照
       if(vc&&FB.getDocs)try{ // 帳號裡記的主管代碼（設為主管時自動切換用）改成新的
         const qs=await FB.getDocs(FB.collection(FB.db,'views',vc,'members'));
