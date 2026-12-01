@@ -564,7 +564,7 @@ html.ov-open,html.ov-open body{overflow:hidden;overscroll-behavior:none}
 .lv-warn .lv-pre{font-weight:500;font-size:12.5px;margin-top:3px;opacity:.9}
 /* 班表上的劃假提示（排班用，夥伴代碼看不到別人劃了哪天） */
 .viewer-boot .day-cell.lv-all:not(.lv-me),.viewer-boot .day-cell.lv-only:not(.lv-me),
-.viewer-boot .day-cell.lv-part:not(.lv-me),.viewer-boot .day-cell.lv-late:not(.lv-me){background-color:var(--cbg,transparent)!important}
+.viewer-boot .day-cell.lv-part:not(.lv-me),.viewer-boot .day-cell.lv-late:not(.lv-me),.viewer-boot .day-cell.lv-draw:not(.lv-me){background-color:var(--cbg,transparent)!important}
 .viewer-boot .day-cell:not(.lv-me) .lv-cell-tag,.viewer-boot .lv-cell-tag.bad{display:none!important} /* 帳號綁定的本人：看得到自己那一列的劃假 */
 .viewer-boot .day-cell.lv-clash{box-shadow:none!important}
 .day-cell.lv-all {background-color:#dceffa;--lvink:#245f80}
@@ -577,6 +577,9 @@ html.ov-open,html.ov-open body{overflow:hidden;overscroll-behavior:none}
 .day-cell.lv-only{background-color:#dcf3da;--lvink:#2b6b30}
 .day-cell.lv-part{background-color:#f7e3f7;--lvink:#7d3f7d}
 .day-cell.lv-late{background-color:#ffe3c2;--lvink:#a85c07}
+.day-cell.lv-draw{background-color:#fbeaa6;--lvink:#6e5200} /* 截止後抽籤建議排班 */
+.lv-cell-tag.drw-s{top:auto;bottom:0;left:2px;font-size:9px;color:#8a6200} /* 抽中後排上班：標在左下（不算衝突） */
+.day-cell.lv-drawn .prev-value{left:13px}
 .day-cell.lv-clash{box-shadow:inset 0 0 0 2px var(--red)}
 .lv-cell-tag{position:absolute;top:0;left:1px;font-size:8px;font-weight:700;color:var(--lvink,#555);line-height:1.2;z-index:1}
 .lv-cell-tag.bad{color:var(--red);font-size:12px;top:auto;bottom:0;left:2px} /* 放左下：上班時間在左上、下班在右下、休息標記在右上，左下本來就空著，誰都不用讓 */
@@ -987,6 +990,36 @@ html.dark .split-seg .split-range{color:var(--fade2)}
 .lvset-row .txt{flex:1 1 0;min-width:0}
 .lvset-sep{color:#999;flex:0 0 auto}
 .lvset-row input[type=date].txt{padding-left:8px;padding-right:4px}
+.lvset-row .txt.dr-num{flex:0 0 76px;text-align:center}
+/* 截止後抽籤建議：全員總覽的清單、抽籤視窗 */
+.dr-box{border:1px solid #d9c27a;border-radius:6px;padding:8px 10px;margin:0 0 10px;background:#fffaea}
+.dr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px;font-weight:700;color:#6e5200;margin-bottom:4px}
+.dr-h span{font-size:11.5px;font-weight:600;color:#8a7a50}
+.dr-row{display:flex;gap:0 8px;font-size:13px;line-height:1.6}
+.dr-row b{flex:0 0 5.6em;white-space:nowrap}
+.dr-row span{flex:1 1 0;min-width:0}
+.dr-row.done span{color:#2a8a4a;font-weight:600}
+.dr-day{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-top:8px;background:var(--paper3)}
+.dr-day.use{border-color:#d9c27a;background:#fffaea}
+.dr-day.done{border-color:#9fcfaa;background:#f1faf2}
+.dr-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}
+.dr-top b{font-size:14px}
+.dr-cnt{font-size:12.5px;color:#666}
+.dr-pick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin-top:6px;font-size:14px;font-weight:700}
+.dr-nm{display:inline-flex;align-items:center;gap:4px}
+.dr-n{font-size:11px;font-weight:600;color:#8a7a50}
+.dr-st{font-size:11px;font-weight:700;border-radius:4px;padding:0 5px;color:#2a8a4a;border:1px solid #9fcfaa}
+.dr-at{font-size:11px;font-weight:500;color:#999}
+.dr-from{font-size:12px;color:#888;margin-top:2px}
+.dr-acts{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:6px}
+.dr-acts .btn{padding:4px 12px;font-size:13px}
+.dr-use{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;margin-right:auto;cursor:pointer}
+.dr-use input{width:20px;height:20px;margin:0}
+.pub-nt .pub-days em.dr-a{color:#8a6200}
+html.dark .dr-box,html.dark .dr-day.use{background:#2f2a18;border-color:#6e5c2a}
+html.dark .dr-h{color:#ecd27e}
+html.dark .dr-day.done{background:#1c2e20;border-color:#3f6b48}
+html.dark .pub-nt .pub-days em.dr-a{color:#ecd27e}
 @media (max-width:520px){ /* 手機：日期欄位放不下完整日期時，標題自成一行，兩個欄位各占一半 */
   #lcRangeRow,#lcLateRow{flex-wrap:wrap;row-gap:4px}
   #lcRangeRow .lvset-l,#lcLateRow .lvset-l{flex:0 0 100%}
@@ -1196,6 +1229,7 @@ html.no-anim .day-cell{transition:none}
 .lgc.sw-only{background:#dcf3da}
 .lgc.sw-part{background:#f7e3f7}
 .lgc.sw-late{background:#ffe3c2}
+.lgc.sw-draw{background:#fbeaa6}
 .lgc.sw-mark{border:2px dashed #0d94a6;background:#d9f2f7}
 .lgc.sw-flash{border:2px solid #0d94a6}
 .lgc.sw-clash{border:2px solid var(--red)}
@@ -1317,6 +1351,8 @@ html.dark .lv-warn.hol{background:#33291d;border-color:#7d6342;color:#e6c79c}
 html.dark .day-cell.lv-only{background-color:#1f3a24;--lvink:#96d69b}
 html.dark .day-cell.lv-part{background-color:#3a2439;--lvink:#e0a6e0}
 html.dark .day-cell.lv-late{background-color:#42301a;--lvink:#f0b978}
+html.dark .day-cell.lv-draw{background-color:#3b3316;--lvink:#ecd27e}
+html.dark .lv-cell-tag.drw-s{color:#ecd27e}
 html.dark .lv-d.m-all {background:#1e3646;border-color:#3d6c88;--lvink:#8fc8e8}
 html.dark .lv-d.m-only{background:#1f3a24;border-color:#3f7448;--lvink:#96d69b}
 html.dark .lv-d.m-part{background:#3a2439;border-color:#7a4d7a;--lvink:#e0a6e0}
@@ -1329,6 +1365,7 @@ html.dark .lgc.sw-all {background:#1e3646}
 html.dark .lgc.sw-only{background:#1f3a24}
 html.dark .lgc.sw-part{background:#3a2439}
 html.dark .lgc.sw-late{background:#42301a}
+html.dark .lgc.sw-draw{background:#3b3316}
 html.dark .lgc.sw-mark{background:#1b3b42;border-color:#39b5c7}
 html.dark .lgc.sw-flash{border-color:#39b5c7}
 /* 月底戰績 */
@@ -1352,7 +1389,7 @@ body.print-sizing .day-cell.marked,body.print-sizing .day-cell.flash{box-shadow:
 body.print-sizing .toolbar,body.print-sizing .legend,body.print-sizing .overlay,body.print-sizing .save-hint,body.print-sizing #btnAddNote,body.print-sizing .pub-bar,body.print-sizing #lineBanner{display:none!important}
 body.print-sizing .lv-cell-tag{display:none!important}
 body.print-sizing .day-cell.lv-all,body.print-sizing .day-cell.lv-only,
-body.print-sizing .day-cell.lv-part,body.print-sizing .day-cell.lv-late,body.print-sizing .day-cell.lv-hol{background-color:var(--cbg,transparent)!important}
+body.print-sizing .day-cell.lv-part,body.print-sizing .day-cell.lv-late,body.print-sizing .day-cell.lv-hol,body.print-sizing .day-cell.lv-draw{background-color:var(--cbg,transparent)!important}
 body.print-sizing .rest-count .lv-over{display:none!important}
 body.print-sizing .day-cell.lv-clash{box-shadow:none!important}
 body.print-sizing .topbar{position:static;box-shadow:none;border-bottom:2px solid var(--grid);padding:4px 0 6px}
@@ -1813,6 +1850,15 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="lvset-row" id="lcRangeRow"><span class="lvset-l">開放期間</span><input class="txt" type="date" id="lcFrom" aria-label="開放起日"><span class="lvset-sep">～</span><input class="txt" type="date" id="lcTo" aria-label="截止日"></div>
       <div class="lvset-row" id="lcLateRow"><span class="lvset-l">截止後</span><select class="txt" id="lcLateMode"><option value="off">不開放</option><option value="free">開放候補（不限時）</option><option value="until">開放候補至</option></select><input class="txt" type="date" id="lcLateTo" aria-label="候補截止日"></div>
       <div class="small-note" id="lcHint" style="margin-top:6px"></div>
+      <div class="hr"></div>
+      <div id="lcDrawSec">
+        <label class="cfg-row"><input type="checkbox" id="lcDrawOn"><span>截止後抽籤建議</span></label>
+        <div id="lcDrawBox">
+          <div class="lvset-row"><span class="lvset-l">平日</span><span>最少可上班</span><select class="txt dr-num" id="lcDrawWk" aria-label="平日最少可上班人數"></select><span>人</span></div>
+          <div class="lvset-row"><span class="lvset-l">假日</span><span>最少可上班</span><select class="txt dr-num" id="lcDrawHd" aria-label="假日最少可上班人數"></select><span>人</span></div>
+        </div>
+        <div class="small-note" id="lcDrawHint" style="margin-top:6px"></div>
+      </div>
     </div>
 
     <div class="hr"></div>
@@ -1846,6 +1892,20 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="m-actions">
       <button class="btn primary" id="btnLeaveCfgSave">儲存</button>
       <button class="btn" id="btnCloseLeaveCfg">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- 截止後抽籤建議：預覽、重抽、逐天採用；已採用的可撤銷 -->
+<div class="overlay" id="ovDraw">
+  <div class="modal" style="max-width:460px">
+    <div class="m-title">🎲 抽籤建議</div>
+    <div class="m-sub" id="drSub"></div>
+    <div id="drBody" style="max-height:58vh;overflow-y:auto"></div>
+    <div class="m-actions">
+      <button class="btn primary" id="btnDrawUse">採用</button>
+      <button class="btn" id="btnDrawAll">全部重抽</button>
+      <button class="btn" id="btnCloseDraw">關閉</button>
     </div>
   </div>
 </div>
@@ -2670,6 +2730,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li class="edit-only"><b style="color:var(--red)">「休 0/8 · 劃N」</b>：國定假日抵完仍超過月休，N 為劃整天不能上的天數。點格子或「劃N」顯示說明；「全員總覽」標示超過的天數。</li>
       <li class="view-only"><b>劃超過月休</b>：多出的天數先以國定假日抵用，抵用的國定假日當天需排班；國定假日抵完仍超過時，排班結果可能不如預期。</li>
       <li class="view-only">帳號驗證開啟且已綁定名字時，班表上自己那一列：抵用的國定假日以<i class="lgc sw-hol"></i>淡咖啡色標「需上」；抵完仍超過時，「休」後方以紅字標「劃N」。點一下顯示說明。其他夥伴看不到。</li>
+      <li class="view-only">劃假截止後，某天人手不足時，主管可從當天劃「整天不能上」的人中抽籤，作為排班建議。被抽中或撤銷時 🔔 收到通知，班表上自己那一列那天標<i class="lgc sw-draw"></i>「抽」（需帳號驗證開啟且已綁定名字），點一下顯示說明；是否排班以發布的班表為準。其他夥伴看不到。</li>
       <li>紅線的日子（到職前／離職後）標示「未在職」，無法劃假。</li>
       <li><b style="color:var(--red)">國</b>＝國定假日（以原日期計算）。政府公告的補假日視為一般日。</li>
     </ul>
@@ -2711,12 +2772,24 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       </ul>
 
       <div class="hr"></div>
+      <div class="sec-label">劃假　·　截止後抽籤建議</div>
+      <ul class="hul">
+        <li>位置：「⚙ 開放設定」勾選「截止後抽籤建議」，設定平日、假日的最少可上班人數。假日＝週六、週日與國定假日（班表上的紅字日）。</li>
+        <li>只算當月班表上的正職、計時：支援人員不算人數，也不會被抽；當天不是「整天不能上」就算可上班（劃「只能上這段／只能上到／之後才能上」的都算）；未在職（紅線）的日子不算。</li>
+        <li>截止後，劃假「全員總覽」列出可上班人數低於門檻的日子，例如「12/6（六）可上班 2 人，門檻 4 人，差 2 人」；今天以前的日子不列。開啟 App 時提醒一次（同一支手機每天最多一次，不足的天數變了才再提醒），🔔 也列出一行。不抽也不影響，不會自動執行。</li>
+        <li>按「🎲 抽籤建議」才會抽：從當天劃「整天不能上」的人中抽出差的人數。先抽截止後才劃的（<b class="c-orange">臨時</b>），不夠再抽準時劃的；同月已抽中過的人盡量不再抽到，次數平均分散。</li>
+        <li>先看預覽：可整體「全部重抽」或單日「重抽」，每一天個別勾選是否採用。人數剛好或不夠時，重抽結果相同。</li>
+        <li>採用後，被抽中的人那天的格子標<i class="lgc sw-draw"></i>「抽」，🔔 收到通知；原本的劃假保留。「抽」只是建議，排不排由主管決定；照建議排上班時，「抽」移到格子左下，不顯示衝突的紅框。點一下格子顯示說明。</li>
+        <li>只有主管與被抽中的本人看得到（本人需帳號驗證開啟且已綁定名字），其他夥伴看不到。已採用的日子可於抽籤視窗「撤銷」，本人收到撤銷通知。</li>
+      </ul>
+
+      <div class="hr"></div>
       <div class="sec-label">劃假　·　異動通知</div>
       <ul class="hul">
         <li>每次送出均留下紀錄，<b>取消劃假同樣記錄</b>。</li>
         <li>有未讀異動時，工具列的 🔔 顯示<b style="color:var(--red)">紅點</b>。</li>
         <li>點 🔔 不用打開劃假，就能看到最近異動（未讀的直接展開，改了備註會顯示新內容）與所有夥伴的備註；只寫備註、沒劃日期的夥伴也會列出。</li>
-        <li>劃假異動、帳號申請與換班申請列於主管代碼的 🔔；夥伴代碼的 🔔 列出班表發布與自己的換班申請。</li>
+        <li>劃假異動、帳號申請、換班申請與可抽籤的日子列於主管代碼的 🔔；夥伴代碼的 🔔 列出班表發布、自己的換班申請與抽籤建議。</li>
         <li><b>最近異動</b>統一在 🔔 查看，逐筆列出，點一下可展開細項；可依「時間」或「姓名」排序，依時間排時最下面那筆最早送出，候補可依此先到先受理。</li>
         <li>「劃假 → 全員總覽」只列目前的劃假；有未讀異動時，最上方會出現一行提示，點了直接打開 🔔。</li>
       </ul>
@@ -2879,7 +2952,7 @@ const DEFAULT_WARN_RULES = [
 /* 劃假開放設定：ym=開放劃哪個月，from/to=開放期間，lateOn=期間過後是否仍可臨時劃假，
    lateLimit=候補是否限時、lateTo=候補截止日（含當天；不限時就一直開到關閉劃假為止）
    solo=個別開放 [{sid,ym,to}]：單獨為某人開放某個月，到 to（含當天）；期間內劃的假視為準時，不受全體開放與否影響 */
-const DEFAULT_LEAVE = {on:false, ym:'', from:'', to:'', lateOn:true, lateLimit:false, lateTo:'', solo:[], chk:false, minH:240}; // chk=送出前檢查可上班時段、minH=時數下限（分鐘，0＝不檢查時數）
+const DEFAULT_LEAVE = {on:false, ym:'', from:'', to:'', lateOn:true, lateLimit:false, lateTo:'', solo:[], chk:false, minH:240, draw:false, drawWk:3, drawHd:4}; // chk=送出前檢查可上班時段、minH=時數下限（分鐘，0＝不檢查時數）；draw=截止後抽籤建議、drawWk／drawHd＝平日／假日最少可上班人數
 /* 分段工時列：on=是否顯示，names=各段名稱（2～4 段），cuts=分界時間（分鐘，遞增，比段數少一個） */
 const DEFAULT_SPLIT = {on:true, names:['早班','晚班'], cuts:[960]};
 /* 發布的提醒方式：lock＝鎖定排班時 none 不詢問／ask 詢問／auto 直接發布；remind＝打開 App 時提醒未發布的班表 */
@@ -3656,7 +3729,7 @@ function pubMerge(list){ // 同一個月的多次發布併成一行
 }
 function updatePubBadge(){
   const btn=document.getElementById('btnNotice');if(!btn||!viewerMode)return;
-  const n=pubUnseen().length+swapUnseen().length;let b=btn.querySelector('.lv-badge');
+  const n=pubUnseen().length+swapUnseen().length+drawUnseen().length;let b=btn.querySelector('.lv-badge');
   if(n>0){if(!b){b=document.createElement('span');b.className='lv-badge';btn.appendChild(b)}b.textContent=n>99?'99+':n}
   else if(b)b.remove();
 }
@@ -3860,7 +3933,7 @@ async function connectStore(code,isNew,silent){
       try{localStorage.removeItem('paiban-store-code');localStorage.removeItem('paiban-mode')}catch(e){}
       if(unsubCloud){unsubCloud();unsubCloud=null}
       if(unsubLeave){unsubLeave();unsubLeave=null}
-      leaveData={};
+      leaveData={};drawData={};
       state.store='';state.title='排班表';state.corner='';state.viewCode='';
       state.staff=[];state.months={};state.calCache={};state.config={};
       document.getElementById('storeName').value='';
@@ -3927,6 +4000,7 @@ async function connectStore(code,isNew,silent){
   migrateLegacyCal();
   setTimeout(maybeAskReport,1200);
   setTimeout(pubNotifyManager,2600); // 有沒發布的班表就提醒一次
+  drawRemindTries=0;setTimeout(drawRemind,3200); // 截止後人數不足：提醒一次可以抽籤
   setTimeout(()=>arcAuto(),6000); // 隔年 3 月起封存前一年
   maybeStartTour(); // 主管版新手教學：每支手機一次
   return true;
@@ -3963,7 +4037,7 @@ async function connectViewer(code,silent){ // 以夥伴代碼連線：唯讀，�
       try{localStorage.removeItem('paiban-store-code');localStorage.removeItem('paiban-mode')}catch(e){}
       if(unsubCloud){unsubCloud();unsubCloud=null}
       if(unsubLeave){unsubLeave();unsubLeave=null}
-      leaveData={};
+      leaveData={};drawData={};
       ['ovLeave','ovNotice','ovCell'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show')});
       state.store='';state.title='排班表';state.corner='';state.viewCode='';
       state.staff=[];state.months={};state.calCache={};state.config={};
@@ -4773,6 +4847,7 @@ function renderSheet(){
   h+='</tr></thead><tbody>';
   const q=quota();
   const visible=monthStaff();
+  const drDays=drawDays(ymOf(state.y,state.m)); // 這個月的抽籤建議
   let prevType=null;
   for(const st of visible){
     if(prevType!==null&&st.type!==prevType){ // 群組之間空一行（如紙本）
@@ -4836,14 +4911,19 @@ function renderSheet(){
         if(prevLabel)inner+='<span class="prev-value">'+esc(prevLabel)+'</span>';
       }
       const lvx=leaveDayOf(st.id,state.y,state.m,d); // 這天有沒有劃假
-      if(lvx&&viewerMode&&st.id===lvMeSid)cls+=' lv-me';
+      const drw=!!(drDays[d]&&(drDays[d].s||[]).includes(st.id))&&(!viewerMode||st.id===lvMeSid); // 截止後抽籤建議排班（夥伴只看自己）
+      if((lvx||drw)&&viewerMode&&st.id===lvMeSid)cls+=' lv-me';
       if(lr&&lr.use&&!e&&!lvx&&lr.cand.includes(d)){cls+=' lv-hol'+(viewerMode?' lv-me':'');inner+='<span class="lv-cell-tag hol">需上</span>'} // 國定假日抵用月休：這天需排班
-      const lvCut=(!lvx&&!e&&!viewerMode)?lvLateCutOf(ymOf(state.y,state.m),st.id,d):null; // 截止後取消的劃假
+      const lvCut=(!lvx&&!e&&!viewerMode&&!drw)?lvLateCutOf(ymOf(state.y,state.m),st.id,d):null; // 截止後取消的劃假
       if(lvCut){
         cls+=' lv-late';
         inner+='<span class="lv-cell-tag" title="臨時取消劃假（截止前：'+esc(leaveDayText(lvCut))+'）">取消</span>';
       }
-      if(lvx){
+      if(drw&&(!e||e.t==='shift'||e.t==='injury')){ // 被抽中：空格標「抽」；照建議排上班時標在左下，不算撞到劃假
+        cls+=' lv-drawn';
+        if(!e){cls+=' lv-draw';inner+='<span class="lv-cell-tag">抽</span>'}
+        else inner+='<span class="lv-cell-tag drw-s">抽</span>';
+      }else if(lvx){
         const bad=leaveConflict(st.id,d,e);
         if(bad){cls+=' lv-clash';inner+='<span class="lv-cell-tag bad" title="撞到劃假：'+esc(bad)+'">!</span>';}
         else if(!e){
@@ -4894,6 +4974,7 @@ function renderNotes(){
    結構：{ "2026-11": { 人員id: {name, json, at} } }，json 內是 {days:{日:{m,t,late}}, note, log, pre}
    pre：截止後改過的日子，記下「截止前」的劃法 {日: 規則 或 null（截止前沒劃）}；改回原樣就移除。臨時取消的劃假也靠它留下紀錄 */
 let leaveData={};          // 目前這個代碼的全部劃假資料
+let drawData={};           // 截止後抽籤建議（leaves 文件的 draw）
 let unsubLeave=null;
 /* 夥伴習慣講「我可以上到幾點」，所以一律用能上班的角度描述，不要寫成「幾點之後不能上」 */
 const LEAVE_MODE_LABEL={all:'整天不能上',after:'只能上到這個時間',before:'這個時間後才能上',only:'只能上這段'};
@@ -5099,7 +5180,7 @@ async function saveLeave(ym,sid,obj){ // 只寫自己那一格，用 merge 避�
 }
 function watchLeave(){ // 監聽劃假文件，夥伴一送出店長那邊就會更新
   if(unsubLeave){unsubLeave();unsubLeave=null}
-  leaveData={};swapData={};
+  leaveData={};swapData={};drawData={};
   const code=leaveDocCode();
   if(!FB||!code)return;
   unsubLeave=FB.onSnapshot(FB.doc(FB.db,'leaves',code),snap=>{
@@ -5112,15 +5193,18 @@ function watchLeave(){ // 監聽劃假文件，夥伴一送出店長那邊就會
       const half=(Date.now()-clockSentAt)/2;   // 扣掉來回網路時間的一半
       srvOffset=clk.toMillis()+half-Date.now();
       srvState='ok';clockAnchor=Date.now()-performance.now();
+      clockNonce=null; // 只算這一次：之後這份文件再更新（劃假、換班、抽籤）時時間戳還在，拿來重算會越算越慢（每過一小時慢半小時）
       if(viewerHasPlans())setTimeout(()=>{resolveViewerPlans();renderAll();pubNotifyViewer()},0); // 對好時間：到點的預約發布現在顯示
       updateReportBtn(); // 校時後今天可能跨進或跨出戰績那五天，重算一次
     }
     swapData=d.swaps||{};delete d.swaps; // 換班申請（同一份文件）
+    drawData=d.draw||{};delete d.draw;   // 截止後抽籤建議（同一份文件）
     leaveData=d;leaveReady=true;
     refreshLeaveIfOpen();
     renderSheet();
     updateLeaveBadge();
     swapOnData();
+    drawOnData();
   },()=>{if(srvState==='wait'){srvState='fail';refreshLeaveIfOpen()}});
   if(needServerClock())syncServerClock();
 }
@@ -5392,7 +5476,7 @@ function renderNotice(fresh){ // fresh＝剛打開或換排序：清單從最上
        (Object.keys(o.days||{}).length?'':'<span class="nt-nodays">沒有劃日期</span>')+'</div>'+
        '<div class="nt-text">'+esc(o.note)+'</div></div>').join('')+'</div>'
     :'<div class="nt-empty">'+p.m+' 月還沒有人寫備註。</div>';
-  document.getElementById('ntBody').innerHTML=acctNoticeHtml()+swNoticeHtml()+h;
+  document.getElementById('ntBody').innerHTML=drawNoticeMgrHtml()+acctNoticeHtml()+swNoticeHtml()+h;
   const nl=document.querySelector('#ntBody .nt-list');if(nl&&keepTop)nl.scrollTop=keepTop;
 }
 function ntReveal(el){ // 展開後讓這則（含明細）留在清單可見範圍內，標題優先
@@ -5408,7 +5492,7 @@ function openNotice(){
     document.getElementById('ovNotice').classList.add('show');
     const maxAt=pubVisibleLog().reduce((x,e)=>Math.max(x,e.at||0),0);
     try{localStorage.setItem(pubSeenKey(),String(maxAt));localStorage.setItem(pubToastKey(),String(Math.max(maxAt,+localStorage.getItem(pubToastKey())||0)))}catch(e){}
-    swapMarkSeen();updatePubBadge();
+    swapMarkSeen();drawMarkSeen();updatePubBadge();
     return;
   }
   document.querySelector('#ovNotice .m-title').textContent='🔔 通知';
@@ -5422,6 +5506,7 @@ document.getElementById('btnCloseNotice').addEventListener('click',()=>document.
 document.getElementById('btnNoticeLeave').addEventListener('click',()=>{document.getElementById('ovNotice').classList.remove('show');openLeave()});
 document.getElementById('ntBody').addEventListener('click',ev=>{
   if(ev.target.closest('[data-acctgo]')){document.getElementById('ovNotice').classList.remove('show');openAcctAdmin();return}
+  if(ev.target.closest('[data-drawopen]')){document.getElementById('ovNotice').classList.remove('show');openDraw();return}
   const pj=ev.target.closest('[data-pubym]');if(pj){pubJump(pj.dataset.pubym,pj.dataset.pubdays);return} // 夥伴：發布通知
   if(ev.target.closest('#btnNoticeSeen')){markLeaveSeen();renderNotice();return}
   const sb=ev.target.closest('[data-ntsort]');
@@ -5604,6 +5689,7 @@ function lvAllHtml(ym){ // 全員總覽，臨時劃的另外標；不在該月�
   let h='';
   const unseen=leaveChanges(ym).filter(c=>(c.at||0)>leaveSeenAt()).length; // 異動統一在 🔔 看，這裡只提醒一行
   if(unseen)h+='<button type="button" class="lv-to-nt" id="btnLvToNotice">🔔 有 '+unseen+' 筆未讀異動<span>查看 ›</span></button>';
+  h+=drawAllHtml(ym); // 截止後人數不足的日子
   const lateAll=rows.filter(x=>lvLateList(x.o).length);
   if(lateAll.length)h+='<div class="small-note" class="c-orange" style="font-weight:700;margin-bottom:6px">⚑ 有 '+lateAll.length+
      ' 位夥伴在截止後修改劃假，標「臨時」的日期請當候補處理；「截止後的修改」列出截止前的劃法。</div>';
@@ -5686,6 +5772,10 @@ function openLeaveCfg(){
   if(!L.on&&(!L.to||L.to<todayStr()))leaveFreshDates('lc'); // 沒在開放、上一輪也過了：日期先帶今天起
   document.getElementById('lcLateMode').value=L.lateOn===false?'off':L.lateLimit?'until':'free';
   document.getElementById('lcLateTo').value=L.lateTo||'';
+  const drOpts=v=>{let h='';for(let i=1;i<=20;i++)h+='<option value="'+i+'"'+(i===v?' selected':'')+'>'+i+'</option>';return h};
+  document.getElementById('lcDrawOn').checked=!!L.draw;
+  document.getElementById('lcDrawWk').innerHTML=drOpts(Math.min(20,Math.max(1,+L.drawWk||DEFAULT_LEAVE.drawWk)));
+  document.getElementById('lcDrawHd').innerHTML=drOpts(Math.min(20,Math.max(1,+L.drawHd||DEFAULT_LEAVE.drawHd)));
   syncLcBox();
   renderPurgeInfo();
   document.getElementById('ovLeaveCfg').classList.add('show');
@@ -5807,8 +5897,13 @@ function syncLcBox(){
   document.getElementById('lcBox').style.display=on?'':'none';
   syncLateBox('lc');
   leaveDateLimits('lc');
+  const dr=document.getElementById('lcDrawOn').checked;
+  document.getElementById('lcDrawBox').style.display=dr?'':'none';
+  document.getElementById('lcDrawHint').textContent=dr
+    ?'只算班表上的正職、計時；假日＝週六、週日與國定假日（班表上的紅字日）。截止後，「全員總覽」列出可上班人數低於門檻的日子，按「抽籤建議」才會抽，結果只是建議。'
+    :'截止後，可上班人數低於門檻的日子，可從當天劃「整天不能上」的人中抽籤，作為排班建議。';
 }
-['lcOn','lcLateMode','lcLateTo'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',syncLcBox)});
+['lcOn','lcLateMode','lcLateTo','lcDrawOn'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',syncLcBox)});
 document.getElementById('lcKeep').addEventListener('change',renderPurgeInfo);
 document.getElementById('lcYm').addEventListener('change',renderPurgeInfo); // 換了開放月份，保留名單也會變
 document.getElementById('lcYm').addEventListener('change',()=>resetLateTo('lc'));
@@ -5826,6 +5921,8 @@ document.getElementById('btnPurgeLeave').addEventListener('click',async()=>{
   try{
     const payload={};
     drop.forEach(k=>payload[k]=FB.deleteField()); // 只刪這幾個欄位，不動其他人正在送出的資料
+    const dd=drop.filter(k=>drawData&&drawData[k]);
+    if(dd.length){payload.draw={};dd.forEach(k=>payload.draw[k]=FB.deleteField())} // 這幾個月的抽籤建議一起清掉
     await FB.setDoc(FB.doc(FB.db,'leaves',code),payload,{merge:true});
     showToast('已清除 '+drop.length+' 個月的劃假紀錄 ✓');
     setTimeout(renderPurgeInfo,300);
@@ -5855,6 +5952,9 @@ document.getElementById('btnLeaveCfgSave').addEventListener('click',()=>{
   };
   Object.assign(nl,lateFields('lc'));
   nl.chk=!!cfg().leave.chk;nl.minH=cfg().leave.minH; // 「送出前檢查」在後台設定，這裡原樣保留
+  nl.draw=document.getElementById('lcDrawOn').checked;
+  nl.drawWk=+document.getElementById('lcDrawWk').value||DEFAULT_LEAVE.drawWk;
+  nl.drawHd=+document.getElementById('lcDrawHd').value||DEFAULT_LEAVE.drawHd;
   const sf=lcSoloForm(); // 填了個別開放、還沒按「儲存個別開放」：一併存
   if(sf&&sf.err){alert('個別開放：'+sf.err);return}
   if(sf){lcSolo=lcSolo.filter(s=>s.sid!==sf.sid).concat([sf]);renderLcSolo();lcSoloResetForm()}
@@ -5915,6 +6015,7 @@ document.getElementById('lvBody').addEventListener('click',ev=>{
   const wd=ev.target.closest('[data-lvwd]');
   if(wd){wd.classList.toggle('on');return}
   if(ev.target.closest('#btnLvApplyWd')){applyBrushToWeekdays();return}
+  if(ev.target.closest('[data-drawopen]')){openDraw();return}
   if(ev.target.closest('#btnLvToNotice')){
     if(lvUnsent()&&!confirm('劃假還沒送出，離開會放棄這次的修改。確定要離開嗎？'))return;
     document.getElementById('ovLeave').classList.remove('show');openNotice();return}
@@ -6059,6 +6160,245 @@ document.getElementById('btnLeaveSave').addEventListener('click',async()=>{
   }
 });
 
+/* ────────── 劃假：截止後抽籤建議 ──────────
+   劃假截止後，某天可上班的正職、計時人數低於門檻時，從當天劃「整天不能上」的人裡抽籤，建議主管排誰。
+   資料跟劃假同一份 leaves/{夥伴代碼}，放在 draw：
+   { "2026-12": { days:{日:{s:[人員id],at:採用時間,n:門檻,v:當時可上班人數}}, log:[{at,d,k:'a'採用／'x'撤銷,s:[人員id]}] } }
+   只是建議：不動劃假、也不動班表；主管看全部，夥伴只看自己那列與自己的通知。 */
+let drawPv=null;   // 抽籤預覽：{ym, days:{日:{s:[人員id],use}}}，按「採用」才寫雲端
+function drawCfgOf(L){L=L||cfg().leave;return {on:!!L.draw,wk:Math.max(0,+L.drawWk||0),hd:Math.max(0,+L.drawHd||0)}}
+function drawYm(){ // 可以抽籤的月份：開啟抽籤建議、開放劃假的那個月已過截止日；其他情況回傳 ''
+  const L=cfg().leave;
+  if(lvIsDemo()||!L.draw||!L.on||!L.ym||!L.to)return '';
+  return todayStr()>L.to?L.ym:'';
+}
+function drawDays(ym){const r=drawData&&drawData[ym];return (r&&r.days)||{}}
+function drawStaff(ym){ // 列入人數的人：該月班表上的正職、計時（班表還沒建立時用劃假名單）；支援不算
+  const ros=rosterOfYm(ym);
+  return leaveStaff(ym).filter(st=>(st.type==='full'||st.type==='part')&&(!ros||ros.includes(st.id)));
+}
+function drawMd(ym,d){const p=parseYm(ym);return p.m+'/'+d+'（'+WD[new Date(p.y,p.m-1,d).getDay()]+'）'}
+function drawNames(ids){return (ids||[]).map(id=>{const st=state.staff.find(x=>x.id===id);return st?staffName(st):'（已刪除的人員）'})}
+function drawShort(ym){ // 人數低於門檻、或已採用抽籤的日子（今天以前的不列）：[{d,th,avail,lack,cands:[{id,late}],rec}]
+  if(!ym)return [];
+  const c=drawCfgOf(),{y,m}=parseYm(ym),N=new Date(y,m,0).getDate(),t=todayStr(),staff=drawStaff(ym),days=drawDays(ym);
+  return withMonth(ym,()=>{
+    const out=[];
+    for(let d=1;d<=N;d++){
+      if(dayKey(y,m,d)<t)continue;
+      const th=isRed(d)?c.hd:c.wk,rec=days[d]||null; // 假日＝紅字日（週六日、國定假日）
+      let avail=0;const cands=[];
+      staff.forEach(st=>{
+        const e=entryOf(st.id,d);if(e&&e.t==='redline')return; // 未在職的日子不算
+        const x=leaveDayOf(st.id,y,m,d);
+        if(x&&x.m==='all')cands.push({id:st.id,late:!!x.late});else avail++; // 不是「整天不能上」就算可上班
+      });
+      if(rec||(th&&avail<th))out.push({d,th,avail,lack:Math.max(0,th-avail),cands,rec});
+    }
+    return out;
+  });
+}
+function drawTodo(ym){return drawShort(ym).filter(x=>!x.rec&&x.lack>0&&x.cands.length)} // 人數不足、有人可抽、還沒採用的日子
+function drawCounts(ym,pv,skipD){ // 同月被抽中的次數：已採用的＋預覽中其他天的
+  const n={},add=a=>(a||[]).forEach(id=>{n[id]=(n[id]||0)+1});
+  const days=drawDays(ym);Object.keys(days).forEach(k=>add(days[k].s));
+  if(pv)Object.keys(pv.days).forEach(k=>{if(+k!==skipD)add(pv.days[k].s)});
+  return n;
+}
+function drawPick(x,cnt){ // 抽一天：先抽截止後才劃的（臨時），不夠再抽準時劃的；同一層裡本月抽中次數少的優先，次數相同隨機
+  return x.cands.map(c=>({id:c.id,k:c.late?0:1,n:cnt[c.id]||0,r:Math.random()}))
+    .sort((a,b)=>a.k-b.k||a.n-b.n||a.r-b.r).slice(0,Math.min(x.lack,x.cands.length)).map(p=>p.id);
+}
+function drawStale(x,o){const ids=new Set(x.cands.map(c=>c.id));return o.s.length!==Math.min(x.lack,x.cands.length)||o.s.some(id=>!ids.has(id))}
+function drawRoll(ym,mode){ // mode：'all' 全部重抽／數字＝只重抽那一天／不給＝保留原本的預覽，只補上新的或已失效的日子
+  const list=drawTodo(ym),old=(drawPv&&drawPv.ym===ym)?drawPv.days:{};
+  drawPv={ym,days:{}};
+  if(mode!=='all')list.forEach(x=>{const o=old[x.d];if(o&&x.d!==mode&&!drawStale(x,o))drawPv.days[x.d]=o});
+  list.forEach(x=>{ // 依日期順序抽，前面抽中的人後面就少抽到
+    if(drawPv.days[x.d])return;
+    const o=old[x.d];
+    drawPv.days[x.d]={s:drawPick(x,drawCounts(ym,drawPv,x.d)),use:o?o.use:true};
+  });
+}
+async function drawWrite(ym,days,logAdd){ // days：{日: 紀錄 或 null（移除）}；只寫 draw 這一格
+  const code=leaveDocCode();
+  if(!FB||!code)return false;
+  const cur=(drawData&&drawData[ym])||{},log=(cur.log||[]).concat(logAdd).slice(-80),pd={};
+  Object.keys(days).forEach(k=>{pd[k]=days[k]===null?FB.deleteField():days[k]});
+  try{await FB.setDoc(FB.doc(FB.db,'leaves',code),{draw:{[ym]:{days:pd,log}}},{merge:true})}catch(e){return false}
+  const r=drawData[ym]=Object.assign({},drawData[ym]||{}),nd=Object.assign({},r.days||{}); // 雲端回來之前先更新畫面
+  Object.keys(days).forEach(k=>{if(days[k]===null)delete nd[k];else nd[k]=days[k]});
+  r.days=nd;r.log=log;
+  renderSheet();refreshLeaveIfOpen();
+  return true;
+}
+/* 全員總覽：人數不足的日子 */
+function drawAllHtml(ym){
+  if(!ym||ym!==drawYm())return '';
+  const c=drawCfgOf(),list=drawShort(ym),p=parseYm(ym);
+  let h='<div class="dr-box"><div class="dr-h">截止後人數不足的日子<span>門檻：平日 '+c.wk+' 人、假日 '+c.hd+' 人</span></div>';
+  if(!list.length)return h+'<div class="dr-row c-fade">'+p.m+' 月各天的可上班人數都達門檻。</div></div>';
+  h+=list.map(x=>'<div class="dr-row'+(x.rec?' done':'')+'"><b>'+drawMd(ym,x.d)+'</b>'+
+    (x.rec?'<span>已採用抽籤：'+esc(drawNames(x.rec.s).join('、'))+'</span>'
+      :'<span>可上班 '+x.avail+' 人，門檻 '+x.th+' 人，差 '+x.lack+' 人'+(x.cands.length?'':'（無人可抽）')+'</span>')+'</div>').join('');
+  const todo=list.filter(x=>!x.rec&&x.lack>0&&x.cands.length).length;
+  return h+'<button type="button" class="btn'+(todo?' primary':'')+'" data-drawopen="1" style="width:100%;margin-top:8px">🎲 抽籤建議'+(todo?'（'+todo+' 天可抽）':'')+'</button></div>';
+}
+/* 抽籤視窗 */
+function openDraw(){
+  const ym=drawYm();
+  if(viewerMode||!ym){showToast('目前沒有可以抽籤的月份');return}
+  drawPv=null;drawRoll(ym);
+  renderDraw();
+  document.getElementById('ovDraw').classList.add('show');
+  const m=document.querySelector('#ovDraw .modal');if(m)m.scrollTop=0;
+  document.getElementById('drBody').scrollTop=0;
+}
+function renderDraw(){
+  const ym=drawYm(),body=document.getElementById('drBody');
+  if(!ym){document.getElementById('ovDraw').classList.remove('show');return}
+  const c=drawCfgOf(),p=parseYm(ym),list=drawShort(ym),keepTop=body.scrollTop;
+  drawRoll(ym); // 劃假或採用有變：補上新的日子、移掉不缺人或已採用的
+  document.getElementById('drSub').textContent=p.m+' 月　·　門檻：平日 '+c.wk+' 人、假日 '+c.hd+' 人';
+  let h='<div class="small-note" style="margin-top:0">從當天劃「整天不能上」的正職、計時中抽出差的人數：先抽截止後才劃的（臨時），同月已抽中過的人盡量不再抽到。結果只是建議，排不排由主管決定。</div>';
+  if(!list.length)h+='<div class="lv-none">'+p.m+' 月目前沒有人數不足的日子。</div>';
+  list.forEach(x=>{
+    const head='<div class="dr-top"><b>'+drawMd(ym,x.d)+'</b><span class="dr-cnt">可上班 '+x.avail+' 人，門檻 '+x.th+' 人'+(x.lack?'，差 '+x.lack+' 人':'')+'</span></div>';
+    if(x.rec){
+      h+='<div class="dr-day done">'+head+
+        '<div class="dr-pick"><span class="dr-st">已採用</span>'+esc(drawNames(x.rec.s).join('、'))+'<span class="dr-at">'+fmtLogTime(x.rec.at)+'</span></div>'+
+        '<div class="dr-acts"><button type="button" class="btn" data-drrv="'+x.d+'">撤銷</button></div></div>';
+      return;
+    }
+    if(!x.cands.length){h+='<div class="dr-day">'+head+'<div class="dr-from">當天沒有劃「整天不能上」的人，無人可抽。</div></div>';return}
+    const pv=drawPv.days[x.d];if(!pv)return;
+    const late=new Set(x.cands.filter(k=>k.late).map(k=>k.id)),cnt=drawCounts(ym,drawPv,x.d);
+    h+='<div class="dr-day'+(pv.use?' use':'')+'">'+head+
+      '<div class="dr-pick">'+pv.s.map(id=>'<span class="dr-nm">'+esc(drawNames([id])[0])+(late.has(id)?'<span class="lv-late-tag">臨時</span>':'')+
+        (cnt[id]?'<span class="dr-n">本月共 '+(cnt[id]+1)+' 次</span>':'')+'</span>').join('')+'</div>'+
+      '<div class="dr-from">從 '+x.cands.length+' 人中抽 '+pv.s.length+' 人'+(x.cands.length<x.lack?'（可抽的人不足）':'')+'</div>'+
+      '<div class="dr-acts"><label class="dr-use"><input type="checkbox" data-druse="'+x.d+'"'+(pv.use?' checked':'')+'>採用</label>'+
+      (x.cands.length>pv.s.length?'<button type="button" class="btn" data-drre="'+x.d+'">重抽</button>':'')+'</div></div>';
+  });
+  if(list.length)h+='<div class="small-note">'+(acctVerify()?'採用後，被抽中的人 🔔 收到通知，班表上自己那一列標「抽」；其他夥伴看不到。可隨時撤銷。'
+    :'採用後可隨時撤銷。帳號驗證未開啟，夥伴端不會收到通知，也看不到結果。')+'</div>';
+  body.innerHTML=h;body.scrollTop=keepTop;
+  const n=Object.values(drawPv.days).filter(v=>v.use&&v.s.length).length,use=document.getElementById('btnDrawUse');
+  use.textContent=n?'採用（'+n+' 天）':'採用';use.disabled=!n;
+  document.getElementById('btnDrawAll').style.display=list.some(x=>!x.rec&&x.cands.length>x.lack)?'':'none'; // 人數剛好或不夠的，重抽結果都一樣
+}
+async function drawRevoke(d){
+  const ym=drawYm();if(!ym)return;
+  const rec=drawDays(ym)[d];if(!rec)return;
+  if(!confirm('撤銷 '+drawMd(ym,d)+' 的抽籤建議？\n\n'+drawNames(rec.s).join('、')+' 的「抽」標示會移除'+(acctVerify()?'，並收到撤銷通知':'')+'。原本的劃假不受影響。'))return;
+  const ok=await drawWrite(ym,{[d]:null},[{at:Math.round(nowMs()),d,k:'x',s:(rec.s||[]).slice()}]);
+  if(!ok){alert('撤銷失敗，請確認網路連線。');return}
+  showToast('已撤銷 '+drawMd(ym,d)+' 的抽籤建議',3000);
+  if(ovShown('ovDraw'))renderDraw();
+}
+document.getElementById('drBody').addEventListener('click',ev=>{
+  const re=ev.target.closest('[data-drre]');
+  if(re&&drawPv){
+    const d=+re.dataset.drre,old=drawPv.days[d],before=old?old.s.slice().sort().join():'';
+    for(let i=0;i<6;i++){drawRoll(drawPv.ym,d);const v=drawPv.days[d];if(!v||v.s.slice().sort().join()!==before)break} // 並列時換一組；規則決定的就不會變
+    renderDraw();
+    const v=drawPv.days[d];
+    if(v&&v.s.slice().sort().join()===before)showToast('依抽籤規則結果相同：臨時劃的、本月抽中次數少的優先',3500);
+    return;
+  }
+  const rv=ev.target.closest('[data-drrv]');if(rv){drawRevoke(+rv.dataset.drrv);return}
+});
+document.getElementById('drBody').addEventListener('change',ev=>{
+  const u=ev.target.closest('[data-druse]');if(!u||!drawPv)return;
+  const v=drawPv.days[+u.dataset.druse];if(v)v.use=u.checked;
+  renderDraw();
+});
+document.getElementById('btnDrawAll').addEventListener('click',()=>{if(drawPv){drawRoll(drawPv.ym,'all');renderDraw();showToast('已全部重抽',1800)}});
+document.getElementById('btnCloseDraw').addEventListener('click',()=>document.getElementById('ovDraw').classList.remove('show'));
+document.getElementById('btnDrawUse').addEventListener('click',async()=>{
+  const ym=drawYm();if(!ym||!drawPv||drawPv.ym!==ym)return;
+  const at=Math.round(nowMs()),days={},log=[];
+  drawTodo(ym).forEach(x=>{
+    const v=drawPv.days[x.d];if(!v||!v.use||!v.s.length)return;
+    days[x.d]={s:v.s.slice(),at,n:x.th,v:x.avail};
+    log.push({at,d:x.d,k:'a',s:v.s.slice()});
+  });
+  if(!log.length)return;
+  const b=document.getElementById('btnDrawUse');b.disabled=true;
+  const ok=await drawWrite(ym,days,log);
+  b.disabled=false;
+  if(!ok){alert('採用失敗，請確認網路連線。');renderDraw();return}
+  showToast('已採用 '+log.length+' 天的抽籤建議 ✓',3000);
+  renderDraw();
+});
+/* 班表上的「抽」：點一下顯示說明 */
+function drawCellHtml(sid,d){ // 小通知：誰、哪天／抽籤建議排班／說明
+  const r=drawDays(ymOf(state.y,state.m))[d],st=state.staff.find(x=>x.id===sid),lv=leaveDayOf(sid,state.y,state.m,d);
+  const why=(lv&&lv.m==='all'?'原本劃整天不能上；':'')+(viewerMode?'是否排班以發布的班表為準。':(r&&r.at?fmtLogTime(r.at)+' 採用，':'')+'排不排由主管決定。');
+  return '<div class="ts-h">'+(viewerMode?'':esc(st?staffName(st):'')+'　')+esc(drawMd(ymOf(state.y,state.m),d))+'</div><div class="ts-k">🎲 抽籤建議排班</div><div class="ts-n">'+esc(why)+'</div>';
+}
+/* 主管：開啟 App 時提醒一次（同一支手機每天最多一次；不足的天數變了才再提醒） */
+let drawToldCode=null,drawRemindTries=0;
+function drawRemind(){
+  if(viewerMode||!storeCode||drawToldCode===storeCode)return;
+  if(document.getElementById('tour')||document.getElementById('splash')||document.getElementById('toast').classList.contains('show')||!leaveReady){
+    if(++drawRemindTries<30)setTimeout(drawRemind,1500);return}
+  const ym=drawYm();if(!ym)return;
+  const todo=drawTodo(ym);if(!todo.length)return;
+  drawToldCode=storeCode;
+  const key='paiban-draw-told-'+(leaveDocCode()||storeCode)+'-'+ym,val=todayStr()+'|'+todo.length;
+  try{if(localStorage.getItem(key)===val)return;localStorage.setItem(key,val)}catch(e){}
+  showToast('<div class="ts-h">🎲 '+parseYm(ym).m+' 月有 '+todo.length+' 天人數不足，可抽籤</div>'+
+    '<div class="ts-k">'+todo.slice(0,3).map(x=>esc(drawMd(ym,x.d))+'差 '+x.lack+' 人').join('、')+(todo.length>3?'…':'')+'</div>'+
+    '<div class="ts-n">可於劃假「全員總覽」或 🔔 抽籤；不抽也不影響。</div>',7000,true);
+}
+function drawNoticeMgrHtml(){ // 主管的 🔔：還有可抽的日子就列一行
+  if(viewerMode)return '';
+  const ym=drawYm(),n=ym?drawTodo(ym).length:0;
+  return n?'<button type="button" class="lv-to-nt" data-drawopen="1">🎲 '+parseYm(ym).m+' 月有 '+n+' 天人數不足，可抽籤<span>查看 ›</span></button>':'';
+}
+/* 夥伴：跟自己有關的抽籤建議（帳號驗證開啟且已綁定名字） */
+function drawLogMine(){
+  const me=viewerMode?acctSelfSid():null;if(!me)return [];
+  const out=[];
+  Object.keys(drawData||{}).forEach(ym=>{const r=drawData[ym];((r&&r.log)||[]).forEach(e=>{if((e.s||[]).includes(me))out.push(Object.assign({ym},e))})});
+  return out.sort((a,b)=>(b.at||0)-(a.at||0));
+}
+function drawSeenKey(){return 'paiban-draw-seen-'+(storeCode||'')}
+function drawSeenAt(){try{return +localStorage.getItem(drawSeenKey())||0}catch(e){return 0}}
+function drawUnseen(){const s=drawSeenAt();return drawLogMine().filter(e=>(e.at||0)>s)}
+function drawMarkSeen(){const m=drawLogMine().reduce((x,e)=>Math.max(x,e.at||0),0);try{if(m>drawSeenAt())localStorage.setItem(drawSeenKey(),String(m))}catch(e){}}
+function drawNoticeHtml(){ // 夥伴的 🔔：點選切到那個月份
+  const list=drawLogMine().slice(0,10);if(!list.length)return '';
+  const seen=drawSeenAt();
+  return '<div class="nt-head"><b>抽籤建議</b></div>'+list.map(e=>{
+    const nw=(e.at||0)>seen,x=e.k==='x';
+    return '<button type="button" class="pub-nt'+(nw?' new':'')+'" data-pubym="'+esc(e.ym)+'" data-pubdays="'+e.d+'">'+
+      '<span class="pub-at">'+fmtMdHm(e.at)+'</span><b>'+esc(drawMd(e.ym,e.d))+'</b>'+(nw?'<span class="pub-new">新</span>':'')+
+      '<span class="pub-days"><em class="'+(x?'sw-cancel':'dr-a')+'">'+(x?'已撤銷':'建議排班')+'</em>'+
+      (x?'這天的抽籤建議已撤銷。':'這天人手不足，從劃「整天不能上」的人中抽出，建議排班；是否排班以發布的班表為準。')+'</span></button>';
+  }).join('')+'<div style="height:12px"></div>';
+}
+function drawToastViewer(){ // 夥伴：有新的抽籤建議或撤銷就跳通知（每筆一次）
+  if(!viewerMode||!storeCode)return;
+  const list=drawLogMine();
+  updatePubBadge();
+  if(!list.length)return;
+  const key='paiban-draw-toast-'+storeCode,maxAt=list[0].at||0;
+  let t=null;try{t=localStorage.getItem(key)}catch(e){}
+  const since=t===null?nowMs()-7*864e5:Math.max(+t||0,drawSeenAt()); // 第一次：只通知最近 7 天的
+  const fresh=list.filter(e=>(e.at||0)>since);
+  if(maxAt>(+t||0))try{localStorage.setItem(key,String(maxAt))}catch(e){}
+  if(!fresh.length||ovShown('ovNotice'))return;
+  const e0=fresh[0],x=e0.k==='x';
+  swToastLater('<div class="ts-h">🎲 抽籤建議'+(x?'已撤銷':'')+'</div><div class="ts-k">'+esc(drawMd(e0.ym,e0.d))+(x?'　建議已撤銷':'　建議排班')+'</div>'+
+    '<div class="ts-n">'+(fresh.length>1?'另有 '+(fresh.length-1)+' 筆。':'')+'詳細內容列於 🔔 通知。</div>');
+}
+function drawOnData(){ // 劃假文件更新時
+  if(ovShown('ovDraw'))renderDraw();
+  if(viewerMode)drawToastViewer();
+}
+
 /* ────────── 排班彈窗 ────────── */
 function openCell(sid,day){
   const st=state.staff.find(s=>s.id===sid);if(!st)return;
@@ -6094,6 +6434,8 @@ function openCell(sid,day){
   const lvBox=document.getElementById('cmLeave');
   const lvLate=lvLateList(leaveOf(ymOf(state.y,state.m),sid)).find(x=>x.d===day); // 截止後改過：一併列出截止前的劃法
   const lrc=lvRestOver(sid,ymOf(state.y,state.m)),holUse=!!(lrc&&lrc.use&&lrc.cand.includes(day));
+  const drr=drawDays(ymOf(state.y,state.m))[day],drw=!!(drr&&(drr.s||[]).includes(sid)); // 截止後抽籤建議排班
+  const drLine=drw?'🎲 抽籤建議排班（'+fmtLogTime(drr.at)+' 採用），排不排由主管決定':'';
   if(lvx||(lvLate&&lvLate.pre)){
     lvBox.style.display='';
     lvBox.className='lv-warn'+((lvx&&lvx.late)||lvLate?' late':'');
@@ -6101,10 +6443,14 @@ function openCell(sid,day){
         ?(lvx.late?'⚑ 臨時劃假（候補）：':'🏖 這天有劃假：')+esc(leaveDayText(lvx))
         :'⚑ 臨時取消劃假（候補）：改為可以上班')+
       (lvLate?'<div class="lv-pre">截止前：'+esc(lvPreText(lvLate.pre))+'</div>':'')+
-      (holUse?'<div class="lv-pre">'+esc(lvHolText(lrc))+'</div>':'');
+      (holUse?'<div class="lv-pre">'+esc(lvHolText(lrc))+'</div>':'')+
+      (drw?'<div class="lv-pre">'+esc(drLine)+'</div>':'');
   }else if(holUse){
     lvBox.style.display='';lvBox.className='lv-warn hol';
     lvBox.innerHTML='🎌 '+esc(lvHolText(lrc));
+  }else if(drw){
+    lvBox.style.display='';lvBox.className='lv-warn';
+    lvBox.innerHTML=esc(drLine);
   }else lvBox.style.display='none';
   let chips=cfg().presetsCommon.map(p=>'<button class="chip" data-s="'+p[0]+'" data-e="'+p[1]+'">'+fmtHM(p[0])+'～'+fmtHM(p[1])+'</button>').join('');
   if(st.type!=='full')
@@ -6288,6 +6634,8 @@ document.getElementById('sheet').addEventListener('click',ev=>{
   if(ev.target.closest('#monthTotalCell')){openMonthTotal();return} // 唯讀也能看總工時
   const lo=ev.target.closest('[data-lvover]');if(lo){showToast(esc(lo.dataset.lvover),4500);return}
   if(!editMode){
+    const dc=ev.target.closest('td.lv-drawn');
+    if(dc){showToast(drawCellHtml(dc.dataset.sid,+dc.dataset.day),4500,true);return} // 抽籤建議排班
     const hc=ev.target.closest('td.lv-hol');
     if(hc){const r=lvRestOver(hc.dataset.sid,ymOf(state.y,state.m)),st=state.staff.find(x=>x.id===hc.dataset.sid);if(r)showToast(esc((st?staffName(st)+'　':'')+state.m+'/'+hc.dataset.day+'　'+lvHolText(r)),4500);return}
     return;
@@ -6920,7 +7268,7 @@ function buildCaptureNode(from,to){
   const N=daysInMonth();
   tb.querySelectorAll('td[colspan]').forEach(el=>{if(+el.getAttribute('colspan')===N)el.setAttribute('colspan',to-from+1)});
   // 拿掉排班人員自己看的標記
-  ['lv-all','lv-only','lv-part','lv-late','lv-clash','marked','flash','changed-mark'].forEach(c=>
+  ['lv-all','lv-only','lv-part','lv-late','lv-clash','lv-hol','lv-draw','lv-drawn','marked','flash','changed-mark'].forEach(c=>
     tb.querySelectorAll('.'+c).forEach(el=>el.classList.remove(c)));
   tb.querySelectorAll('.lv-cell-tag,.prev-value,.warn-row,.cov-warn,.ot-btn,.unpub-tri').forEach(el=>el.remove());
   // 左上角的輸入框換成純文字
@@ -7220,19 +7568,21 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
   if(document.getElementById('tour'))return;
   document.getElementById('ovHelp').classList.remove('show');openInstall();
 });
-/* 版本與更新日誌：版本號＝大版本．民國年月日．更新次數（3 碼）。大版本 1＝建置（7/15）、2＝後台登入（9/17）、3＝劃假（9/27）。
-   更新次數自目前大版本上線起，每上傳一次 index.html 加 1（劃假上線那次為 000）。
-   每次更新：APP_VERSION 改成「3.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
+/* 版本與更新日誌：版本號＝大版本．民國年月日．更新次數（3 碼）。大版本 1＝建置（7/15）、2＝後台登入（9/17）、3＝劃假（9/27）、4＝帳號登入（11/26）。
+   更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
+   每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151201.001';
+const APP_VERSION='4.1151201.020';
 const CHANGELOG=[
-  {v:'2026.12.01',ver:'4.1151201.001',add:[
+  {v:'2026.12.01',ver:'4.1151201.020',add:[
+    ['劃假截止後抽籤建議：「⚙ 開放設定」可設定平日、假日最少可上班人數。截止後，「全員總覽」列出正職、計時可上班人數低於門檻的日子，開啟 App 時提醒一次；按「抽籤建議」從當天劃「整天不能上」的人中抽出差的人數（先抽臨時劃的，同月抽中次數平均分散），可重抽、逐天決定是否採用，採用後可撤銷。',1],
+    ['截止後人數不足、被主管抽籤建議排班時，🔔 收到通知，班表上自己那一列標「抽」（帳號驗證開啟且已綁定名字），其他夥伴看不到；是否排班以發布的班表為準。'],
     ['「載入備份」移至後台設定。載入前列出備份檔與目前的店名、備份時間、月份與在職人數對照，店名不同時提醒；主管代碼、夥伴代碼與帳號驗證設定維持目前的。',1],
     ['載入備份前的資料保留在這台裝置，7 天內可於後台設定「復原載入前的資料」。',1],
     ['備份檔記錄備份時間，檔名加上店名與日期。',1],
   ],fix:[
   ]},
-  {v:'2026.11.30',ver:'4.1151130.002',add:[
+  {v:'2026.11.30',ver:'4.1151130.017',add:[
     ['「⋯」的「加入現有代碼」「複製代碼」「建立新店家」合併為「代碼」：顯示目前的代碼，可複製、加入其他代碼或建立新店家。'],
     ['「已隱藏人員」改名為「離職人員」，移至「＋ 人員」視窗下方。',1],
   ],fix:[
@@ -7241,7 +7591,7 @@ const CHANGELOG=[
     ['後台「管理主管代碼」不再列出共用行事曆的系統文件。',1],
     ['由主管代碼切換到夥伴代碼後，右上角不再誤顯示「雲端寫入失敗」。'],
   ]},
-  {v:'2026.11.27',ver:'4.1151127.001',add:[
+  {v:'2026.11.27',ver:'4.1151127.015',add:[
   ],fix:[
     ['新裝置輸入代碼後，新手教學不再蓋住登入畫面。'],
   ]},
@@ -7690,7 +8040,8 @@ const LV_DEMO_KINDS=[ // 班表上的劃假（主管才看得到）
   {c:'lv-late',h:'<span class="lv-cell-tag">假</span>',ic:'<i class="lgc sw-late">假</i>',nm:'臨時（候補）'},
   {c:'lv-late',h:'<span class="lv-cell-tag">取消</span>',ic:'<i class="lgc sw-late">取消</i>',nm:'截止後取消'},
   {c:'filled lv-clash',h:'<span class="t-s">9</span><span class="t-e">18</span><span class="lv-cell-tag bad">!</span>',ic:'<i class="lgc sw-clash" '+R+'>!</i>',nm:'班與劃假衝突'},
-  {c:'lv-hol',h:'<span class="lv-cell-tag hol">需上</span>',ic:'<i class="lgc sw-hol">需上</i>',nm:'國定假日需排班'}
+  {c:'lv-hol',h:'<span class="lv-cell-tag hol">需上</span>',ic:'<i class="lgc sw-hol">需上</i>',nm:'國定假日需排班'},
+  {c:'lv-draw',h:'<span class="lv-cell-tag">抽</span>',ic:'<i class="lgc sw-draw">抽</i>',nm:'抽籤建議排班'}
 ];
 const SYM_DEMO_ROWS=[ // 班表上的各種記號
   [{c:'off',h:'',ic:'<i style="color:var(--ink)">✕</i>',nm:'排休'},
@@ -7862,11 +8213,13 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       {el:()=>shown([$('#lcLateRow'),$('#lcHint')]),act:1,h:'④ 截止後的候補',
         b:'<b>不開放</b>：截止後鎖定，夥伴僅能檢視。<br><b>開放候補</b>：截止後仍可劃假，標示為「臨時」並列為候補，可於 🔔 依送出先後處理。<br>'+
           '選<b>「開放候補至」</b>並填寫候補截止日，逾期即鎖定；選「不限時」則持續開放至關閉劃假或更換月份。'},
-      {el:()=>tourShown($('#lcSoloSec')),h:'⑤ 個別開放',
+      {el:()=>tourShown($('#lcDrawSec')),h:'⑤ 截止後抽籤建議',
+        b:'勾選後設定<b>平日</b>、<b>假日</b>（週六日與國定假日）最少可上班的人數。<br>截止後，「全員總覽」列出正職、計時可上班人數低於門檻的日子，按「抽籤建議」從當天劃「整天不能上」的人中抽出差的人數；結果只是建議，排不排由主管決定。'},
+      {el:()=>tourShown($('#lcSoloSec')),h:'⑥ 個別開放',
         b:'單獨為某位夥伴開放劃假，例如新進夥伴：選擇人員、月份與截止日，按<b>「儲存個別開放」</b>加入清單，欄位清空後可接著填下一位；最後按下方<b>「儲存」</b>才會生效。<br>期間內劃的假視為準時，不列為臨時；全體未開放或已截止時也可使用。'},
-      {el:()=>shown([$('#lcPurgeInfo'),($('#lcKeep')||{}).parentElement]),h:'⑥ 劃假紀錄',
+      {el:()=>shown([$('#lcPurgeInfo'),($('#lcKeep')||{}).parentElement]),h:'⑦ 劃假紀錄',
         b:'雲端保留每月的劃假紀錄。可設定僅保留最近幾個月，按「清除其餘」刪除較早的紀錄；<b>開放中的月份不會刪除</b>，班表不受影響。'},
-      {el:()=>tourShown($('#ovLeaveCfg .m-actions')),act:1,need:()=>!document.getElementById('ovLeaveCfg').classList.contains('show'),h:'⑦ 儲存',
+      {el:()=>tourShown($('#ovLeaveCfg .m-actions')),act:1,need:()=>!document.getElementById('ovLeaveCfg').classList.contains('show'),h:'⑧ 儲存',
         b:'設定完成後按<b>「儲存」</b>才會生效；不變更則按「取消」。<br>請按「儲存」查看儲存後的畫面，教學中不會實際變更設定。'}
     ];
   }
@@ -8061,7 +8414,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
           shown.map((ks,i)=>(label?'<div class="tt-gh">'+(shown.length>1?TOUR_ROWN[i]:'圈起處')+'</div>':'')+tourGrid(ks)).join('')+
           (rest.length?'<div class="tt-gh">其他</div>'+tourGrid(rest):'')
           :'夥伴的劃假直接顯示在班表上：'+tourGrid(LV_DEMO_KINDS))+
-        '<div class="tt-fn">「15~」為 15:00 後才能上；「臨時」為截止後劃的候補；「取消」為截止後取消的劃假。<br>截止後改過的日子，截止前的劃法列於排班視窗與劃假的「全員總覽」。<br>已排班且未衝突的格子不顯示底色。僅主管可見，夥伴無法看到他人的劃假。<br>「需上」：正職劃假超過月休，以國定假日抵用，該國定假日當天需排班。抵完仍超過時，「休」後方以紅字標「劃N」。點一下顯示說明。</div>'}}),
+        '<div class="tt-fn">「15~」為 15:00 後才能上；「臨時」為截止後劃的候補；「取消」為截止後取消的劃假。<br>截止後改過的日子，截止前的劃法列於排班視窗與劃假的「全員總覽」。<br>已排班且未衝突的格子不顯示底色。僅主管可見，夥伴無法看到他人的劃假。<br>「需上」：正職劃假超過月休，以國定假日抵用，該國定假日當天需排班。抵完仍超過時，「休」後方以紅字標「劃N」。點一下顯示說明。<br>「抽」：截止後人數不足時，採用的抽籤建議（原本劃整天不能上）；排不排由主管決定，照建議排上班時不算衝突。</div>'}}),
     SUMROW(true),
     {el:()=>tourShown($('#btnEdit')),h:'開始排班',b:()=>'按此<b>解鎖</b>後，點選格子即可排入班別、自訂時間或假別；完成後再按一次<b>鎖定</b>。<br>鎖定後才進行人力檢查，紅色「！」於此時顯示。'+
       (!full?'':monthStaff().length?'<br>下一步起實際操作一次排班。':'<br>本月尚無人員，下一步起以示範班表實際操作一次排班。')},
@@ -8126,7 +8479,8 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     {el:()=>[tourShown($('#selYear')),tourShown($('#selMonth'))].filter(Boolean),h:'切換月份',b:'於此切換查看其他月份的班表；尚未發布的月份顯示「尚未發布」。'},
     {el:()=>tourShown($('#btnLeave')),h:'劃假',b:()=>'開放期間於此標出無法上班的日子，完成後按「送出」。'+
       '<br>正職劃「整天不能上」超過月休時，送出前提醒；多出的天數以國定假日抵用，當天需排班。'+
-      (acctVerify()?'班表上自己那一列以'+'<i class="lgc sw-hol"></i>'+'淡咖啡色標「需上」，抵完仍超過時「休」後方以紅字標「劃N」，其他夥伴看不到。':'')+
+      (acctVerify()?'班表上自己那一列以'+'<i class="lgc sw-hol"></i>'+'淡咖啡色標「需上」，抵完仍超過時「休」後方以紅字標「劃N」，其他夥伴看不到。'+
+        '<br>截止後人手不足時，主管可從劃「整天不能上」的人中抽籤建議排班；被抽中時 🔔 收到通知，自己那一列標<i class="lgc sw-draw"></i>「抽」。':'')+
       (full?'<br>下一步起以練習畫面實際操作一次，練習內容不會送出。':'<br>操作方式可於「？」的<b>「🏖 劃假教學」</b>以練習畫面試做，練習內容不會送出。')},
     {seg:'leave',when:()=>full},
     {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'申請由其他夥伴代班，或與其他夥伴互換班別。'+swFlowText(normSwapCfg((state.config||{}).swap))+'<br>操作方式可於「？」的「🔁 換班教學」查看。'},
@@ -8728,7 +9082,7 @@ function acctOnMember(){
   }
   if(document.getElementById('ovAcct').classList.contains('show'))acctRender();
   acctRefresh();
-  if(viewerMode){if(ovShown('ovSwap'))renderSwap();renderSheet()}
+  if(viewerMode){if(ovShown('ovSwap'))renderSwap();renderSheet();drawToastViewer()}
   else{acctWatchList();if(ovShown('ovAcctAdmin'))renderAcctAdmin()}
 }
 async function acctGateRetry(code){ // 啟用了：重新讀班表
@@ -8811,7 +9165,7 @@ async function acctEnterGate(code,mgr,hint){
 function acctClearScreen(){ // 讀不到班表了：清掉畫面上的資料
   if(unsubCloud){unsubCloud();unsubCloud=null}
   if(unsubLeave){unsubLeave();unsubLeave=null}
-  leaveData={};swapData={};storeCode=null;viewerMode=false;
+  leaveData={};swapData={};drawData={};storeCode=null;viewerMode=false;
   state.store='';state.title='排班表';state.corner='';state.viewCode='';
   state.staff=[];state.months={};state.calCache={};state.config={};
   document.getElementById('storeName').value='';document.getElementById('sheetTitle').value='排班表';
@@ -9951,11 +10305,11 @@ function swNoticeHtml(){
   }).join('');
   return h+'<div style="height:12px"></div>';
 }
-function swapNoticeInject(){ // 夥伴的 🔔：換班申請列在班表發布之前
-  const h=swNoticeHtml();if(!h)return;
+function swapNoticeInject(){ // 夥伴的 🔔：抽籤建議、換班申請列在班表發布之前
+  const dh=drawNoticeHtml(),sh=swNoticeHtml();if(!dh&&!sh)return;
   const body=document.getElementById('ntBody');
-  body.innerHTML=h+'<div class="nt-head"><b>班表發布</b></div>'+body.innerHTML;
-  document.getElementById('ntSub').textContent='換班申請與班表發布的紀錄，點選可查看詳細內容。';
+  body.innerHTML=dh+sh+'<div class="nt-head"><b>班表發布</b></div>'+body.innerHTML;
+  document.getElementById('ntSub').textContent=[dh?'抽籤建議':'',sh?'換班申請':''].filter(Boolean).join('、')+'與班表發布的紀錄，點選可查看詳細內容。';
 }
 document.getElementById('ntBody').addEventListener('click',ev=>{
   const a=ev.target.closest('[data-swopen]');
@@ -10647,7 +11001,10 @@ function leaveFromFields(){
     ...lateFields('cfgLeave'),
     solo:((cfgLeaveLoaded&&cfgLeaveLoaded.solo)||[]).map(s=>Object.assign({},s)), // 個別開放在劃假的「⚙ 開放設定」編輯，這裡原樣保留
     chk:document.getElementById('cfgLeaveChk').checked,
-    minH:+document.getElementById('cfgLeaveMinH').value||0
+    minH:+document.getElementById('cfgLeaveMinH').value||0,
+    draw:!!(cfgLeaveLoaded&&cfgLeaveLoaded.draw), // 截止後抽籤建議在劃假的「⚙ 開放設定」編輯，這裡原樣保留
+    drawWk:(cfgLeaveLoaded&&+cfgLeaveLoaded.drawWk)||DEFAULT_LEAVE.drawWk,
+    drawHd:(cfgLeaveLoaded&&+cfgLeaveLoaded.drawHd)||DEFAULT_LEAVE.drawHd
   };
 }
 async function saveCfgToTarget(newCfg){ // 寫入目前選定的代碼：自己的就走一般儲存，別的代碼直接寫回雲端
@@ -10877,7 +11234,7 @@ document.getElementById('btnConfirmDelCode').addEventListener('click',async()=>{
       try{localStorage.removeItem('paiban-store-code');localStorage.removeItem('paiban-mode')}catch(e){}
       if(unsubCloud){unsubCloud();unsubCloud=null}
       if(unsubLeave){unsubLeave();unsubLeave=null}
-      leaveData={};
+      leaveData={};drawData={};
       cloudStatus='雲端已連線（尚未選擇主管代碼）';
       setHint('請重新選擇主管代碼');
       // 正在瀏覽的店家被刪除了，畫面上的班表已經是無效資料，立即清空並請使用者重新連線
