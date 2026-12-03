@@ -660,6 +660,13 @@ body.print-sizing .unpub-tri{display:none}
 .pp-act .btn{padding:3px 10px;font-size:12.5px}
 .pp-n{font-size:12.5px;color:#666}
 .pp-notes{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0}
+.pp-who{margin:8px 0 4px}
+.pp-wh{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px}
+.pp-wh b{margin-right:4px}
+.pp-wh .btn{padding:3px 10px;font-size:12.5px}
+.pp-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pp-p{font:inherit;font-size:13px;padding:5px 11px;border:1.5px solid var(--line);border-radius:16px;background:var(--paper);color:var(--ink);cursor:pointer}
+.pp-p.on{background:var(--blue);border-color:var(--blue);color:var(--onBlue);font-weight:700}
 html.dark .pp-d:disabled{color:#555}
 html.dark .pp-n{color:var(--fade2)}
 .pub-row input{width:18px;height:18px;margin-top:2px;flex-shrink:0}
@@ -2202,11 +2209,16 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 <div class="overlay" id="ovCfgPub">
   <div class="modal">
     <div class="m-title">發布</div>
-    <div class="m-sub">班表經「發布」後開放夥伴查看。以下設定鎖定排班、通知夥伴與開啟 App 時的處理方式。</div>
+    <div class="m-sub">班表經「發布」後開放夥伴查看。以下設定鎖定排班、人員名單、通知夥伴與開啟 App 時的處理方式。</div>
     <div class="sec-label" style="margin-top:10px">鎖定排班時</div>
     <label class="cfg-row"><input type="radio" name="cfgPubLock" value="none"><span>不詢問，於班表上方自行發布（預設）</span></label>
     <label class="cfg-row"><input type="radio" name="cfgPubLock" value="ask"><span>詢問是否發布</span></label>
     <label class="cfg-row"><input type="radio" name="cfgPubLock" value="auto"><span>直接發布本次修改的月份</span></label>
+    <div class="hr"></div>
+    <div class="sec-label" style="margin-top:4px">人員名單（新增、移出這個月、離職）</div>
+    <label class="cfg-row"><input type="radio" name="cfgPubRoster" value="live"><span>存檔後立即同步（預設）</span></label>
+    <label class="cfg-row"><input type="radio" name="cfgPubRoster" value="pub"><span>跟著班表發布</span></label>
+    <div class="small-note" id="cfgPubRosterNote" style="margin:-2px 0 0 28px"></div>
     <div class="hr"></div>
     <div class="sec-label" style="margin-top:4px">發布時通知夥伴代碼</div>
     <label class="cfg-row"><input type="radio" name="cfgPubNotify" value="ask"><span>詢問是否傳送通知</span></label>
@@ -2659,12 +2671,13 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <li>按「🔒 排班」解鎖後方可編輯，再按一次即鎖定。</li>
         <li><b>發布</b>　班表經「發布」後開放夥伴查看。新的月份預設為草稿，班表上方顯示目前狀態（尚未發布／有修改尚未發布／已發布）。</li>
         <li>已發布的月份再修改時，夥伴端維持上次發布的版本；修改過的格子右上角標示<b>小三角形</b>（重點色），按「發布更新」後更新。</li>
-        <li><b>選擇日期發布</b>　發布視窗勾選月份後，可選「全部發布」或「選擇日期」：在日曆上點一下選一天，按住滑到另一天可選取整段。未選取的日期，夥伴端維持上次發布的內容（草稿月份則為空白）；人員名單一併發布，備註可選擇是否一併發布。預約發布也可以只發布選擇的日期。</li>
-        <li><b>預約發布</b>　發布視窗選「指定時間」：於指定時間開放夥伴查看，內容以當時的最新版本為準；時間以雲端為準，不受手機時間影響。預約時間僅主管可見，夥伴於發布時收到通知。預約時選「全部發布」為整月，屆時連同之後新增的修改一併發布；選「選擇日期」則只發布所選日期，其他日期之後的修改不會跟著發布。班表上方顯示預約範圍，可「立即發布」或「取消預約」。</li>
+        <li><b>選擇日期與人員</b>　發布視窗勾選月份後，可選「全部發布」或「選擇日期與人員」：在日曆上點一下選一天，按住滑到另一天可選取整段。有兩位以上的人有修改時，可再選人員（預設全選），只發布選到的人在選到日期的格子。紅字／黑字、日期名稱跟著日期發布；備註可選擇是否一併發布。未選取的日期與人員，夥伴端維持上次發布的內容（草稿月份則為空白）。只發布部分人員時，通知只發給那些人（需帳號驗證開啟且已綁定名字；帳號驗證關閉時所有夥伴都會收到）。預約發布也可以只發布選擇的日期與人員。</li>
+        <li><b>預約發布</b>　發布視窗選「指定時間」：於指定時間開放夥伴查看，內容以當時的最新版本為準；時間以雲端為準，不受手機時間影響。預約時間僅主管可見，夥伴於發布時收到通知。預約時選「全部發布」為整月，屆時連同之後新增的修改一併發布；選「選擇日期與人員」則只發布所選的日期與人員，其他的修改不會跟著發布。班表上方顯示預約範圍，可「立即發布」或「取消預約」。</li>
         <li><b>未排提醒</b>　要發布的日期裡還有夥伴（不含支援）未排班時，發布前列出這些日期與姓名，仍可選擇發布；整天都還沒排的日期不列入。「直接發布」模式不另外詢問，改於發布後的通知中註明。</li>
         <li><b>通知夥伴</b>　後台設定「發布」可選發布時詢問是否傳送通知、直接傳送（預設）或一律不傳送。不傳送時，夥伴端只更新班表，不跳通知，🔔 也不列出；選「詢問」時，於發布視窗勾選是否傳送。「直接發布」模式沒有發布視窗，選「詢問」時改為直接傳送。</li>
         <li>鎖定排班時是否詢問發布（不詢問／詢問／直接發布），以及開啟 App 時是否提醒未發布的班表，於後台設定「發布」調整；預設為鎖定時不詢問、開啟 App 時提醒。選「直接發布」時，排班中班表上方僅顯示「鎖定排班後，自動發布本次修改的月份」，不需另外發布；開啟 App 時的提醒固定開啟，用於提醒未完成發布的修改（例如鎖定時無網路）。</li>
-        <li>發布後，夥伴開啟 App 時跳出通知，夥伴的 🔔 列出更新的月份與日期。人員名單、劃假開放設定等不受發布控制，儲存後即同步。</li>
+        <li>發布後，夥伴開啟 App 時跳出通知，夥伴的 🔔 列出更新的月份與日期。劃假開放設定等不受發布控制，儲存後即同步。</li>
+        <li><b>人員名單</b>　新增人員、移出這個月、離職，預設存檔後立即同步：夥伴端馬上出現或移除那一列，班表上的格子仍要發布才更新（例如新人存檔後就看得到自己那一列，排的班發布後才顯示）。後台設定「發布」可改為「跟著班表發布」。</li>
         <li>自訂時間以 15 分鐘為單位，分鐘可為 00、15、30、45（例如 900、1315、1345）；±按鈕每次調整 15 分鐘。</li>
         <li>班表上以小時的小數顯示：13:15 寫成 13.25、13:30 寫成 13.5、13:45 寫成 13.75。</li>
         <li>休息時間依班段長度自動選：4 小時以內未休；超過 4 小時休 0.5 小時；扣掉 0.5 休息後仍超過 8 小時（班段超過 8.5 小時）休 1 小時。</li>
@@ -2957,7 +2970,7 @@ const DEFAULT_LEAVE = {on:false, ym:'', from:'', to:'', lateOn:true, lateLimit:f
 const DEFAULT_SPLIT = {on:true, names:['早班','晚班'], cuts:[960]};
 /* 發布的提醒方式：lock＝鎖定排班時 none 不詢問／ask 詢問／auto 直接發布；remind＝打開 App 時提醒未發布的班表 */
 const DEFAULT_PUBCFG = {lock:'none', remind:true, notify:'send'};
-function normPubCfg(s){s=s||{};const lock=['none','ask','auto'].includes(s.lock)?s.lock:'none';let notify=['ask','send','none'].includes(s.notify)?s.notify:'send';if(lock==='auto'&&notify==='ask')notify='send';return {lock,remind:lock==='auto'||s.remind!==false,notify}} // notify：發布時通知夥伴（ask 詢問／send 直接傳送／none 不傳送） // 直接發布：提醒固定開啟（鎖定時沒網路等沒發出去的修改）
+function normPubCfg(s){s=s||{};const lock=['none','ask','auto'].includes(s.lock)?s.lock:'none';let notify=['ask','send','none'].includes(s.notify)?s.notify:'send';if(lock==='auto'&&notify==='ask')notify='send';return {lock,remind:lock==='auto'||s.remind!==false,notify,roster:s.roster==='pub'?'pub':'live'}} // roster：每月的人員名單 live 存檔後立即同步（預設）／pub 跟著班表發布 // notify：發布時通知夥伴（ask 詢問／send 直接傳送／none 不傳送） // 直接發布：提醒固定開啟（鎖定時沒網路等沒發出去的修改）
 function normSplit(s){ // 補齊並檢查分段設定，不合理就回到預設
   const d=DEFAULT_SPLIT;
   if(!s||typeof s!=='object')return {on:d.on,names:d.names.slice(),cuts:d.cuts.slice()};
@@ -3207,11 +3220,13 @@ function payloadStr(){
    pubV：已啟用發布機制；pubLog：發布紀錄，夥伴的通知與 🔔 用，最多留 30 筆：
          {at,ym,first,days,nd,other}＝發布：第一次 days＝有排東西的日期（紅線不算）；之後 days＝更新的日期，nd＝其中新排的日期（那天變動的格子原本都是未排），其餘為異動；other＝備註／人員名單。
          planned:1＝預約的那次，at 為預約時間，夥伴端到時間才顯示。預約時間只有主管看得到。
-   選擇日期發布：已發布的內容只換上選取那幾天的最新內容（人員名單一併、備註可選），其餘日期維持不變；
+   選擇日期與人員：已發布的內容只換上選取那幾天（who＝只換那些人）的最新內容（整天的設定跟著日期、備註可選），其餘維持不變；通知只給 who；
+   人員名單（roster）：預設立即同步（config.pub.roster='live'，夥伴那份用目前的名單），設成 'pub' 才跟著發布；
          預約時 pubPlan={at,days,notes}，到點以當時的最新內容套用。
    夥伴那份的月份：planAt＋pending（最新內容）＝預約中，夥伴的 App 依雲端時間到點才換上 pending。 */
 let payloadMonthKeys=new Set(); // 夥伴端：雲端資料裡實際有的月份
 function pubContent(m){m=m||{};return {sched:m.sched||{},notes:m.notes||[],dayOv:m.dayOv||{},dayNames:m.dayNames||{},roster:m.roster}}
+function pubRosterLive(){return cfg().pub.roster!=='pub'} // 人員名單立即同步（預設）：只有格子要發布
 function stableStr(v){ // 鍵排序後的 JSON，比對內容用（新增刪除的順序不同不算改過）
   if(v===null||typeof v!=='object')return JSON.stringify(v===undefined?null:v);
   if(Array.isArray(v))return '['+v.map(stableStr).join(',')+']';
@@ -3220,13 +3235,14 @@ function stableStr(v){ // 鍵排序後的 JSON，比對內容用（新增刪除�
 function pubSame(x,y){return stableStr(x)===stableStr(y)}
 function pubLegacy(o){return !o.pubV&&!Object.values(o.months||{}).some(m=>m&&m.pub)} // 還沒啟用發布的舊資料：照舊全部可見
 function viewPayloadOf(o){ // 夥伴讀的版本：草稿月份不給內容；已發布但有修改的月份，給發布當時的版本
-  const v=Object.assign({},o),ms={},legacy=pubLegacy(o);
+  const v=Object.assign({},o),ms={},legacy=pubLegacy(o),live=normPubCfg((o.config||{}).pub).roster!=='pub';
   Object.keys(o.months||{}).forEach(k=>{
     const m=o.months[k];if(!m)return;
     if(legacy){ms[k]=m;return}
     const plan=m.pubPlan&&m.pubPlan.at?{planAt:m.pubPlan.at,pending:pubPlanContent(m)}:{}; // 預約中：先放到點要顯示的內容（最新），到點才顯示
     if(!m.pub){ms[k]=Object.assign({unpub:1,sched:{},notes:[],dayOv:{},dayNames:{},roster:[]},plan);return}
     ms[k]=Object.assign(pubContent(m.pubSnap||m),{pubAt:m.pub.at},plan);
+    if(live)ms[k].roster=m.roster; // 人員名單立即同步：用目前的名單（格子仍是發布當時的版本）
   });
   v.months=ms;v.pubLog=(o.pubLog||[]).slice(-30);
   return v;
@@ -3255,13 +3271,14 @@ function pubTrack(){ // 存檔前：已發布的月份有修改就留下發布�
   if(pubLegacy(state))return;
   Object.keys(state.months).forEach(k=>{
     const m=state.months[k];if(!m||!m.pub||isArcYear(+k.split('-')[0]))return;
-    const b=pubBase(k);
+    let b=pubBase(k);
+    if(b&&pubRosterLive())b=Object.assign({},b,{roster:Array.isArray(m.roster)?m.roster.slice():m.roster}); // 人員名單立即同步：發布基準的名單跟著目前的（複製一份，之後改名單才不會連發布基準一起改到）
     if(pubSame(pubContent(m),b))delete m.pubSnap;else m.pubSnap=b;
   });
   Object.keys(state.months).forEach(k=>{ // 預約中的那筆發布紀錄：更新的日期跟著最新內容
     const m=state.months[k];if(!m||!m.pubPlan)return;
     const e=(state.pubLog||[]).find(x=>x.planned&&x.ym===k&&x.at===m.pubPlan.at);
-    if(e)Object.assign(e,pubEntryOf(k,m.pubPlan.days,m.pubPlan.notes));
+    if(e)Object.assign(e,pubEntryOf(k,m.pubPlan.days,m.pubPlan.notes,m.pubPlan.who));
   });
 }
 function pubFinalizePlans(){ // 預約時間到了：主管這邊也改成已發布（內容＝夥伴那份到點換上的最新內容）
@@ -3313,7 +3330,7 @@ document.addEventListener('visibilitychange',()=>{ // 切回 App：手機時間�
 });
 function pubChanges(k){ // 已發布後的修改：{days,other,cells}；沒有修改回傳 null
   const m=state.months[k],b=pubBase(k);if(!m||!b)return null;
-  const c=pubContent(m),days=new Set(),cells=new Set(),other=[];
+  const c=pubContent(m),days=new Set(),cells=new Set(),other=[],dl=new Set();
   const sids=new Set([...Object.keys(b.sched||{}),...Object.keys(c.sched||{})]);
   sids.forEach(sid=>{
     const x=(b.sched||{})[sid]||{},y=(c.sched||{})[sid]||{};
@@ -3321,12 +3338,12 @@ function pubChanges(k){ // 已發布後的修改：{days,other,cells}；沒有�
   });
   ['dayOv','dayNames'].forEach(f=>{
     const x=b[f]||{},y=c[f]||{};
-    new Set([...Object.keys(x),...Object.keys(y)]).forEach(d=>{if(stableStr(x[d])!==stableStr(y[d]))days.add(+d)});
+    new Set([...Object.keys(x),...Object.keys(y)]).forEach(d=>{if(stableStr(x[d])!==stableStr(y[d])){days.add(+d);dl.add(+d)}});
   });
   if(!pubSame(b.notes||[],c.notes||[]))other.push('備註');
-  if(!pubSame(b.roster===undefined?null:b.roster,c.roster===undefined?null:c.roster))other.push('人員名單');
+  if(!pubRosterLive()&&!pubSame(b.roster===undefined?null:b.roster,c.roster===undefined?null:c.roster))other.push('人員名單');
   if(!days.size&&!other.length)return null;
-  return {days:[...days].sort((p,q)=>p-q),other,cells};
+  return {days:[...days].sort((p,q)=>p-q),other,cells,dl:[...dl]}; // dl＝整天的設定（紅字／黑字、日期名稱）有改的日期
 }
 function monthHasContent(m){return !!m&&(Object.values(m.sched||{}).some(r=>r&&Object.keys(r).length)||(m.notes||[]).length>0)}
 function pubPending(){ // 有待發布內容的月份（已預約的不算，時間到會自動發布最新內容）
@@ -3338,14 +3355,14 @@ function pubPending(){ // 有待發布內容的月份（已預約的不算，時
   }).filter(Boolean).sort((p,q)=>(p.y*12+p.m)-(q.y*12+q.m));
 }
 function pubEnabled(){return !!(FB&&storeCode&&!viewerMode&&state.viewCode&&!otDemo&&!tourSchedDemo&&!pubLegacy(state))}
-function pubCompose(base,cur,days,withNotes){ // 只發布選取的日期：其餘日期維持已發布的內容（草稿 base＝null）
+function pubCompose(base,cur,days,withNotes,who){ // 只發布選取的日期（who：只發布這些人的格子）：其餘維持已發布的內容（草稿 base＝null）；整天的設定跟著日期
   base=base||{};cur=cur||{};
-  const ds=new Set(days.map(String)),out={sched:{},notes:(withNotes?cur.notes:base.notes)||[],dayOv:{},dayNames:{}};
+  const ds=new Set(days.map(String)),w=who&&who.length?new Set(who):null,out={sched:{},notes:(withNotes?cur.notes:base.notes)||[],dayOv:{},dayNames:{}};
   if(cur.roster!==undefined)out.roster=cur.roster;
   new Set([...Object.keys(base.sched||{}),...Object.keys(cur.sched||{})]).forEach(sid=>{
-    const r={},b=(base.sched||{})[sid]||{},c=(cur.sched||{})[sid]||{};
-    Object.keys(b).forEach(d=>{if(!ds.has(d))r[d]=b[d]});
-    Object.keys(c).forEach(d=>{if(ds.has(d))r[d]=c[d]});
+    const r={},b=(base.sched||{})[sid]||{},c=(cur.sched||{})[sid]||{},pick=!w||w.has(sid);
+    Object.keys(b).forEach(d=>{if(!pick||!ds.has(d))r[d]=b[d]});
+    if(pick)Object.keys(c).forEach(d=>{if(ds.has(d))r[d]=c[d]});
     if(Object.keys(r).length||(cur.sched&&sid in cur.sched))out.sched[sid]=r;
   });
   ['dayOv','dayNames'].forEach(f=>{
@@ -3357,7 +3374,7 @@ function pubCompose(base,cur,days,withNotes){ // 只發布選取的日期：其�
 }
 function pubPlanContent(m){ // 預約到點要發布的內容：全部＝最新內容；選擇日期＝已發布的內容換上那幾天的最新內容
   const p=m.pubPlan;if(!p||!p.days)return pubContent(m);
-  return pubCompose(m.pub?pubContent(m.pubSnap||m):null,pubContent(m),p.days,p.notes);
+  return pubCompose(m.pub?pubContent(m.pubSnap||m):null,pubContent(m),p.days,p.notes,p.who);
 }
 function pubPickDays(k){ // 可選擇發布的日期：草稿＝有內容的日期；已發布＝有修改的日期
   const m=state.months[k];if(!m)return [];
@@ -3367,6 +3384,16 @@ function pubPickDays(k){ // 可選擇發布的日期：草稿＝有內容的日�
   ['dayOv','dayNames'].forEach(f=>Object.keys(c[f]||{}).forEach(d=>s.add(+d)));
   return [...s].sort((p,q)=>p-q);
 }
+function pubPickPeople(k){ // 可選擇發布的人員：草稿＝有排東西的人；已發布＝有格子修改的人（照名單順序）
+  const m=state.months[k];if(!m)return [];
+  const s=new Set();
+  if(m.pub){const ch=pubChanges(k);if(ch)ch.cells.forEach(x=>s.add(x.slice(0,x.lastIndexOf(':'))))}
+  else Object.keys(m.sched||{}).forEach(id=>{const r=m.sched[id];if(r&&Object.keys(r).some(d=>r[d]))s.add(id)});
+  const order=Array.isArray(m.roster)?m.roster:state.staff.map(x=>x.id),ix=id=>{const i=order.indexOf(id);return i<0?1e9:i};
+  return [...s].sort((a,b)=>ix(a)-ix(b));
+}
+function pubWhoName(id){const st=state.staff.find(x=>x.id===id);return st?staffName(st):'（已刪除的人員）'}
+function pubWhoText(who,max){max=max||3;const n=(who||[]).map(pubWhoName);return n.slice(0,max).join('、')+(n.length>max?' 等 '+n.length+' 人':'')}
 function pubNotesChanged(k){const m=state.months[k];if(!m)return false;return !pubSame((m.pub?(pubBase(k)||{}).notes:[])||[],m.notes||[])}
 /* ────────── 年份封存 ──────────
    隔年 3 月起，主管打開 App 時自動把前一年封存成兩份雲端文件（文件數量沒有上限）：
@@ -3475,19 +3502,26 @@ function pubFilledDays(c){ // 有排東西的日期（紅線不算）
   Object.values((c&&c.sched)||{}).forEach(r=>Object.keys(r||{}).forEach(d=>{if(r[d]&&r[d].t!=='redline')s.add(+d)}));
   return [...s].sort((p,q)=>p-q);
 }
-function pubEntryOf(k,days,notes){ // 發布紀錄的內容（days：選擇日期發布時只算那幾天）
+function pubEntryOf(k,days,notes,who){ // 發布紀錄的內容（days：選擇日期發布時只算那幾天；who：只發布這些人，通知也只給他們）
   const m=state.months[k],sel=days?new Set(days.map(Number)):null,f=x=>sel?x.filter(d=>sel.has(d)):x;
-  if(!m.pub)return {first:1,days:f(pubFilledDays(pubContent(m))),nd:[],other:[]};
-  const ch=pubChanges(k);if(!ch)return {first:0,days:[],nd:[],other:[]};
+  const w=who&&who.length?new Set(who):null,wo=w?{who:[...w]}:{};
+  if(!m.pub){
+    const c=pubContent(m);
+    if(w){const sc={};Object.keys(c.sched||{}).forEach(id=>{if(w.has(id))sc[id]=c.sched[id]});c.sched=sc}
+    return Object.assign({first:1,days:f(pubFilledDays(c)),nd:[],other:[]},wo);
+  }
+  const ch=pubChanges(k);if(!ch)return Object.assign({first:0,days:[],nd:[],other:[]},wo);
   // 以格子判斷：原本未排 → 排了東西＝新排；原本有標示，改成什麼（含改回未排）都算異動。同一天兩種都有，算異動
-  const b=pubBase(k)||{},cellDays=new Set(),chg=new Set();
+  const b=pubBase(k)||{},cellDays=new Set(),chg=new Set(),ds=new Set(ch.dl||[]);
   ch.cells.forEach(x=>{
     const i=x.lastIndexOf(':'),sid=x.slice(0,i),d=+x.slice(i+1);
-    cellDays.add(d);
+    if(w&&!w.has(sid))return;
+    cellDays.add(d);ds.add(d);
     if(((b.sched||{})[sid]||{})[d])chg.add(d);
   });
-  ch.days.forEach(d=>{if(!cellDays.has(d))chg.add(d)}); // 只改了整天的設定（國定假日等）
-  return {first:0,days:f(ch.days),nd:f(ch.days.filter(d=>!chg.has(d))),other:ch.other.filter(x=>x!=='備註'||!sel||notes)};
+  (ch.dl||[]).forEach(d=>{if(!cellDays.has(d))chg.add(d)}); // 只改了整天的設定（國定假日等）
+  const all=[...ds].sort((p,q)=>p-q);
+  return Object.assign({first:0,days:f(all),nd:f(all.filter(d=>!chg.has(d))),other:ch.other.filter(x=>x!=='備註'||!sel||notes)},wo);
 }
 function pubRangeText(mo,days,max){ // 連續 3 天以上合併成範圍：12/1–12/14、12/20
   const seg=[],out=[];
@@ -3521,7 +3555,7 @@ function renderPubBar(){ // 班表上方：這個月的發布狀態
   const hold=(state.arcHold||{})[state.y];
   if(m&&m.pubPlan){
     cls='plan';
-    h='<span>⏰ <b>'+state.m+' 月預定 '+fmtMdHm(m.pubPlan.at)+' 發布'+(m.pubPlan.days?'（'+pubRangeText(state.m,m.pubPlan.days,4)+'）':'（整月）')+'</b>'+
+    h='<span>⏰ <b>'+state.m+' 月預定 '+fmtMdHm(m.pubPlan.at)+' 發布'+(m.pubPlan.days?'（'+pubRangeText(state.m,m.pubPlan.days,4)+(m.pubPlan.who?'；'+esc(pubWhoText(m.pubPlan.who,2)):'')+'）':'（整月）')+'</b>'+
       (m.pubPlan.days?'，所選日期以屆時的最新版本為準，其他日期不發布。':'，整月以屆時的最新版本為準，之後新增的修改也一併發布。')+'</span>'+
       '<button class="btn primary" data-pubgo="'+k+'">立即發布</button><button class="btn" data-pubcancel="'+k+'">取消預約</button>';
   }else if(!m||!m.pub){
@@ -3547,17 +3581,18 @@ function renderPubBar(){ // 班表上方：這個月的發布狀態
 }
 let pubPick={}; // 發布視窗各月份的範圍：{mode:'all'|'pick',days:Set,notes}
 function openPublish(pre){
-  const plans=Object.keys(state.months).filter(k=>state.months[k]&&state.months[k].pubPlan).map(k=>{const [y,mo]=k.split('-').map(Number),pp=state.months[k].pubPlan;return {k,y,m:mo,plan:pp.at,pdays:pp.days,pnotes:pp.notes}});
+  const plans=Object.keys(state.months).filter(k=>state.months[k]&&state.months[k].pubPlan).map(k=>{const [y,mo]=k.split('-').map(Number),pp=state.months[k].pubPlan;return {k,y,m:mo,plan:pp.at,pdays:pp.days,pnotes:pp.notes,pwho:pp.who}});
   const list=pubPending().concat(plans).sort((p,q)=>(p.y*12+p.m)-(q.y*12+q.m));
   if(!list.length){showToast('沒有需要發布的內容');return}
   const preset=new Set(pre&&pre.length?pre:[ym()]);
   pubPick={};
-  list.forEach(x=>{const cand=new Set(pubPickDays(x.k));pubPick[x.k]={mode:x.pdays?'pick':'all',days:new Set((x.pdays||[]).filter(d=>cand.has(d))),notes:x.pdays?!!x.pnotes:true}});
+  list.forEach(x=>{const cand=new Set(pubPickDays(x.k)),ppl=pubPickPeople(x.k);
+    pubPick[x.k]={mode:x.pdays?'pick':'all',days:new Set((x.pdays||[]).filter(d=>cand.has(d))),notes:x.pdays?!!x.pnotes:true,who:new Set(x.pwho?x.pwho.filter(id=>ppl.includes(id)):ppl)}});
   document.getElementById('pubList').innerHTML=list.map(x=>{
     const on=preset.has(x.k);
     return '<div class="pub-item'+(on?' on':'')+'" data-pubitem="'+x.k+'">'+
       '<label class="pub-row"><input type="checkbox" data-pubk="'+x.k+'"'+(on?' checked':'')+'>'+
-      '<span><b>'+pubYmLabel(x.y,x.m)+'</b>　'+(x.plan?'已預約 '+fmtMdHm(x.plan)+' 發布'+(x.pdays?'（'+pubRangeText(x.m,x.pdays,4)+'）':'（整月）'):x.first?'草稿，第一次發布':esc(pubChText(x.m,x.ch))+'有修改')+'</span></label>'+
+      '<span><b>'+pubYmLabel(x.y,x.m)+'</b>　'+(x.plan?'已預約 '+fmtMdHm(x.plan)+' 發布'+(x.pdays?'（'+pubRangeText(x.m,x.pdays,4)+(x.pwho?'；'+esc(pubWhoText(x.pwho,2)):'')+'）':'（整月）'):x.first?'草稿，第一次發布':esc(pubChText(x.m,x.ch))+'有修改')+'</span></label>'+
       '<div class="pub-pickwrap"></div></div>';
   }).join('');
   list.forEach(x=>renderPubPick(x.k));
@@ -3587,13 +3622,18 @@ function renderPubPick(k){ // 發布視窗：這個月份要全部發布，還�
   const wrap=document.querySelector('#pubList [data-pubitem="'+k+'"] .pub-pickwrap'),st=pubPick[k];if(!wrap||!st)return;
   const [y,mo]=k.split('-').map(Number),cand=new Set(pubPickDays(k)),N=new Date(y,mo,0).getDate(),off=new Date(y,mo-1,1).getDay(),draft=!state.months[k].pub;
   let h='<div class="pub-mode"><button type="button" data-pubmode="all"'+(st.mode==='all'?' class="on"':'')+'>全部發布</button>'+
-        '<button type="button" data-pubmode="pick"'+(st.mode==='pick'?' class="on"':'')+'>選擇日期</button></div>';
+        '<button type="button" data-pubmode="pick"'+(st.mode==='pick'?' class="on"':'')+'>選擇日期與人員</button></div>';
   if(st.mode==='pick'){
     h+='<div class="pp-cal">'+['日','一','二','三','四','五','六'].map((w,i)=>'<span class="pp-wd'+(i%6?'':' we')+'">'+w+'</span>').join('')+'<span></span>'.repeat(off);
     for(let d=1;d<=N;d++)h+='<button type="button" class="pp-d'+(st.days.has(d)?' on':'')+'" data-ppd="'+d+'"'+(cand.has(d)?'':' disabled')+'>'+d+'</button>';
     h+='</div><div class="pp-act"><button type="button" class="btn" data-ppall>全選</button><button type="button" class="btn" data-ppnone>清除</button><span class="pp-n"></span></div>';
     if(pubNotesChanged(k))h+='<label class="pp-notes"><input type="checkbox" data-ppnotes'+(st.notes?' checked':'')+'><span>備註也一併發布</span></label>';
-    h+='<div class="small-note">點一下選一天，按住滑到另一天可選取整段（僅限'+(draft?'有內容':'有修改')+'的日期）。未選取的日期'+(draft?'暫不發布，夥伴端顯示為空白。':'，夥伴端維持上次發布的內容。')+'</div>';
+    const ppl=pubPickPeople(k);
+    if(ppl.length>1)h+='<div class="pp-who"><div class="pp-wh"><b>人員</b><button type="button" class="btn" data-ppwall>全選</button><button type="button" class="btn" data-ppwnone>清除</button></div>'+
+      '<div class="pp-chips">'+ppl.map(id=>'<button type="button" class="pp-p'+(st.who.has(id)?' on':'')+'" data-ppw="'+esc(id)+'">'+esc(pubWhoName(id))+'</button>').join('')+'</div></div>';
+    h+='<div class="small-note">點一下選一天，按住滑到另一天可選取整段（僅限'+(draft?'有內容':'有修改')+'的日期）。'+
+      (ppl.length>1?'人員可只選部分，只發布選到的人在選到日期的格子；紅字／黑字、日期名稱跟著日期發布。':'')+
+      '未選取的'+(ppl.length>1?'日期與人員':'日期')+(draft?'暫不發布，夥伴端顯示為空白。':'，夥伴端維持上次發布的內容。')+'</div>';
   }
   wrap.innerHTML=h;
   pubPickCount(k);
@@ -3601,7 +3641,8 @@ function renderPubPick(k){ // 發布視窗：這個月份要全部發布，還�
 function pubPickCount(k){
   const el=document.querySelector('#pubList [data-pubitem="'+k+'"] .pp-n'),st=pubPick[k];if(!el||!st)return;
   const mo=+k.split('-')[1],ds=[...st.days].sort((p,q)=>p-q);
-  el.textContent=ds.length?'已選 '+ds.length+' 天：'+pubRangeText(mo,ds,3):'尚未選擇日期';
+  const ppl=pubPickPeople(k),wsub=ppl.length>1&&st.who.size<ppl.length?ppl.filter(id=>st.who.has(id)):null;
+  el.textContent=(ds.length?'已選 '+ds.length+' 天：'+pubRangeText(mo,ds,3):'尚未選擇日期')+(wsub?'；'+(wsub.length?pubWhoText(wsub,3):'尚未選擇人員'):'');
 }
 (()=>{ // 發布視窗的事件：勾月份、切換範圍、選日期（點一下選一天；按住滑到另一天＝選取中間整段）
   const list=document.getElementById('pubList');let drag=null;
@@ -3622,7 +3663,11 @@ function pubPickCount(k){
     const mb=ev.target.closest('[data-pubmode]');
     if(mb){const k=itemK(mb);pubPick[k].mode=mb.dataset.pubmode;renderPubPick(k);return}
     const all=ev.target.closest('[data-ppall]'),none=ev.target.closest('[data-ppnone]');
-    if(all||none){const k=itemK(all||none);pubPick[k].days=all?new Set(pubPickDays(k)):new Set();renderPubPick(k)}
+    if(all||none){const k=itemK(all||none);pubPick[k].days=all?new Set(pubPickDays(k)):new Set();renderPubPick(k);return}
+    const pw=ev.target.closest('[data-ppw]');
+    if(pw){const k=itemK(pw),st=pubPick[k],id=pw.dataset.ppw;if(st.who.has(id))st.who.delete(id);else st.who.add(id);pw.classList.toggle('on',st.who.has(id));pubPickCount(k);return}
+    const wa=ev.target.closest('[data-ppwall]'),wn=ev.target.closest('[data-ppwnone]');
+    if(wa||wn){const k=itemK(wa||wn);pubPick[k].who=wa?new Set(pubPickPeople(k)):new Set();renderPubPick(k)}
   });
   list.addEventListener('pointerdown',ev=>{
     const b=ev.target.closest('.pp-d');if(!b||b.disabled)return;
@@ -3639,10 +3684,10 @@ function pubPickCount(k){
 })();
 function pubBlankDays(items){ // 發布前檢查：要發布的日期裡，還有人（不含支援）未排的日子；整天都還沒排、夥伴端也沒內容的日子不算
   const out=[];
-  items.map(x=>typeof x==='string'?{k:x}:x).forEach(({k,days})=>{
+  items.map(x=>typeof x==='string'?{k:x}:x).forEach(({k,days,who})=>{
     const m=state.months[k];if(!m)return;
     withMonth(k,()=>{
-      const all=monthStaff(),core=all.filter(st=>st.type!=='sup');
+      const all=monthStaff(),core=all.filter(st=>st.type!=='sup'&&(!who||who.includes(st.id))); // 選擇人員時只看選到的人
       if(!core.length)return;
       const base=m.pub?pubBase(k):null,N=daysInMonth();
       const ds=days&&days.length?days.map(Number).sort((p,q)=>p-q):Array.from({length:N},(_,i)=>i+1);
@@ -3673,22 +3718,24 @@ async function publishMonths(items,planAt,opt){ // items：月份 'YYYY-M'，或
   const bl=opt&&opt.auto?pubBlankDays(items):[]; // 直接發布不另外詢問，在通知裡註明（發布前先算，清空的日子才比得到夥伴端原本的內容）
   window.__saveAt=Date.now();
   let log=(state.pubLog||[]).slice();
-  items.map(x=>typeof x==='string'?{k:x}:x).forEach(({k,days,notes})=>{
+  items.map(x=>typeof x==='string'?{k:x}:x).forEach(({k,days,notes,who})=>{
     const m=state.months[k];if(!m)return;
     const mo=+k.split('-')[1];
     days=days&&days.length?days.map(Number).sort((p,q)=>p-q):null;
-    const en=pubEntryOf(k,days,notes);
+    who=days&&who&&who.length?who.slice():null; // 選擇人員：只發布這些人的格子，通知也只給他們
+    const en=pubEntryOf(k,days,notes,who);
     log=log.filter(x=>!(x.planned&&x.ym===k&&x.at>at)); // 原本的預約作廢
     if(planAt){
-      m.pubPlan=days?{at:planAt,days,notes:notes?1:0}:{at:planAt};
+      m.pubPlan=days?Object.assign({at:planAt,days,notes:notes?1:0},who?{who}:{}):{at:planAt};
       log.push(Object.assign({at:planAt,ym:k,planned:1},en,qt));
     }else{
-      const np=days?pubCompose(m.pub?pubBase(k):null,pubContent(m),days,notes):null;
+      const np=days?pubCompose(m.pub?pubBase(k):null,pubContent(m),days,notes,who):null;
       delete m.pubPlan;m.pub={at};
       if(np&&!pubSame(np,pubContent(m)))m.pubSnap=np;else delete m.pubSnap;
       log.push(Object.assign({at,ym:k},en,qt));
     }
-    names.push(mo+' 月'+(days?'（'+pubRangeText(mo,days,3)+'）':planAt?'（整月）':''));
+    const nd=who?(en.days.length?en.days:days):days; // 只發布某些人：寫實際有發布到的日期
+    names.push(mo+' 月'+(days?'（'+pubRangeText(mo,nd,3)+(who?'；'+pubWhoText(who,2):'')+'）':planAt?'（整月）':''));
   });
   state.pubLog=log.slice(-30);
   pubArmTimer();
@@ -3720,7 +3767,11 @@ function pubNotifyManager(){ // 打開班表時：有沒發布的內容就提醒
 function pubSeenKey(){return 'paiban-pub-seen-'+(storeCode||'')}
 function pubToastKey(){return 'paiban-pub-toast-'+(storeCode||'')}
 function pubSeenAt(){try{return +localStorage.getItem(pubSeenKey())||0}catch(e){return 0}}
-function pubVisibleLog(){const now=nowMs(),ok=!viewerMode||srvTimeOk();return (state.pubLog||[]).filter(x=>!x.kind&&!x.quiet&&(!x.planned||(ok&&(x.at||0)<=now)))} // 預約的發布到時間才算數（夥伴端以雲端時間為準）；不傳送通知的發布不列出
+function pubVisibleLog(){ // 預約的發布到時間才算數（夥伴端以雲端時間為準）；不傳送通知的發布不列出
+  const now=nowMs(),ok=!viewerMode||srvTimeOk(),me=viewerMode&&acctVerify()?acctSelfSid():null,ver=viewerMode&&acctVerify();
+  return (state.pubLog||[]).filter(x=>!x.kind&&!x.quiet&&(!x.planned||(ok&&(x.at||0)<=now))&&
+    (!x.who||!ver||(!!me&&x.who.includes(me)))); // 只發布某些人：帳號驗證開時只通知那些人；帳號驗證關時認不出誰是誰，照舊通知
+}
 function pubUnseen(){const s=pubSeenAt();return pubVisibleLog().filter(x=>(x.at||0)>s)}
 function pubMerge(list){ // 同一個月的多次發布併成一行
   const by={};
@@ -6728,10 +6779,14 @@ document.getElementById('btnPubGo').addEventListener('click',async()=>{
   for(const inp of document.querySelectorAll('#pubList input[data-pubk]:checked')){
     const k=inp.dataset.pubk,st=pubPick[k];
     if(!st||st.mode!=='pick'){keys.push(k);continue}
-    if(!st.days.size){alert('請選擇 '+(+k.split('-')[1])+' 月要發布的日期，或改為「全部發布」。');return}
-    const cand=pubPickDays(k),allDays=cand.every(d=>st.days.has(d));
-    // 立即發布：全選＝全部發布。預約：保留所選日期，之後在其他日期新增的修改不會跟著發布
-    keys.push(!sched&&allDays&&(st.notes||!pubNotesChanged(k))?k:{k,days:[...st.days],notes:st.notes});
+    const mo=+k.split('-')[1];
+    if(!st.days.size){alert('請選擇 '+mo+' 月要發布的日期，或改為「全部發布」。');return}
+    const cand=pubPickDays(k),allDays=cand.every(d=>st.days.has(d)),ppl=pubPickPeople(k),allWho=ppl.every(id=>st.who.has(id));
+    if(ppl.length>1&&!st.who.size){alert('請選擇 '+mo+' 月要發布的人員，或改為「全部發布」。');return}
+    const who=allWho?null:ppl.filter(id=>st.who.has(id));
+    if(who&&!pubEntryOf(k,[...st.days],st.notes,who).days.length){alert(mo+' 月選取的人員在選取的日期沒有修改，請重新選擇。');return}
+    // 立即發布：全選＝全部發布。預約：保留所選日期與人員，之後在其他日期新增的修改不會跟著發布
+    keys.push(!sched&&allDays&&allWho&&(st.notes||!pubNotesChanged(k))?k:{k,days:[...st.days],notes:st.notes,who});
   }
   if(!keys.length){alert('請勾選要發布的月份。');return}
   if(document.querySelector('input[name="pubWhen"]:checked').value==='at'){
@@ -7574,8 +7629,14 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151202.022';
+const APP_VERSION='4.1151203.023';
 const CHANGELOG=[
+  {v:'2026.12.03',ver:'4.1151203.023',add:[
+    ['人員名單預設存檔後立即同步：新增人員、移出這個月、離職，夥伴端馬上出現或移除那一列；班表上的格子仍要發布才更新。後台設定「發布」可改為「跟著班表發布」。',1],
+    ['發布視窗的「選擇日期」改為「選擇日期與人員」：可再選人員，只發布選到的人在選到日期的格子；通知只發給被發布到的人（帳號驗證開啟且已綁定時）。預約發布也適用。',1],
+    ['新加入的夥伴，存檔後就能在班表上看到自己那一列；排的班在發布後顯示。'],
+  ],fix:[
+  ]},
   {v:'2026.12.02',ver:'4.1151202.022',add:[
   ],fix:[
     ['年份封存的班表也跟著目前的「帳號驗證」「班表保護」設定把關：封存後才開啟保護，封存的年份同樣需要登入才能查看。',1],
@@ -8429,7 +8490,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     {seg:'sched',when:()=>full},
     {el:()=>tourShown($('#pubBar'))||tourShown($('#btnEdit')),h:'發布',b:'班表經<b>「發布」</b>後開放夥伴查看；新的月份預設為草稿，班表上方顯示目前狀態。<br>'+
       '已發布的月份再修改時，夥伴端維持上次發布的版本；修改過的格子右上角標示<b>小三角形</b>，按「發布更新」後更新。<br>'+
-      '發布時可選「全部發布」或「選擇日期」，也可選「指定時間」預約發布；鎖定排班時是否詢問發布，於後台設定「發布」調整。發布後夥伴會收到通知。'},
+      '發布時可選「全部發布」或「選擇日期與人員」，也可選「指定時間」預約發布；鎖定排班時是否詢問發布，於後台設定「發布」調整。發布後夥伴會收到通知。'},
     {el:()=>tourShown($('#btnStaff')),h:'＋ 人員',b:'人員的新增、編輯與離職皆於此處理。以下依序預覽各畫面，僅供查看，不會變更資料。'},
     {enter:()=>{tourStaffWith(renderStaffList);document.getElementById('ovStaffList').classList.add('show')},
      leave:()=>{document.getElementById('ovStaffList').classList.remove('show');if(tourStaffDemo())renderStaffList()},
@@ -9090,7 +9151,7 @@ function acctOnMember(){
   }
   if(document.getElementById('ovAcct').classList.contains('show'))acctRender();
   acctRefresh();
-  if(viewerMode){if(ovShown('ovSwap'))renderSwap();renderSheet();drawToastViewer()}
+  if(viewerMode){if(ovShown('ovSwap'))renderSwap();renderSheet();drawToastViewer();pubNotifyViewer()} // 帳號讀到了：只發給自己的發布通知這時才認得出來
   else{acctWatchList();if(ovShown('ovAcctAdmin'))renderAcctAdmin()}
 }
 async function acctGateRetry(code){ // 啟用了：重新讀班表
@@ -10737,6 +10798,7 @@ function fillCfgFields(c){
   const pc=normPubCfg(c.pub);
   document.querySelectorAll('input[name="cfgPubLock"]').forEach(r=>{r.checked=r.value===pc.lock});
   document.querySelectorAll('input[name="cfgPubNotify"]').forEach(r=>{r.checked=r.value===pc.notify;r.disabled=false;delete r.dataset.prev});
+  document.querySelectorAll('input[name="cfgPubRoster"]').forEach(r=>{r.checked=r.value===pc.roster});syncPubRosterNote();
   {const cb=document.getElementById('cfgPubRemind');cb.disabled=false;delete cb.dataset.prev;cb.checked=pc.remind;syncPubCfgUI()}
   {const ac=normAcctCfg(c.acct);document.getElementById('cfgAcctOn').checked=ac.on;document.querySelectorAll('input[name="cfgAcctView"]').forEach(r=>{r.checked=r.value===ac.view});cfgAcctLoaded=(ac.on?'on':'off')+ac.view;syncAcctCfgUI()}
   {const sw=normSwapCfg(c.swap);document.getElementById('cfgSwapOn').checked=sw.on;document.getElementById('cfgSwapPeer').checked=sw.peer;document.getElementById('cfgSwapMgr').checked=sw.mgr;syncSwapCfgUI()}
@@ -10830,9 +10892,16 @@ document.getElementById('btnSplitDel').addEventListener('click',()=>{
   renderSplitEditor();renderCfgSummary();
 });
 function pubCfgFromFields(){
-  const r=document.querySelector('input[name="cfgPubLock"]:checked'),nt=document.querySelector('input[name="cfgPubNotify"]:checked');
-  return normPubCfg({lock:r?r.value:'none',remind:document.getElementById('cfgPubRemind').checked,notify:nt?nt.value:'send'});
+  const r=document.querySelector('input[name="cfgPubLock"]:checked'),nt=document.querySelector('input[name="cfgPubNotify"]:checked'),ro=document.querySelector('input[name="cfgPubRoster"]:checked');
+  return normPubCfg({lock:r?r.value:'none',remind:document.getElementById('cfgPubRemind').checked,notify:nt?nt.value:'send',roster:ro?ro.value:'live'});
 }
+function syncPubRosterNote(){
+  const ro=document.querySelector('input[name="cfgPubRoster"]:checked'),pub=!!ro&&ro.value==='pub';
+  document.getElementById('cfgPubRosterNote').textContent=pub
+    ?'跟著發布：人員異動算未發布的修改，發布後夥伴端才出現或移除那一列。'
+    :'立即同步：夥伴端馬上出現或移除那一列；班表上的格子仍要發布才更新。';
+}
+document.querySelectorAll('input[name="cfgPubRoster"]').forEach(r=>r.addEventListener('change',()=>{syncPubRosterNote();renderCfgSummary()}));
 function syncPubCfgUI(){ // 選「直接發布」：提醒固定開啟、不能改；換回其他選項時恢復原本的勾選
   const r=document.querySelector('input[name="cfgPubLock"]:checked'),auto=!!r&&r.value==='auto',cb=document.getElementById('cfgPubRemind');
   if(auto&&!cb.disabled){cb.dataset.prev=cb.checked?'1':'0';cb.checked=true}
@@ -10948,7 +11017,7 @@ function renderCfgSummary(){ // 選單上每一項右邊顯示目前設定，不
   const SP=splitFromFields();
   put('sumSplit',SP.on?(SP.names.join('／')+'　'+SP.cuts.map(fmtHM).join('／')):'不顯示',SP.on);
   const PC=pubCfgFromFields();
-  put('sumPub','鎖定時'+({none:'不詢問',ask:'詢問',auto:'直接發布'})[PC.lock]+'　·　通知'+({ask:'詢問',send:'直接傳送',none:'不傳送'})[PC.notify]+'　·　打開 App '+(PC.remind?'提醒':'不提醒'),PC.lock!=='none'||!PC.remind||PC.notify!=='send');
+  put('sumPub','鎖定時'+({none:'不詢問',ask:'詢問',auto:'直接發布'})[PC.lock]+'　·　人員'+(PC.roster==='pub'?'跟著發布':'立即同步')+'　·　通知'+({ask:'詢問',send:'直接傳送',none:'不傳送'})[PC.notify]+'　·　打開 App '+(PC.remind?'提醒':'不提醒'),PC.lock!=='none'||!PC.remind||PC.notify!=='send'||PC.roster!=='live');
   {const A=acctCfgFromFields();put('sumAcct',A.on?'開啟　·　班表保護'+(A.view==='login'?'開':'關'):'關閉')}
   put('sumSwap',swapCfgSummary(swapCfgFromFields()));
   if(typeof calSummaryText==='function')put('sumCal',calSummaryText(),Object.keys(calView().manual||{}).length);
