@@ -7629,13 +7629,14 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151203.023';
+const APP_VERSION='4.1151207.023';
 const CHANGELOG=[
-  {v:'2026.12.03',ver:'4.1151203.023',add:[
+  {v:'2026.12.07',ver:'4.1151207.023',add:[
     ['人員名單預設存檔後立即同步：新增人員、移出這個月、離職，夥伴端馬上出現或移除那一列；班表上的格子仍要發布才更新。後台設定「發布」可改為「跟著班表發布」。',1],
     ['發布視窗的「選擇日期」改為「選擇日期與人員」：可再選人員，只發布選到的人在選到日期的格子；通知只發給被發布到的人（帳號驗證開啟且已綁定時）。預約發布也適用。',1],
     ['新加入的夥伴，存檔後就能在班表上看到自己那一列；排的班在發布後顯示。'],
   ],fix:[
+    ['班表保護開啟時，用邀請連結（夥伴代碼）送出的帳號申請被當成「申請主管」，按「啟用」會成為主管；現在用夥伴代碼送出的是夥伴申請，用主管代碼送出的才是主管申請。',1],
   ]},
   {v:'2026.12.02',ver:'4.1151202.022',add:[
   ],fix:[
@@ -9488,7 +9489,7 @@ async function acctSubmit(){
   const prov=(u.providerData&&u.providerData[0]&&u.providerData[0].providerId)||'';
   try{
     const self=!!adminUser; // 管理者綁定自己：直接啟用
-    await FB.setDoc(FB.doc(FB.db,'views',vc,'members',u.uid),Object.assign({uid:u.uid,email:u.email||'',dname:u.displayName||'',prov,sid:x.id,sname:x.name,status:self?'active':'pending',role:self?'mgr':'staff',reason:'',at:Date.now()},self?{adm:1,by:u.email||'',decidedAt:Date.now()}:{},!self&&(acctGateMgr||!viewerMode)?{roleReq:'mgr'}:{}));
+    await FB.setDoc(FB.doc(FB.db,'views',vc,'members',u.uid),Object.assign({uid:u.uid,email:u.email||'',dname:u.displayName||'',prov,sid:x.id,sname:x.name,status:self?'active':'pending',role:self?'mgr':'staff',reason:'',at:Date.now()},self?{adm:1,by:u.email||'',decidedAt:Date.now()}:{},!self&&(acctGateCode?acctGateMgr:!viewerMode&&!!storeCode)?{roleReq:'mgr'}:{})); // 主管代碼送出＝主管申請，夥伴代碼＝夥伴（班表保護開時夥伴代碼也停在登入畫面，viewerMode 是 false，不能只看 viewerMode）
     acctRepick=false;acctPick=null;
   }catch(e){acctFail('送出失敗，請確認網路連線。')}
 }
