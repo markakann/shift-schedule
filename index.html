@@ -882,6 +882,56 @@ html.dark .acct-code span,html.dark .acct-code small{color:#a8a8a8}
 .ar-chips button{padding:6px 12px;border:1px solid var(--line);border-radius:16px;background:var(--field);color:inherit;font:inherit;font-size:13px;cursor:pointer}
 .acct-warn{margin:10px 0 0;padding:10px 12px;border:1px solid #ecd3a6;border-radius:10px;background:#fbf0dc;color:#6e3f06;font-size:13px;line-height:1.6}
 html.dark .acct-warn{background:#3a2e1a;border-color:#6b5226;color:#f0d3a0}
+/* 登入流程（登入、選擇名字、等待主管啟用、已退回／已停用）：滿版，背後的班表不露出來 */
+#ovAcct.full{background:var(--bg);align-items:stretch;justify-content:stretch}
+#ovAcct.full .modal{max-width:none!important;width:100%;height:100%;max-height:none;border-radius:0;box-shadow:none;background:var(--bg);padding:0}
+#ovAcct.full #acctTitle,#ovAcct.full #acctSub{display:none}
+.af{display:flex;flex-direction:column;width:100%;max-width:440px;min-height:100vh;min-height:100dvh;margin:0 auto;padding:calc(8px + env(safe-area-inset-top,0px)) 20px 0;box-sizing:border-box}
+.af-top{display:flex;align-items:center;gap:6px;min-height:44px}
+.af-top h2{margin:0;font-size:18px;font-weight:700}
+.af-back{flex:0 0 auto;background:none;border:0;padding:8px 8px 8px 0;color:var(--accent);font:inherit;font-size:15px;cursor:pointer}
+.af-main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:10px 0 14px}
+.af-main.top{justify-content:flex-start}
+.af-hero{text-align:center;margin-bottom:18px}
+.af-hero h1{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:.06em}
+.af-hero p{margin:0 auto;max-width:320px;color:#777;font-size:14px;line-height:1.65}
+.af-ico{position:relative;width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.af-ico::before{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:.12}
+.af-ico svg{position:relative;width:36px;height:36px}
+.af-ico.app{border-radius:20px;color:#fff}
+.af-ico.app::before{background:var(--accent);opacity:1}
+.af-ico.mute{color:#888}
+.af-foot{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;margin:0 -20px;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg)}
+.af-foot .btn,.af-main .acct-col .btn{min-height:46px}
+.af-foot .btn[disabled]{opacity:.5}
+.af-note{color:#888;font-size:12.5px;line-height:1.6;text-align:center}
+.af-lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;color:#777;font-size:13px;line-height:1.5}
+.af-lock svg{flex:0 0 auto;width:16px;height:16px}
+.af-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap}
+.af-links i{color:#bbb;font-style:normal}
+.af-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 14px}
+.af-steps div{border-top:3px solid var(--line);padding-top:6px;font-size:12px;color:#999}
+.af-steps .done{border-color:var(--accent);color:#777}
+.af-steps .on{border-color:var(--accent);color:var(--accent);font-weight:700}
+.af-card{border:1px solid var(--line);border-radius:14px;background:var(--field);overflow:hidden;margin-bottom:14px}
+.af-row{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.af-row+.af-row{border-top:1px solid var(--line)}
+.af-row .ic{position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.af-row .ic::before{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:.1}
+.af-row .ic svg{position:relative;width:19px;height:19px}
+.af-row .tx{flex:1;min-width:0}
+.af-row .tx small{display:block;color:#888;font-size:12px}
+.af-row .tx b{display:block;font-size:14.5px;font-weight:600;word-break:break-all}
+.af-row .acct-link{flex:0 0 auto;padding:6px 2px;white-space:nowrap}
+.af-row .acct-code{flex:1;margin:0;padding:0;border:0;background:none}
+.af-sec{font-size:14px;font-weight:700;margin:0 0 6px}
+#ovAcct.full .acct-names{max-height:none;overflow:visible;margin-bottom:4px}
+#ovAcct.full .acct-code{margin:0 0 14px}
+#ovAcct.full .acct-info{margin:0 0 14px;padding:12px 14px}
+#ovAcct.full .acct-reason{margin:0 0 10px}
+.af-main .sec-label:first-child{margin-top:0}
+html.dark .af-hero p,html.dark .af-note,html.dark .af-row .tx small,html.dark .af-lock,html.dark .af-steps div{color:#a8a8a8}
+html.dark .af-steps .on{color:var(--accent)}
 html.dark .acct-name small,html.dark .acct-info dt,html.dark .acct-reason small,html.dark .acct-row .r1 small,html.dark .acct-row .r1 .t,html.dark .acct-row .em,html.dark .acct-empty{color:#a8a8a8}
 /* 劃假異動通知 */
 .lv-badge{
@@ -2837,7 +2887,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <ul class="hul">
       <li>後台設定「帳號驗證」決定是否使用帳號。<b>關閉</b>：主管代碼即可排班、夥伴代碼即可查看，劃假與換班時選擇自己的名字。<b>開啟</b>：以帳號綁定自己的名字，劃假與換班自動帶入，劃假只能劃自己的。</li>
       <li>登入：「⋯」→「帳號登入」，以 Google 或 email 登入（第一次登入即建立帳號），選擇自己的名字送出，經主管啟用後綁定。正職、計時、支援人員皆可綁定。</li>
-      <li><b>班表保護</b>（帳號驗證開啟時設定）：<b>關閉</b>時不登入也能看班表，登入畫面可按「先看班表」；劃假、換班、同意與核准需登入。<b>開啟</b>時看班表也需登入，換班申請只有本人、對方與主管看得到。</li>
+      <li><b>班表保護</b>（帳號驗證開啟時設定）：<b>關閉</b>時不登入也能看班表，登入畫面可按「瀏覽班表」；劃假、換班、同意與核准需登入。<b>開啟</b>時看班表也需登入，換班申請只有本人、對方與主管看得到。</li>
       <li>登入後保持登入，清除瀏覽器資料後需重新登入。</li>
       <li>用主管代碼排班，需以已核准的<b>主管</b>帳號登入；未登入時只能看班表（班表保護開啟時需登入才能看）。夥伴帳號用主管代碼開啟時，可送出「申請成為主管」，由主管核准。主管把人設為夥伴或主管後，對方的 App 自動改用夥伴代碼或主管代碼。</li>
       <li class="edit-only">主管於主管代碼的「⋯」→「帳號」審核帳號：啟用、退回（可填理由）、停用，並設定每個人是主管或夥伴；🔔 列出待審核的申請。過了最後上班日的帳號自動停用。</li>
@@ -7629,9 +7679,11 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151207.023';
+const APP_VERSION='4.1151207.024';
 const CHANGELOG=[
-  {v:'2026.12.07',ver:'4.1151207.023',add:[
+  {v:'2026.12.07',ver:'4.1151207.024',add:[
+    ['登入、選擇名字、等待主管啟用、已退回／已停用改為整頁畫面，不再露出後面的班表；選擇名字時標示「代碼 → 選擇名字 → 主管啟用」三個步驟。'],
+    ['班表保護關閉時，登入、選擇名字、等待主管啟用的畫面都可按「瀏覽班表」先查看班表（原「先看班表」）。'],
     ['人員名單預設存檔後立即同步：新增人員、移出這個月、離職，夥伴端馬上出現或移除那一列；班表上的格子仍要發布才更新。後台設定「發布」可改為「跟著班表發布」。',1],
     ['發布視窗的「選擇日期」改為「選擇日期與人員」：可再選人員，只發布選到的人在選到日期的格子；通知只發給被發布到的人（帳號驗證開啟且已綁定時）。預約發布也適用。',1],
     ['新加入的夥伴，存檔後就能在班表上看到自己那一列；排的班在發布後顯示。'],
@@ -9316,7 +9368,106 @@ function acctShow(gate){
   ov.classList.add('show');
 }
 function acctInfo(rows){return '<dl class="acct-info">'+rows.filter(r=>r[1]).map(r=>'<dt>'+r[0]+'</dt><dd>'+esc(r[1])+'</dd>').join('')+'</dl>'}
+const ACCT_ICO={ // 登入流程滿版畫面的圖示（線條，顏色跟著主題）
+  cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.5h2"/>',
+  clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+  alert:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5.5M12 16.3v.2"/>',
+  user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 19.5c1.2-3.3 4-5 7-5s5.8 1.7 7 5"/>',
+  store:'<path d="M4 9.5 5.6 5h12.8L20 9.5M4 9.5h16M4 9.5c0 1.4 1.1 2.4 2.6 2.4s2.7-1 2.7-2.4c0 1.4 1.1 2.4 2.7 2.4s2.7-1 2.7-2.4c0 1.4 1.1 2.4 2.7 2.4S20 10.9 20 9.5M5.5 12v7.5h13V12M10 19.5v-4h4v4"/>'
+};
+function acctIco(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ACCT_ICO[k]||'')+'</svg>'}
+function acctFull(st){ // 登入流程（登入、選擇名字、等待主管啟用、已退回／已停用）用滿版；停在登入畫面時一律滿版。已登入後的帳號資訊維持視窗
+  if(acctGateCode||acctSoft)return true;
+  return st==='out'||st==='none'||st==='pending'||st==='rejected'||st==='disabled'||!!acctRepick&&(st==='admin'||st==='active');
+}
+function acctRenderFull(st){
+  const gate=!!acctGateCode||acctSoft,store=acctStoreName(),m=acctMember||{},peek=acctSoft||!!(acctGateCode&&acctGateMgr&&acctGateSoft);
+  const msg=acctMsg?'<div class="'+(acctMsgOk?'acct-ok':'acct-err')+'">'+esc(acctMsg)+'</div>':'';
+  const em=authUser?(authUser.email||''):'';
+  const code=acctGateCode||storeCode||'',kind=acctGateCode?(acctGateMgr?'主管代碼':'夥伴代碼'):(viewerMode?'夥伴代碼':'主管代碼');
+  const back=(a,label)=>'<button class="af-back" data-acct="'+a+'">‹ '+(label||'返回')+'</button>';
+  const top=(b,title)=>(b||title)?'<div class="af-top">'+(b||'')+(title?'<h2>'+title+'</h2>':'')+'</div>':'<div class="af-top"></div>';
+  const closeB=gate?'':back('close');
+  const view=peek&&st!=='admin'&&!(st==='active'&&!acctGateMgr)?'<button class="btn" data-acct="peek">瀏覽班表</button>':'';
+  const outL='<button class="acct-link" data-acct="logout">登出／更換帳號</button>';
+  const links=(...a)=>'<div class="af-links">'+a.filter(Boolean).join('<i>·</i>')+'</div>';
+  const hero=(ico,title,sub,cls)=>'<div class="af-hero"><div class="af-ico'+(cls?' '+cls:'')+'">'+acctIco(ico)+'</div><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+  const page=(topH,mainH,footH,mainCls)=>'<div class="af">'+topH+'<div class="af-main'+(mainCls?' '+mainCls:'')+'">'+mainH+'</div>'+(footH?'<div class="af-foot">'+footH+'</div>':'')+'</div>';
+  const codeEdit='<div class="acct-code edit"><input class="txt" id="acctCodeIn" placeholder="輸入主管代碼或夥伴代碼" autocapitalize="off" autocorrect="off" value="'+esc(acctCodeVal)+'"><button class="btn primary" data-acct="codeGo">前往</button><button class="btn" data-acct="codeX">取消</button></div>';
+  const codeBox=!gate?'':acctCodeEdit?codeEdit:'<div class="acct-code"><span>'+kind+'</span><b>'+esc(code)+'</b>'+(store?'<small>'+esc(store)+'</small>':'')+'<button class="acct-link" data-acct="codeEdit">更換代碼</button></div>';
+  const lockNote=t=>'<div class="af-lock">'+acctIco('lock')+'<span>'+t+'</span></div>';
+  let h='';
+  if(st==='out'){
+    if(acctMode==='email'){
+      h=page(top(back('back')),
+        '<div class="af-hero"><h1>以 email 登入</h1><p>第一次使用請按「建立新帳號」。</p></div>'+
+        '<div class="sec-label">email</div><input class="txt" id="acctEmail" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" placeholder="name@example.com" value="'+esc(acctEmailVal)+'">'+
+        '<div class="sec-label">密碼</div><input class="txt" id="acctPw" type="password" autocomplete="current-password" placeholder="至少 6 個字元">'+msg+
+        '<div class="acct-col"><button class="btn primary" data-acct="emailIn">登入</button>'+
+        '<div style="display:flex;justify-content:space-between"><button class="acct-link" data-acct="emailUp">建立新帳號</button><button class="acct-link" data-acct="reset">忘記密碼</button></div></div>','','top');
+    }else{
+      const sub=gate?(acctGateMgr?(acctGateSoft?'用主管代碼排班，需要登入已核准的主管帳號。':'此主管代碼需要登入已啟用、綁定名字的帳號。'):(acctSoft?'登入後可劃假與申請換班。':'登入後可檢視班表、劃假與申請換班。')):'登入後綁定自己的名字，劃假時自動帶入。<br>夥伴代碼照常可用。';
+      h=page(top(closeB),
+        hero('cal','我的班表',sub,'app')+codeBox+msg+
+        '<div class="acct-col"><button class="btn primary" data-acct="google">以 Google 帳號登入</button><button class="btn" data-acct="email">以 email 登入</button></div>',
+        view+'<div class="af-note">第一次登入會建立帳號；選擇自己的名字後，由主管啟用。</div>');
+    }
+  }else if(st==='none'||acctRepick&&(st==='pending'||st==='rejected'||st==='admin'||st==='active')){
+    const taken=acctTakenMap(),list=acctRosterList().filter(x=>!x.hid&&!acctStaffLeft(x));
+    let names;
+    if(gate&&acctGateMgr&&acctGateNoVc)names='<div class="lv-none">讀取不到這個主管代碼的名單。請先用夥伴代碼登入並綁定名字，或請管理者協助。</div>';
+    else if(gate&&!acctRosterCache)names='<div class="lv-none">讀取名單中…</div>';
+    else if(!list.length)names='<div class="lv-none">名單尚未建立，請洽主管。</div>';
+    else names='<div class="acct-names">'+list.map(x=>{
+      const tk=taken[x.id]&&m.sid!==x.id,on=acctPick===x.id&&!tk;
+      return '<label class="acct-name'+(on?' on':'')+(tk?' off':'')+'" data-acctpick="'+esc(x.id)+'"><input type="radio" name="acctWho"'+(on?' checked':'')+(tk?' disabled':'')+'><span>'+esc(x.name)+'</span><small>'+(tk?'已有帳號':(ACCT_TY[x.type]||''))+'</small></label>';
+    }).join('')+'</div>';
+    const pk=list.find(x=>x.id===acctPick&&!(taken[x.id]&&m.sid!==x.id));
+    const steps=adminUser?'':'<div class="af-steps"><div class="done">1 '+kind+'</div><div class="on">2 選擇名字</div><div>3 主管啟用</div></div>';
+    const storeRow=gate&&acctCodeEdit?'<div class="af-row">'+codeEdit+'</div>':
+      '<div class="af-row"><span class="ic">'+acctIco('store')+'</span><span class="tx"><b>'+esc(store||code)+'</b><small>'+kind+' '+esc(code)+'</small></span>'+(gate?'<button class="acct-link" data-acct="codeEdit">改代碼</button>':'')+'</div>';
+    const card='<div class="af-card"><div class="af-row"><span class="ic">'+acctIco('user')+'</span><span class="tx"><small>已登入</small><b>'+esc(em)+'</b></span></div>'+storeRow+'</div>';
+    h=page(top(acctRepick?back('unrepick'):closeB,adminUser?'綁定自己的名字':'加入班表'),
+      steps+card+'<div class="af-sec">選擇自己的名字</div>'+names,
+      msg+'<div class="af-note">'+(adminUser?'管理者帳號綁定後直接啟用。':'名單中沒有自己的名字，或名字已有帳號時，請洽主管。')+'</div>'+
+      '<button class="btn primary" data-acct="submit"'+(pk?'':' disabled')+'>'+(pk?'以「'+esc(pk.name)+'」'+(adminUser?'綁定':'送出'):(adminUser?'綁定':'送出'))+'</button>'+view+
+      (acctRepick?'':links(outL)),'top');
+  }else if(st==='pending'){
+    h=page(top(closeB),
+      hero('clock','等待主管啟用','申請已送出'+(m.roleReq==='mgr'?'（主管）':'')+'。<br>'+(gate?'主管啟用後，此頁會自動進入班表。':'主管啟用前，夥伴代碼照常可用。'))+
+      acctInfo([['帳號',em],['門市',store],['名字',m.sname],['送出時間',acctTime(m.at)]])+codeBox+msg,
+      (gate?(view?view+lockNote('主管啟用後，才能劃假與申請換班。'):lockNote('主管啟用後，才能檢視班表、劃假與申請換班。')):'')+
+      links('<button class="acct-link" data-acct="repick">更改名字</button>',outL));
+  }else if(st==='rejected'){
+    h=page(top(closeB),
+      hero('alert','申請未通過','主管已退回「'+esc(m.sname||'')+'」的申請，<br>可重新選擇名字後再送出。')+
+      (m.reason?'<div class="acct-reason"><small>主管留言</small>'+esc(m.reason)+'</div>':'')+'<div class="af-note">如有疑問，請洽主管。</div>'+(codeBox?'<div style="height:12px"></div>'+codeBox:'')+msg,
+      '<button class="btn primary" data-acct="repick">重新選擇名字</button>'+view+links(outL));
+  }else if(st==='disabled'){
+    const why=m.status==='disabled'&&m.reason&&m.reason!=='已過最後上班日'?m.reason+'。':'已過最後上班日，帳號自動停用。';
+    h=page(top(closeB),
+      hero('lock','此帳號已停用',esc(why),'mute')+acctInfo([['帳號',em],['名字',m.sname]])+'<div class="af-note">如有疑問，請洽主管。</div>'+(codeBox?'<div style="height:12px"></div>'+codeBox:''),
+      view+'<button class="btn" data-acct="logout">登出／更換帳號</button>');
+  }else if(st==='loading'){
+    h=page(top(closeB),'<div class="lv-none">讀取中…</div>',links(outL));
+  }else if(st==='admin'){
+    h=page(top(closeB),hero('user','管理者帳號','目前登入的是管理者帳號（'+esc(em)+'）。<br>管理者帳號可直接檢視班表。')+codeBox+msg,
+      '<button class="btn primary" data-acct="retry">重新讀取班表</button>'+links(outL));
+  }else if(st==='active'&&gate&&acctGateMgr&&m.role!=='mgr'&&!adminUser){
+    h=page(top(closeB),hero('lock','需要主管身分','此帳號目前是夥伴。<br>用主管代碼開啟，需由主管核准為主管。')+acctInfo([['帳號',em],['名字',m.sname]])+codeBox+msg,
+      (m.roleReq==='mgr'?'<div class="af-note">已申請成為主管，等待核准；核准後此頁會自動進入。</div>':'<button class="btn primary" data-acct="reqmgr">申請成為主管</button>')+view+links(outL));
+  }else{
+    h=page(top(closeB),hero('clock','帳號已啟用','目前讀不到班表，請稍後再試。')+codeBox+msg,'<button class="btn primary" data-acct="retry">重新讀取</button>'+links(outL));
+  }
+  document.getElementById('acctTitle').textContent='';
+  document.getElementById('acctSub').textContent='';
+  document.getElementById('acctBody').innerHTML=h;
+}
 function acctRender(){
+  const ov=document.getElementById('ovAcct'),full=acctFull(acctState());
+  ov.classList.toggle('full',full);
+  if(full){acctRenderFull(acctState());return}
   const gate=!!acctGateCode||acctSoft,st=acctState(),store=acctStoreName(),m=acctMember||{},peek=acctSoft||!!(acctGateCode&&acctGateMgr&&acctGateSoft);
   const msg=acctMsg?'<div class="'+(acctMsgOk?'acct-ok':'acct-err')+'">'+esc(acctMsg)+'</div>':'';
   const close=gate?'':'<div class="m-actions"><button class="btn" data-acct="close">關閉</button></div>';
@@ -9325,7 +9476,7 @@ function acctRender(){
   let t='帳號',sub='',h='';
   if(st==='out'){
     t=acctSoft?'帳號登入':gate?(acctGateMgr&&acctGateSoft?'主管登入':'登入後檢視班表'):'帳號登入';
-    sub=gate?(acctGateMgr?(acctGateSoft?'用主管代碼排班，需要登入已核准的主管帳號；也可以先看班表。':'此主管代碼需要登入已啟用、綁定名字的帳號。'):(acctSoft?'此班表需要帳號：登入後才能劃假與換班，也可以先看班表。':'此班表需要登入；帳號經主管啟用後，即可檢視班表與劃假。')):'登入後綁定自己的名字，劃假時自動帶入。夥伴代碼照常可用。';
+    sub=gate?(acctGateMgr?(acctGateSoft?'用主管代碼排班，需要登入已核准的主管帳號；也可以先瀏覽班表。':'此主管代碼需要登入已啟用、綁定名字的帳號。'):(acctSoft?'此班表需要帳號：登入後才能劃假與換班，也可以先瀏覽班表。':'此班表需要登入；帳號經主管啟用後，即可檢視班表與劃假。')):'登入後綁定自己的名字，劃假時自動帶入。夥伴代碼照常可用。';
     if(acctMode==='email'){
       h='<div class="sec-label">email</div><input class="txt" id="acctEmail" type="email" autocomplete="email" autocapitalize="off" autocorrect="off" placeholder="name@example.com" value="'+esc(acctEmailVal)+'">'+
         '<div class="sec-label">密碼</div><input class="txt" id="acctPw" type="password" autocomplete="current-password" placeholder="至少 6 個字元">'+msg+
@@ -9383,7 +9534,7 @@ function acctRender(){
       h=acctInfo([['名字',m.sname],['帳號',em],['門市',store]])+'<div class="acct-col">'+out+'</div>'+close;
     }
   }
-  if(peek&&st!=='admin'&&!(st==='active'&&!acctGateMgr))h+='<div class="acct-col" style="margin-top:4px"><button class="btn" data-acct="peek">先看班表</button></div>';
+  if(peek&&st!=='admin'&&!(st==='active'&&!acctGateMgr))h+='<div class="acct-col" style="margin-top:4px"><button class="btn" data-acct="peek">瀏覽班表</button></div>';
   if(gate)h=(acctCodeEdit
     ?'<div class="acct-code edit"><input class="txt" id="acctCodeIn" placeholder="輸入主管代碼或夥伴代碼" autocapitalize="off" autocorrect="off" value="'+esc(acctCodeVal)+'"><button class="btn primary" data-acct="codeGo">前往</button><button class="btn" data-acct="codeX">取消</button></div>'
     :'<div class="acct-code"><span>'+(acctGateMgr?'主管代碼':'夥伴代碼')+'</span><b>'+esc(acctGateCode||storeCode||'')+'</b>'+(store?'<small>'+esc(store)+'</small>':'')+'<button class="acct-link" data-acct="codeEdit">更換代碼</button></div>')+h;
