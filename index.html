@@ -3331,8 +3331,15 @@ function pubTrack(){ // 存檔前：已發布的月份有修改就留下發布�
     if(e)Object.assign(e,pubEntryOf(k,m.pubPlan.days,m.pubPlan.notes,m.pubPlan.who));
   });
 }
+function pubClockReady(){return srvState==='ok'||srvState==='fail'} // 已跟雲端對過時間，或確定對不到（改用手機時間）
+function mgrHasPlans(){return !viewerMode&&Object.values(state.months).some(m=>m&&m.pubPlan)}
+function pubClockSettled(){ // 校時完成或失敗：主管這邊檢查預約是否到點
+  if(viewerMode||!storeCode)return;
+  if(pubFinalizePlans()){scheduleSave();renderAll()}
+  pubArmTimer();
+}
 function pubFinalizePlans(){ // 預約時間到了：主管這邊也改成已發布（內容＝夥伴那份到點換上的最新內容）
-  if(viewerMode)return false;
+  if(viewerMode||!pubClockReady())return false; // 還沒對時間：先不判斷，手機時間不準時才不會提早發布
   const now=nowMs();let ch=false;
   Object.keys(state.months).forEach(k=>{
     const m=state.months[k];
@@ -3349,6 +3356,7 @@ function pubArmTimer(){ // 主管：App 開著時，預約時間一到就切成�
   clearTimeout(pubArmTimer._t);
   if(viewerMode)return;
   const now=nowMs(),next=Math.min(...Object.values(state.months).map(m=>m&&m.pubPlan?m.pubPlan.at:Infinity));
+  if(next<Infinity&&srvState==='none')syncServerClock(); // 有預約：先跟雲端對時間
   if(next<Infinity)pubArmTimer._t=setTimeout(()=>{if(pubFinalizePlans()){scheduleSave();renderAll()}pubArmTimer()},Math.min(Math.max(next-now+800,1000),2147483000));
 }
 function pubCancelPlan(k){
@@ -3920,7 +3928,7 @@ async function initFirebase(){
     let db;
     try{db=fsMod.initializeFirestore(app,{localCache:fsMod.persistentLocalCache()})}
     catch(e){db=fsMod.getFirestore(app)}
-    FB={db,doc:fsMod.doc,getDoc:fsMod.getDoc,setDoc:fsMod.setDoc,deleteDoc:fsMod.deleteDoc,onSnapshot:fsMod.onSnapshot,serverTimestamp:fsMod.serverTimestamp,deleteField:fsMod.deleteField,collection:fsMod.collection,getDocs:fsMod.getDocs};
+    FB={db,doc:fsMod.doc,getDoc:fsMod.getDoc,setDoc:fsMod.setDoc,deleteDoc:fsMod.deleteDoc,onSnapshot:fsMod.onSnapshot,serverTimestamp:fsMod.serverTimestamp,deleteField:fsMod.deleteField,collection:fsMod.collection,getDocs:fsMod.getDocs,runTransaction:fsMod.runTransaction,arrayUnion:fsMod.arrayUnion};
     try{ // 後台登入（Firebase Auth）：失敗不影響排班表本身的運作
       FB.auth=authMod.getAuth(app);
       FB.signIn=authMod.signInWithEmailAndPassword;
@@ -3964,6 +3972,12 @@ function removeCodeHistory(code){
     localStorage.setItem('paiban-code-history',JSON.stringify(hist));
   }catch(e){}
 }
+async function codeInUse(code){ // 建立、改名前確認代碼沒人用：'store' 主管代碼、'view' 夥伴代碼；開啟保護讀不到也算有人用
+  const has=async col=>{try{return (await FB.getDoc(FB.doc(FB.db,col,code))).exists()}catch(e){if(e&&e.code==='permission-denied')return true;throw e}};
+  if(await has('stores'))return 'store';
+  if(await has('views'))return 'view';
+  return null;
+}
 async function connectStore(code,isNew,silent){
   code=code.trim();
   if(!code)return false;
@@ -3990,6 +4004,8 @@ async function connectStore(code,isNew,silent){
       renderAll();
       acctFixLock(ref,snap.data()); // 雲端的鎖跟帳號驗證設定不一致：補上，讓雲端規則也把關
     }else if(isNew){
+      {let isView=false;try{isView=(await FB.getDoc(FB.doc(FB.db,'views',code))).exists()}catch(e){isView=!!(e&&e.code==='permission-denied');if(!isView)throw e}
+       if(isView){if(!silent)alert('「'+code+'」是現有的夥伴代碼，不能用來建立新店家。');return false}} // 用掉夥伴代碼的話，夥伴打開這個代碼會進到新的空白店家
       // 建立全新店家前，先清空目前畫面資料，避免把原本店家的人員／班表複製過去
       state.store='';state.title='排班表';state.corner='';state.viewCode='';
       state.staff=[];state.months={};state.calCache={};state.config={};
@@ -4202,6 +4218,7 @@ async function pushCloud(){
       rememberSent(full);rememberVer(nv,p);
       await FB.setDoc(FB.doc(FB.db,'stores',code),{data:full,updatedAt:FB.serverTimestamp(),viewCode:vc||'',lock:acctVerify()}); // viewCode／lock：班表保護由 Firestore 規則把關
       if(storeCode===code&&seq===remoteSeq){cloudAcked=p;cloudVer=nv}
+      acctSyncRoster(); // 主檔寫好了：對照、名單跟著主檔記的夥伴代碼（沒變就不會重寫）
     }
     if(vp&&vp!==viewAcked){
       await FB.setDoc(FB.doc(FB.db,'views',vc),{data:vp,updatedAt:FB.serverTimestamp(),lock:acctLocked(),verify:acctVerify()}); // lock：需要登入才能檢視（由 Firestore 規則把關）
@@ -5111,17 +5128,17 @@ function todayStr(){const t=new Date(nowMs());return t.getFullYear()+'-'+String(
 async function syncServerClock(){ // 每次連線只校一次
   if(srvState==='ok'||srvState==='wait')return;
   const code=leaveDocCode();
-  if(!FB||!code){srvState='fail';return}
+  if(!FB||!code){srvState='fail';pubClockSettled();return}
   srvState='wait';
   clockNonce='c'+Date.now()+Math.random().toString(36).slice(2,7);
   clockSentAt=Date.now();
-  setTimeout(()=>{if(srvState==='wait'){srvState='fail';refreshLeaveIfOpen()}},3000); // 收不到就退回本機時間
+  setTimeout(()=>{if(srvState==='wait'){srvState='fail';refreshLeaveIfOpen();pubClockSettled()}},3000); // 收不到就退回本機時間
   try{
     await FB.setDoc(FB.doc(FB.db,'leaves',code),{clock:FB.serverTimestamp(),clockNonce},{merge:true});
-  }catch(e){srvState='fail';refreshLeaveIfOpen()}
+  }catch(e){srvState='fail';refreshLeaveIfOpen();pubClockSettled()}
 }
-function needServerClock(){ // 劃假的開放判定、戰績那五天、夥伴端的預約發布，都不能被裝置時間左右
-  if(viewerHasPlans())return true;
+function needServerClock(){ // 劃假的開放判定、戰績那五天、預約發布，都不能被裝置時間左右
+  if(viewerHasPlans()||mgrHasPlans())return true;
   if(cfg().leave.on||(cfg().leave.solo||[]).length)return true;
   // 先用裝置時間粗篩，前後各放寬一天，避免手機時間偏差剛好讓這一天漏掉
   const t=new Date(), y=t.getFullYear(), m=t.getMonth()+1, d=t.getDate();
@@ -5298,6 +5315,7 @@ function watchLeave(){ // 監聽劃假文件，夥伴一送出店長那邊就會
       srvState='ok';clockAnchor=Date.now()-performance.now();
       clockNonce=null; // 只算這一次：之後這份文件再更新（劃假、換班、抽籤）時時間戳還在，拿來重算會越算越慢（每過一小時慢半小時）
       if(viewerHasPlans())setTimeout(()=>{resolveViewerPlans();renderAll();pubNotifyViewer()},0); // 對好時間：到點的預約發布現在顯示
+      if(mgrHasPlans())setTimeout(pubClockSettled,0); // 主管：對好時間後才把到點的預約改成已發布
       updateReportBtn(); // 校時後今天可能跨進或跨出戰績那五天，重算一次
     }
     swapData=d.swaps||{};delete d.swaps; // 換班申請（同一份文件）
@@ -5308,7 +5326,7 @@ function watchLeave(){ // 監聽劃假文件，夥伴一送出店長那邊就會
     updateLeaveBadge();
     swapOnData();
     drawOnData();
-  },()=>{if(srvState==='wait'){srvState='fail';refreshLeaveIfOpen()}});
+  },()=>{if(srvState==='wait'){srvState='fail';refreshLeaveIfOpen();pubClockSettled()}});
   if(needServerClock())syncServerClock();
 }
 /* 把劃假的日子整理成人看得懂的句子：整月同一星期的會講「每週三」，其餘壓成 3～5、18、20 */
@@ -6326,9 +6344,10 @@ function drawRoll(ym,mode){ // mode：'all' 全部重抽／數字＝只重抽那
 async function drawWrite(ym,days,logAdd){ // days：{日: 紀錄 或 null（移除）}；只寫 draw 這一格
   const code=leaveDocCode();
   if(!FB||!code)return false;
-  const cur=(drawData&&drawData[ym])||{},log=(cur.log||[]).concat(logAdd).slice(-80),pd={};
+  const cur=(drawData&&drawData[ym])||{},old=cur.log||[],log=old.concat(logAdd).slice(-80),pd={};
   Object.keys(days).forEach(k=>{pd[k]=days[k]===null?FB.deleteField():days[k]});
-  try{await FB.setDoc(FB.doc(FB.db,'leaves',code),{draw:{[ym]:{days:pd,log}}},{merge:true})}catch(e){return false}
+  const lw=!logAdd.length?{}:(FB.arrayUnion&&old.length+logAdd.length<=100)?{log:FB.arrayUnion(...logAdd)}:{log}; // 平常加在後面（兩台同時採用不會蓋掉）；超過 100 筆才整串改寫成最近 80 筆
+  try{await FB.setDoc(FB.doc(FB.db,'leaves',code),{draw:{[ym]:Object.assign({days:pd},lw)}},{merge:true})}catch(e){return false}
   const r=drawData[ym]=Object.assign({},drawData[ym]||{}),nd=Object.assign({},r.days||{}); // 雲端回來之前先更新畫面
   Object.keys(days).forEach(k=>{if(days[k]===null)delete nd[k];else nd[k]=days[k]});
   r.days=nd;r.log=log;
@@ -7679,15 +7698,21 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151207.024';
+const APP_VERSION='4.1151207.025';
 const CHANGELOG=[
-  {v:'2026.12.07',ver:'4.1151207.024',add:[
+  {v:'2026.12.07',ver:'4.1151207.025',add:[
     ['登入、選擇名字、等待主管啟用、已退回／已停用改為整頁畫面，不再露出後面的班表；選擇名字時標示「代碼 → 選擇名字 → 主管啟用」三個步驟。'],
     ['班表保護關閉時，登入、選擇名字、等待主管啟用的畫面都可按「瀏覽班表」先查看班表（原「先看班表」）。'],
     ['人員名單預設存檔後立即同步：新增人員、移出這個月、離職，夥伴端馬上出現或移除那一列；班表上的格子仍要發布才更新。後台設定「發布」可改為「跟著班表發布」。',1],
     ['發布視窗的「選擇日期」改為「選擇日期與人員」：可再選人員，只發布選到的人在選到日期的格子；通知只發給被發布到的人（帳號驗證開啟且已綁定時）。預約發布也適用。',1],
     ['新加入的夥伴，存檔後就能在班表上看到自己那一列；排的班在發布後顯示。'],
   ],fix:[
+    ['建立新店家時，輸入現有的夥伴代碼會提示改用這個夥伴代碼加入，不再建立同名的店家（原本夥伴打開這個代碼會進到空白的店家）。'],
+    ['新增主管代碼、主管代碼改名時，不能使用現有的夥伴代碼；改名後，主管代碼登入畫面與後台使用的對照立即更新。',1],
+    ['更換夥伴代碼後，選名字的名單立即更新，新人不用等下次存檔；刪除主管代碼時，帳號、名單與對照一併刪除。',1],
+    ['不需主管核准的換班，多台主管手機同時開著時只寫入一次；補位抽籤同時採用時不再少一筆紀錄。',1],
+    ['預約發布在主管手機上，改以雲端時間判斷是否到點，手機時間不準也不會提早發布。',1],
+    ['雲端規則（需同時更新 Firestore 規則）：共用行事曆只有後台人員能修改；年份封存與主管代碼登入對照，只有該店主管與後台人員能建立。',1],
     ['班表保護開啟時，用邀請連結（夥伴代碼）送出的帳號申請被當成「申請主管」，按「啟用」會成為主管；現在用夥伴代碼送出的是夥伴申請，用主管代碼送出的才是主管申請。',1],
   ]},
   {v:'2026.12.02',ver:'4.1151202.022',add:[
@@ -9668,6 +9693,10 @@ async function copyAcctInvite(){
 /* 主管端 */
 function acctPendingCount(){return (!viewerMode&&acctCanManage()&&acctListReady)?acctPendList().length:0}
 function acctStaffById(id){return state.staff.find(x=>x.id===id)}
+function acctStopList(){ // 換夥伴代碼、刪除主管代碼時：先停掉帳號監聽，搬走或刪掉帳號時才不會又把名單寫回去
+  if(unsubAcctList){unsubAcctList();unsubAcctList=null}
+  acctList=[];acctListReady=false;acctListVc='';
+}
 function acctWatchList(){ // 管理者：監聽這間店的帳號
   const vc=(FB&&FB.collection&&!viewerMode&&storeCode&&acctCanManage())?(state.viewCode||''):''; // 後台人員或這間店的主管
   if(vc===acctListVc&&(unsubAcctList||!vc))return;
@@ -9723,7 +9752,7 @@ function acctSyncRoster(){ // 主管端存檔時：更新選名字用的名單�
   acctWatchList(); // 夥伴代碼換了：改看新代碼底下的帳號
   if(acctListReady)acctAutoSync(); // 改了最後上班日、離職：帳號跟著停用或恢復
   {const v=state.viewCode,g=storeCode+'|'+v,l=v+'|'+storeCode,keep=e=>e&&e.code==='permission-denied';
-   if(g!==gatesAcked){gatesAcked=g;FB.setDoc(FB.doc(FB.db,'gates',storeCode),{vc:v}).catch(e=>{if(!keep(e))gatesAcked=''})}
+   if(g!==gatesAcked){gatesAcked=g;FB.setDoc(FB.doc(FB.db,'gates',storeCode),{vc:v}).catch(()=>{gatesAcked=''})} // 被拒（例如主檔還沒寫上新的夥伴代碼）：下次存檔再試
    if(adminUser&&l!==linkAcked){linkAcked=l;FB.setDoc(FB.doc(FB.db,'links',v),{mgr:storeCode}).catch(e=>{if(!keep(e))linkAcked=''})}}
   if(rosterDenied)return;
   const vc=state.viewCode,ro={store:state.store||'',staff:acctRosterOf(state.staff)},k=vc+'|'+JSON.stringify(ro);
@@ -10668,12 +10697,31 @@ async function swapApprove(){
   showToast(ok?'<div class="ts-h">已核准 ✓</div><div class="ts-n">班表已更新並發布 '+esc(swDates(r))+'，夥伴開啟 App 時收到通知。</div>'
               :'<div class="ts-h">已核准，但雲端寫入失敗</div><div class="ts-n">連線恢復後會自動寫入。</div>',4500,true);
 }
+function swDevId(){ // 這台裝置的代號（認領換班用）
+  let id='';try{id=localStorage.getItem('paiban-dev-id')||''}catch(e){}
+  if(!id){id='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);try{localStorage.setItem('paiban-dev-id',id)}catch(e){}}
+  return id;
+}
+async function swClaim(id){ // 多台主管手機同時開著：用交易認領這筆換班，只有認領到的那台寫入（2 分鐘內沒寫完，別台可再認領）
+  if(!FB||!FB.runTransaction)return true;
+  const code=leaveDocCode();if(!code)return false;
+  const ref=FB.doc(FB.db,'leaves',code),me=swDevId();
+  try{
+    return await FB.runTransaction(FB.db,async tx=>{
+      const sn=await tx.get(ref),r=((sn.exists()&&(sn.data()||{}).swaps)||{})[id];
+      if(!r||r.st!=='ok')return false; // 已寫入或狀態變了
+      if(r.claim&&r.claim!==me&&nowMs()-(r.claimAt||0)<120000)return false; // 別台正在寫
+      tx.set(ref,{swaps:{[id]:{claim:me,claimAt:nowMs()}}},{merge:true});
+      return true;
+    });
+  }catch(e){return false} // 離線或衝突：下一分鐘再試
+}
 async function swAutoApply(){ // 不需主管核准、已成立的換班：主管的 App 開著就寫入班表
   if(viewerMode||!storeCode||swAutoBusy||editMode||!leaveReady||!pubEnabled())return;
   const list=swapAll().filter(r=>swState(r)==='ok'&&!r.ch.some(c=>isArcYear(swYm(c.k).y))).reverse();
   if(!list.length)return;
   swAutoBusy=true;const done=[];
-  try{for(const r of list)if(await swApplyRec(r,true))done.push(r)}finally{swAutoBusy=false}
+  try{for(const r of list)if(await swClaim(r.id)&&await swApplyRec(r,true))done.push(r)}finally{swAutoBusy=false}
   if(!done.length)return;
   renderAll();updateLeaveBadge();
   swToastLater('<div class="ts-h">🔁 換班已寫入班表</div>'+done.slice(0,3).map(r=>'<div class="ts-k">'+esc(swTitle(r))+'（'+esc(swDates(r))+'）</div>').join('')+
@@ -11339,13 +11387,17 @@ document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
     }catch(e){state.viewCode=oldCode;throw e}
     const vp=JSON.stringify(viewPayloadOf(JSON.parse(p)));
     await FB.setDoc(FB.doc(FB.db,'views',newCode),{data:vp,updatedAt:FB.serverTimestamp(),lock:acctLocked(),verify:acctVerify()});
+    acctStopList();
     await acctMoveMembers(oldCode,newCode); // 帳號掛在夥伴代碼底下：一起搬到新代碼
     await FB.deleteDoc(FB.doc(FB.db,'views',oldCode)); // 舊代碼立即失效：正在用舊代碼的夥伴會被登出
     await arcMoveDocs('views',oldCode,newCode,state.arcYears,{vc:newCode,lock:acctLocked(),verify:acctVerify()}); // 夥伴那份的年份封存一起搬到新代碼，vc 改成新的（雲端規則用 vc 找帳號）
     await arcSetFields('stores',storeCode,state.arcYears,{viewCode:newCode,lock:acctVerify()}); // 主管那份的年份封存：viewCode 改成新的夥伴代碼（雲端規則用來確認主管身分）
     try{await FB.deleteDoc(FB.doc(FB.db,'leaves',oldCode))}
     catch(e){try{await FB.setDoc(FB.doc(FB.db,'leaves',oldCode),{})}catch(e2){}} // 刪不掉就清空，舊代碼查不到任何劃假
+    try{await FB.deleteDoc(FB.doc(FB.db,'rosters',oldCode))}catch(e){} // 舊代碼的選名字名單（含人員名字）
+    try{await FB.deleteDoc(FB.doc(FB.db,'links',oldCode))}catch(e){}
     lastWritten=cloudAcked=p;cloudVer=nv;rememberVer(nv,p);viewAcked=vp;
+    acctSyncRoster(); // 新代碼的選名字名單、主管代碼登入對照：立即寫，不等下次存檔（新人才不會看到「名單尚未建立」）
     moveCodeKeys(oldCode,newCode);
     watchLeave(); // 改看新代碼底下的劃假
     cloudStatus='雲端已連線｜主管代碼：'+storeCode+'｜夥伴代碼：'+state.viewCode;
@@ -11433,8 +11485,8 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
     try{
       const oldRef=FB.doc(FB.db,'stores',oldCode);
       const newRef=FB.doc(FB.db,'stores',newCode);
-      const newSnap=await FB.getDoc(newRef);
-      if(newSnap.exists()){alert('代碼「'+newCode+'」已經有人使用，請換一個。');return}
+      const used=await codeInUse(newCode); // 夥伴代碼也算：用掉的話，夥伴打開會進到這個主管代碼
+      if(used){alert('代碼「'+newCode+'」已被'+(used==='view'?'夥伴代碼':'主管代碼')+'使用，請換一個。');return}
       const oldSnap=await FB.getDoc(oldRef);
       if(!oldSnap.exists()){alert('找不到原本的資料，可能已被刪除。');removeCodeHistory(oldCode);renderMgrList();return}
       const isCur=storeCode===oldCode;
@@ -11444,6 +11496,10 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
       catch(e){if(isCur)await connectStore(oldCode,false,true);throw e}
       let ys=[],vc=od.viewCode||'';try{const o=JSON.parse(od.data);ys=o.arcYears||[];vc=vc||o.viewCode||''}catch(e){}
       await arcMoveDocs('stores',oldCode,newCode,ys,vc?{viewCode:vc}:null); // 主管那份的年份封存一起搬（viewCode 以主檔為準）
+      if(vc){
+        try{await FB.setDoc(FB.doc(FB.db,'gates',newCode),{vc})}catch(e){} // 新代碼的登入對照（主管代碼登入畫面找名單用）
+        try{await FB.setDoc(FB.doc(FB.db,'links',vc),{mgr:newCode})}catch(e){} // 後台人員用夥伴代碼開後台時，找到改名後的主管代碼
+      }
       try{await FB.deleteDoc(FB.doc(FB.db,'gates',oldCode))}catch(e){} // 舊代碼的登入對照
       if(vc&&FB.getDocs)try{ // 帳號裡記的主管代碼（設為主管時自動切換用）改成新的
         const qs=await FB.getDocs(FB.collection(FB.db,'views',vc,'members'));
@@ -11483,7 +11539,12 @@ document.getElementById('btnConfirmDelCode').addEventListener('click',async()=>{
     if(pairedView){
       await FB.deleteDoc(FB.doc(FB.db,'views',pairedView));
       try{await FB.deleteDoc(FB.doc(FB.db,'leaves',pairedView))}catch(e){} // 劃假資料一併清掉，不留孤兒文件
+      if(acctListVc===pairedView)acctStopList();
+      if(FB.getDocs)try{const qs=await FB.getDocs(FB.collection(FB.db,'views',pairedView,'members'));for(const d of qs.docs)try{await FB.deleteDoc(d.ref)}catch(e){}}catch(e){} // 帳號（含 email）
+      try{await FB.deleteDoc(FB.doc(FB.db,'rosters',pairedView))}catch(e){} // 選名字的名單
+      try{await FB.deleteDoc(FB.doc(FB.db,'links',pairedView))}catch(e){}
     }
+    try{await FB.deleteDoc(FB.doc(FB.db,'gates',code))}catch(e){} // 主管代碼登入畫面用的對照
     removeCodeHistory(code);
     if(storeCode===code){
       storeCode=null;
@@ -11513,8 +11574,8 @@ document.getElementById('btnMgrCreate').addEventListener('click',async()=>{
   if(code){
     if(!/^[a-z0-9-]{4,30}$/.test(code)||isReservedCode(code)){alert('自訂代碼限用英文小寫、數字與「-」，長度 4～30 字。');return}
     try{
-      const snap=await FB.getDoc(FB.doc(FB.db,'stores',code));
-      if(snap.exists()){alert('代碼「'+code+'」已存在，請換一個。');return}
+      const used=await codeInUse(code);
+      if(used){alert('代碼「'+code+'」已被'+(used==='view'?'夥伴代碼':'主管代碼')+'使用，請換一個。');return}
     }catch(e){alert('連線失敗，請檢查網路連線。');return}
   }else{
     code=genCode();
@@ -11568,11 +11629,13 @@ document.getElementById('btnNewStore').addEventListener('click',async()=>{
       alert('自訂代碼限用英文小寫、數字與「-」，長度 4～30 字。');return;
     }
     if(code.length<8&&!confirm('代碼「'+code+'」偏短，容易被猜到——知道代碼的人就能查看與修改班表。建議加上隨機數字（例如 '+code+'-'+String(Math.floor(Math.random()*9000)+1000)+'）。\n\n仍要使用這組短代碼嗎？'))return;
-    // 檢查是否已被使用，避免不小心接管／併入別人的班表
+    // 檢查是否已被使用，避免不小心接管／併入別人的班表；夥伴代碼也算，否則會建立同名的主管代碼，夥伴打開後進到空白店家
     try{
-      const snap=await FB.getDoc(FB.doc(FB.db,'stores',code));
-      if(snap.exists()){
-        if(!confirm('代碼「'+code+'」已存在資料。\n\n按「確定」＝加入該店家（載入雲端上既有的班表）\n按「取消」＝換一組代碼'))return;
+      const used=await codeInUse(code);
+      if(used){
+        if(!confirm(used==='view'
+          ?'「'+code+'」是現有的夥伴代碼，不能用來建立新店家。\n\n按「確定」＝用這個夥伴代碼加入（查看班表）\n按「取消」＝換一組代碼'
+          :'代碼「'+code+'」已存在資料。\n\n按「確定」＝加入該店家（載入雲端上既有的班表）\n按「取消」＝換一組代碼'))return;
         await acctSignOutForSwitch(code);
         if(await connectStore(code,false,false))document.getElementById('ovSetup').classList.remove('show');
         return;
