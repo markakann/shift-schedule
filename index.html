@@ -894,7 +894,7 @@ html.dark .acct-warn{background:#3a2e1a;border-color:#6b5226;color:#f0d3a0}
 .af-main.top{justify-content:flex-start}
 .af-hero{text-align:center;margin-bottom:18px}
 .af-hero h1{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:.06em}
-.af-hero p{margin:0 auto;max-width:320px;color:#777;font-size:14px;line-height:1.65}
+.af-hero p{margin:0 auto;max-width:320px;color:#777;font-size:14px;line-height:1.65;text-wrap:balance}
 .af-ico{position:relative;width:76px;height:76px;margin:0 auto 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent)}
 .af-ico::before{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:.12}
 .af-ico svg{position:relative;width:36px;height:36px}
@@ -904,7 +904,7 @@ html.dark .acct-warn{background:#3a2e1a;border-color:#6b5226;color:#f0d3a0}
 .af-foot{position:sticky;bottom:0;display:flex;flex-direction:column;gap:8px;margin:0 -20px;padding:12px 20px calc(16px + env(safe-area-inset-bottom,0px));background:var(--bg)}
 .af-foot .btn,.af-main .acct-col .btn{min-height:46px}
 .af-foot .btn[disabled]{opacity:.5}
-.af-note{color:#888;font-size:12.5px;line-height:1.6;text-align:center}
+.af-note{color:#888;font-size:12.5px;line-height:1.6;text-align:center;text-wrap:balance}
 .af-lock{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;color:#777;font-size:13px;line-height:1.5}
 .af-lock svg{flex:0 0 auto;width:16px;height:16px}
 .af-links{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap}
@@ -925,6 +925,26 @@ html.dark .acct-warn{background:#3a2e1a;border-color:#6b5226;color:#f0d3a0}
 .af-row .acct-link{flex:0 0 auto;padding:6px 2px;white-space:nowrap}
 .af-row .acct-code{flex:1;margin:0;padding:0;border:0;background:none}
 .af-sec{font-size:14px;font-weight:700;margin:0 0 6px}
+.af-pick{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 12px;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.af-pick+.af-pick{border-top:1px solid var(--line)}
+.af-pick[disabled]{cursor:default;opacity:1;color:inherit}
+.af-pick .ic{position:relative;flex:0 0 auto;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--accent)}
+.af-pick .ic::before{content:'';position:absolute;inset:0;border-radius:inherit;background:currentColor;opacity:.1}
+.af-pick .ic svg{position:relative;width:19px;height:19px}
+.af-pick .tx{flex:1;min-width:0}
+.af-pick .tx b{display:block;font-size:15px;font-weight:600;word-break:break-all}
+.af-pick .tx small{display:block;color:#888;font-size:12px;margin-top:1px;word-break:break-all}
+.af-tag{flex:0 0 auto;font-size:11.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--accent);color:var(--accent);white-space:nowrap}
+.af-tag.mute{border-color:var(--line);color:#888}
+.af-chev{flex:0 0 auto;color:#aaa;font-size:20px;line-height:1}
+.acct-code .mute{font-weight:400;color:#999}
+.fs-note{color:#888;font-size:12.5px;line-height:1.55;text-align:center;margin:-2px 0 4px}
+.mine-list{border:1px solid var(--line);border-radius:12px;background:var(--field);overflow:hidden}
+.mine-row{display:flex;align-items:center}
+.mine-row+.mine-row{border-top:1px solid var(--line)}
+.mine-row .af-pick{flex:1;min-width:0}
+.mine-out{flex:0 0 auto;align-self:stretch;padding:0 14px 0 6px;border:0;background:none;font:inherit;font-size:13px;color:#999;cursor:pointer}
+html.dark .af-pick .tx small,html.dark .af-tag.mute,html.dark .fs-note,html.dark .mine-out,html.dark .acct-code .mute{color:#a8a8a8}
 #ovAcct.full .acct-names{max-height:none;overflow:visible;margin-bottom:4px}
 #ovAcct.full .acct-code{margin:0 0 14px}
 #ovAcct.full .acct-info{margin:0 0 14px;padding:12px 14px}
@@ -2063,8 +2083,10 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
   <div class="modal">
     <div class="m-title">雲端同步設定</div>
     <div class="m-actions" style="flex-direction:column">
-      <button class="btn primary" id="btnFirstCreate">建立新店家</button>
+      <button class="btn primary" id="btnFirstLogin">用帳號登入</button>
+      <div class="fs-note">已加入班表的帳號，登入後回到原本的班表。</div>
       <button class="btn" id="btnFirstJoin">加入現有代碼</button>
+      <button class="btn" id="btnFirstCreate">建立新店家</button>
       <button class="btn" id="btnSkipCloud">先不用（僅存本機）</button>
     </div>
   </div>
@@ -2100,6 +2122,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 <div class="overlay" id="ovCodes">
   <div class="modal">
     <div class="m-title">代碼</div>
+    <div id="codesMine"></div>
     <div class="codes-cur" id="codesCur"></div>
     <div id="codesCopyWrap">
       <div class="sec-label">複製</div>
@@ -2888,7 +2911,8 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li>後台設定「帳號驗證」決定是否使用帳號。<b>關閉</b>：主管代碼即可排班、夥伴代碼即可查看，劃假與換班時選擇自己的名字。<b>開啟</b>：以帳號綁定自己的名字，劃假與換班自動帶入，劃假只能劃自己的。</li>
       <li>登入：「⋯」→「帳號登入」，以 Google 或 email 登入（第一次登入即建立帳號），選擇自己的名字送出，經主管啟用後綁定。正職、計時、支援人員皆可綁定。</li>
       <li><b>班表保護</b>（帳號驗證開啟時設定）：<b>關閉</b>時不登入也能看班表，登入畫面可按「瀏覽班表」；劃假、換班、同意與核准需登入。<b>開啟</b>時看班表也需登入，換班申請只有本人、對方與主管看得到。</li>
-      <li>登入後保持登入，清除瀏覽器資料後需重新登入。</li>
+      <li>登入後保持登入。瀏覽器資料被清除後（例如 iPhone 的 Safari 一段時間沒開），在一開始的畫面按「用帳號登入」，登入後回到這個帳號加入的班表；加入兩間以上時選擇要進哪一間。</li>
+      <li>「⋯」→「代碼」列出這個帳號加入的班表，點一下切換，不用重新登入；也可退出不再使用的班表（確認兩次；退出後要再加入，需重新申請、等主管啟用）。</li>
       <li>用主管代碼排班，需以已核准的<b>主管</b>帳號登入；未登入時只能看班表（班表保護開啟時需登入才能看）。夥伴帳號用主管代碼開啟時，可送出「申請成為主管」，由主管核准。主管把人設為夥伴或主管後，對方的 App 自動改用夥伴代碼或主管代碼。</li>
       <li class="edit-only">主管於主管代碼的「⋯」→「帳號」審核帳號：啟用、退回（可填理由）、停用，並設定每個人是主管或夥伴；🔔 列出待審核的申請。過了最後上班日的帳號自動停用。</li>
       <li>登出：「⋯」→「帳號」→「登出」，回到一開始的畫面，需重新輸入代碼。</li>
@@ -3928,7 +3952,7 @@ async function initFirebase(){
     let db;
     try{db=fsMod.initializeFirestore(app,{localCache:fsMod.persistentLocalCache()})}
     catch(e){db=fsMod.getFirestore(app)}
-    FB={db,doc:fsMod.doc,getDoc:fsMod.getDoc,setDoc:fsMod.setDoc,deleteDoc:fsMod.deleteDoc,onSnapshot:fsMod.onSnapshot,serverTimestamp:fsMod.serverTimestamp,deleteField:fsMod.deleteField,collection:fsMod.collection,getDocs:fsMod.getDocs,runTransaction:fsMod.runTransaction,arrayUnion:fsMod.arrayUnion};
+    FB={db,doc:fsMod.doc,getDoc:fsMod.getDoc,setDoc:fsMod.setDoc,deleteDoc:fsMod.deleteDoc,onSnapshot:fsMod.onSnapshot,serverTimestamp:fsMod.serverTimestamp,deleteField:fsMod.deleteField,collection:fsMod.collection,getDocs:fsMod.getDocs,runTransaction:fsMod.runTransaction,arrayUnion:fsMod.arrayUnion,collectionGroup:fsMod.collectionGroup,query:fsMod.query,where:fsMod.where};
     try{ // 後台登入（Firebase Auth）：失敗不影響排班表本身的運作
       FB.auth=authMod.getAuth(app);
       FB.signIn=authMod.signInWithEmailAndPassword;
@@ -7698,8 +7722,15 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151207.025';
+const APP_VERSION='4.1151208.026';
 const CHANGELOG=[
+  {v:'2026.12.08',ver:'4.1151208.026',add:[
+    ['瀏覽器資料被清除後（例如 iPhone 的 Safari 一段時間沒開），在一開始的畫面按「用帳號登入」，登入後自動回到這個帳號加入的班表；加入兩間以上時選擇要進哪一間。'],
+    ['「⋯」→「代碼」列出這個帳號加入的班表，點一下切換，不用重新登入；也可退出不再使用的班表（確認兩次）。'],
+    ['雲端規則（需同時更新 Firestore 規則並新增索引）：帳號只查得到自己加入的班表。',1],
+  ],fix:[
+    ['登入畫面的說明文字在窄螢幕換行時，不再只剩一兩個字落在下一行。'],
+  ]},
   {v:'2026.12.07',ver:'4.1151207.025',add:[
     ['登入、選擇名字、等待主管啟用、已退回／已停用改為整頁畫面，不再露出後面的班表；選擇名字時標示「代碼 → 選擇名字 → 主管啟用」三個步驟。'],
     ['班表保護關閉時，登入、選擇名字、等待主管啟用的畫面都可按「瀏覽班表」先查看班表（原「先看班表」）。'],
@@ -8595,7 +8626,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:'<b>幫夥伴登記</b>：夥伴已談好的換班，直接寫入班表並發布，雙方的 🔔 收到通知。<br><b>我要換班</b>：以自己綁定的名字申請。<br>夥伴的換班申請與開放設定，可於「？」的「🔁 換班教學」查看。'},
     {el:()=>tourShown($('#btnFilter')),h:'篩選日期',b:'僅顯示指定的日期範圍，例如 1～15 號；也可將該範圍存成<b>圖片</b>。'},
     {el:()=>tourShown($('#btnNotice')),h:'通知',b:()=>'有夥伴劃假或修改時，🔔 顯示'+RED('紅點')+'；點開可查看最近異動與各夥伴的備註。<br>換班申請'+(acctVerify()?'、帳號申請':'')+'也列於此，點選即可審核。'},
-    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'<b>代碼</b>：查看與複製代碼——<b>夥伴代碼</b>提供給夥伴查看班表與劃假，主管代碼僅提供給共同排班的人；也可加入現有代碼或建立新店家。<br>'+
+    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'<b>代碼</b>：查看與複製代碼——<b>夥伴代碼</b>提供給夥伴查看班表與劃假，主管代碼僅提供給共同排班的人；也可加入現有代碼或建立新店家；登入帳號時，列出帳號加入的班表，可切換或退出。<br>'+
       '<b>匯出或備份</b>：匯出 PDF／列印，或存成備份檔（由後台設定「載入備份」還原）。<br>'+
       '<b>後台設定</b>：班段、人力規則、劃假、分段工時、發布、帳號驗證、換班、行事曆、更新日誌，以及換發夥伴代碼（需管理者帳號）。<br>'+
       (acctVerify()?'<b>帳號</b>：審核夥伴的帳號，並設定每個人是主管或夥伴；登出也在這裡。<br>':'')+
@@ -8998,7 +9029,13 @@ function renderCodes(){ // 「代碼」視窗：目前的代碼（夥伴端只�
   document.getElementById('codesJoinIn').value='';
   const n=document.getElementById('codesJoinNote');
   n.textContent=authUser?'切換到其他代碼時，會先登出目前的帳號。':'';n.style.display=authUser?'':'none';
+  renderCodesMine();acctMineRefresh();
 }
+document.getElementById('codesMine').addEventListener('click',ev=>{
+  const g=ev.target.closest('[data-minego]'),o=ev.target.closest('[data-mineout]'),rows=(acctMine&&acctMine.rows)||[];
+  if(g){const r=rows[+g.dataset.minego];if(r)acctFindGo(r,'switch');return}
+  if(o){const r=rows[+o.dataset.mineout];if(r)acctMineOut(r)}
+});
 document.getElementById('btnCodes').addEventListener('click',()=>{
   document.getElementById('ovMore').classList.remove('show');
   renderCodes();
@@ -9170,6 +9207,8 @@ async function acctOnAuth(u){
   if(acctGateCode&&ok){acctGateTried='admin|'+acctGateCode;acctGateRetry(acctGateCode)} // 管理者讀得到需要登入的班表
   if(ok)acctPeekToMgr();
   if(ok&&!viewerMode&&storeCode)acctSyncRoster(); // 管理者：記下夥伴代碼對應的主管代碼
+  if(u&&acctFind&&!storeCode&&!acctGateCode){if(acctFind==='login')acctFindRun();acctRefresh();return} // 用帳號找回班表：登入了，開始找
+  if(!u){acctMine=null;if(acctFind&&acctFind!=='login'){acctFind='login';if(document.getElementById('ovAcct').classList.contains('show'))acctRender()}}
   if(u&&!viewerMode&&!acctGateCode){const ov=document.getElementById('ovAcct');if(ov.classList.contains('show')&&!ov.classList.contains('gate'))ov.classList.remove('show');if(acctReopenAdmin){acctReopenAdmin=false;openAcctAdmin()}}
   if(ovShown('ovAcctAdmin'))renderAcctAdmin();
   if(document.getElementById('ovAcct').classList.contains('show'))acctRender();
@@ -9241,6 +9280,100 @@ function acctSeen(){ // 上次使用：一天最多記一次
   const t=todayStr();if(acctMember.seenDay===t)return;
   acctMember.seenDay=t;
   FB.setDoc(FB.doc(FB.db,'views',vc,'members',authUser.uid),{seen:Date.now(),seenDay:t},{merge:true}).catch(()=>{});
+}
+/* 用帳號找回班表：資料被清掉後（例如 iPhone 的 Safari 一段時間沒開）登入，找出這個帳號加入的班表（views/{vc}/members/{uid}）。
+   規則要有 collection group 的 members（只查得到 uid 是自己的），Firestore 也要開 members.uid 的集合群組索引 */
+var acctFind=null,acctFindRows=null,acctMine=null,acctMineBusy=false; // acctFind：login 登入頁／busy 讀取中／pick 選擇／none 沒有／err 讀取失敗
+const ACCT_ST_TAG={pending:'等待啟用',rejected:'已退回',disabled:'已停用'};
+function acctMineSub(r){return r.useMc?'主管代碼 '+r.mc+' · 主管':'夥伴代碼 '+r.vc+(r.m.status==='active'?' · '+(r.m.role==='mgr'?'主管':'夥伴'):'')}
+async function acctMineLoad(){ // 這個帳號加入的班表，最近使用的在前
+  const u=authUser;if(!FB||!u||!FB.collectionGroup)throw {code:'unavailable'};
+  const qs=await FB.getDocs(FB.query(FB.collectionGroup(FB.db,'members'),FB.where('uid','==',u.uid)));
+  const rows=[];
+  qs.docs.forEach(d=>{const p=String((d.ref&&d.ref.path)||'').split('/');if(p.length===4&&p[0]==='views'&&p[2]==='members')rows.push({vc:p[1],m:d.data()||{}})});
+  await Promise.all(rows.map(async r=>{
+    try{const v=await FB.getDoc(FB.doc(FB.db,'views',r.vc));r.gone=!v.exists()}catch(e){r.gone=false} // 讀不到＝有開保護，算存在
+    if(r.gone)return;
+    try{const sn=await FB.getDoc(FB.doc(FB.db,'rosters',r.vc));r.store=sn.exists()?(sn.data().store||''):''}catch(e){r.store=''}
+    if(r.m.status==='active'&&r.m.role==='mgr'){ // 主管：進主管代碼
+      r.mc=r.m.mc||'';
+      if(!r.mc&&adminUser)try{const l=await FB.getDoc(FB.doc(FB.db,'links',r.vc));if(l.exists())r.mc=l.data().mgr||''}catch(e){}
+    }
+    r.useMc=!!r.mc;
+    r.t=+(r.m.seen||r.m.decidedAt||r.m.at||0)||0;
+  }));
+  if(!authUser||authUser.uid!==u.uid)throw {code:'cancelled'};
+  return rows.filter(r=>!r.gone).sort((a,b)=>b.t-a.t);
+}
+function acctPickRow(r,attr,tag,cur){ // 帳號加入的班表：一列
+  const st=cur?'':ACCT_ST_TAG[r.m.status],t=st||tag||'';
+  return '<button class="af-pick" '+attr+'><span class="ic">'+acctIco('store')+'</span><span class="tx"><b>'+esc(r.store||r.vc)+'</b><small>'+esc(acctMineSub(r))+'</small></span>'+
+    (t?'<span class="af-tag'+(st?' mute':'')+'">'+t+'</span>':'')+(cur?'':'<span class="af-chev">›</span>')+'</button>';
+}
+async function acctFindRun(){ // 登入後找班表：一間直接進去，兩間以上選擇，沒有就輸入代碼
+  if(!authUser){acctFind='login';acctShow(false);return}
+  acctFind='busy';acctFindRows=null;acctCodeEdit=false;acctMsg='';acctShow(false);
+  try{
+    const rows=await acctMineLoad();
+    if(acctFind!=='busy')return;
+    acctMine={uid:authUser.uid,rows};
+    if(rows.length===1){acctFindGo(rows[0],'back');return}
+    acctFindRows=rows;acctFind=rows.length?'pick':'none';
+  }catch(e){if(e&&e.code==='cancelled'||acctFind!=='busy')return;acctFind='err'}
+  acctRender();
+}
+async function acctFindGo(r,how){ // 進入帳號加入的某一間（how：back 找回、switch 從「代碼」切換）；同一個帳號，不登出
+  if(editMode){alert('排班中，請先鎖定排班再切換。');return}
+  const code=r.useMc?r.mc:r.vc,name=r.store||code;
+  acctFind=null;acctFindRows=null;acctCodeEdit=false;acctMsg='';
+  ['ovAcct','ovCodes','ovMore'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('show','gate')});
+  if(authUser)FB.setDoc(FB.doc(FB.db,'views',r.vc,'members',authUser.uid),{seen:Date.now(),seenDay:todayStr()},{merge:true}).catch(()=>{}); // 上次使用
+  const ok=r.useMc?await connectStore(code,false,true):await connectViewer(code,true);
+  if(!ok){if(how==='back'){acctFind='err';acctShow(false)}else alert('切換失敗，請確認網路連線。');return}
+  if(storeCode===code&&!acctGateCode)showToast('<div class="ts-h">'+(how==='switch'?'已切換到':'已回到')+'「'+esc(name)+'」</div><div class="ts-n">'+(r.useMc?'主管代碼 ':'夥伴代碼 ')+esc(code)+'</div>',4000,true);
+}
+async function acctFindCodeGo(){ // 找回畫面：直接輸入代碼
+  const el=document.getElementById('acctCodeIn'),code=(el?el.value:'').trim();acctCodeVal=code;
+  if(!code){if(el)el.focus();return}
+  const keep=acctFind,rows=acctFindRows;acctFind=null;acctCodeEdit=false;
+  if(await connectStore(code,false,false)){acctCodeVal='';if(!acctGateCode)document.getElementById('ovAcct').classList.remove('show','gate');else acctRender();return}
+  acctFind=keep;acctFindRows=rows;acctRender();
+}
+function renderCodesMine(){ // 「代碼」視窗：這個帳號加入的班表（點一下切換、可退出）
+  const box=document.getElementById('codesMine');if(!box)return;
+  if(!authUser||!FB){box.innerHTML='';return}
+  const cur=acctVc(),mine=acctMine&&acctMine.uid===authUser.uid?acctMine.rows:null;
+  let body;
+  if(!mine)body='<div class="small-note">'+(acctMineBusy?'讀取中…':'讀取不到帳號的班表，請確認網路連線。')+'</div>';
+  else if(!mine.length)body='<div class="small-note">這個帳號還沒有加入任何班表。</div>';
+  else body='<div class="mine-list">'+mine.map((r,i)=>{const c=r.vc===cur;
+    return '<div class="mine-row">'+acctPickRow(r,c?'disabled':'data-minego="'+i+'"',c?'目前':'',c)+(r.m.status!=='disabled'?'<button class="mine-out" data-mineout="'+i+'">退出</button>':'')+'</div>'}).join('')+'</div>'+
+    '<div class="small-note" style="margin-top:6px">點一下切換，不用重新登入。</div>';
+  box.innerHTML='<div class="sec-label" style="margin-top:0">這個帳號的班表</div>'+body+'<div style="height:6px"></div>';
+}
+function acctMineRefresh(){
+  if(!authUser||!FB||acctMineBusy)return;
+  const uid=authUser.uid;acctMineBusy=true;renderCodesMine();
+  acctMineLoad().then(rows=>{if(authUser&&authUser.uid===uid)acctMine={uid,rows}}).catch(()=>{if(!(acctMine&&acctMine.uid===uid))acctMine=null})
+    .finally(()=>{acctMineBusy=false;if(ovShown('ovCodes'))renderCodesMine()});
+}
+async function acctMineOut(r){ // 退出班表：確認兩次；退出後要重新申請
+  const name=r.store||r.vc,who=r.m.sname?'「'+r.m.sname+'」':'名字';
+  if(!confirm('退出「'+name+'」？\n\n退出後，這個帳號與'+who+'解除綁定，主管的帳號名單也不再顯示。之後要再加入，需要重新申請、等主管啟用。'))return;
+  if(!confirm('再確認一次：確定要退出「'+name+'」嗎？'))return;
+  if(!authUser)return;
+  const cur=r.vc===acctVc();
+  if(cur&&unsubMember){unsubMember();unsubMember=null} // 先停掉自己的帳號監聽，刪除時畫面不會先跳到選擇名字
+  try{await FB.deleteDoc(FB.doc(FB.db,'views',r.vc,'members',authUser.uid))}
+  catch(e){if(cur)acctWatchMember();alert('退出失敗，請確認網路連線。');return}
+  if(acctMine)acctMine.rows=acctMine.rows.filter(x=>x!==r);
+  showToast('已退出「'+esc(name)+'」');
+  if(!cur){renderCodesMine();return}
+  document.getElementById('ovCodes').classList.remove('show');
+  acctStopList();acctClearScreen();acctWatchMember();
+  try{localStorage.removeItem('paiban-store-code');localStorage.removeItem('paiban-mode')}catch(e){}
+  cloudStatus='雲端已連線（尚未輸入代碼）';
+  acctFindRun();
 }
 function acctRosterOf(staff){return (staff||[]).filter(x=>x).map(x=>({id:x.id,name:x.name,type:x.type,leave:x.leaveDate||'',left:x.leftYm||'',hid:x.hidden?1:0}))}
 function acctRosterList(){return acctGateCode?((acctRosterCache&&acctRosterCache.staff)||[]):acctRosterOf(state.staff)}
@@ -9378,6 +9511,7 @@ function acctPeekToMgr(){ // 先看班表期間登入了主管帳號：改用主
   const c=acctPeekMgr;acctPeekMgr=null;document.getElementById('ovAcct').classList.remove('show','gate');connectStore(c,false,true);return true;
 }
 function acctResetToStart(){ // 登出：回到一開始的畫面，代碼一併清掉
+  acctFind=null;acctFindRows=null;acctMine=null;
   acctGateCode=null;acctGateMgr=false;acctGateVc=null;acctSoft=false;acctPeekCode=null;acctPeekMgr=null;adminSession=null;
   acctClearScreen();
   try{localStorage.removeItem('paiban-store-code');localStorage.removeItem('paiban-mode')}catch(e){}
@@ -9403,7 +9537,7 @@ const ACCT_ICO={ // 登入流程滿版畫面的圖示（線條，顏色跟著主
 };
 function acctIco(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ACCT_ICO[k]||'')+'</svg>'}
 function acctFull(st){ // 登入流程（登入、選擇名字、等待主管啟用、已退回／已停用）用滿版；停在登入畫面時一律滿版。已登入後的帳號資訊維持視窗
-  if(acctGateCode||acctSoft)return true;
+  if(acctGateCode||acctSoft||acctFind)return true;
   return st==='out'||st==='none'||st==='pending'||st==='rejected'||st==='disabled'||!!acctRepick&&(st==='admin'||st==='active');
 }
 function acctRenderFull(st){
@@ -9423,6 +9557,23 @@ function acctRenderFull(st){
   const codeBox=!gate?'':acctCodeEdit?codeEdit:'<div class="acct-code"><span>'+kind+'</span><b>'+esc(code)+'</b>'+(store?'<small>'+esc(store)+'</small>':'')+'<button class="acct-link" data-acct="codeEdit">更換代碼</button></div>';
   const lockNote=t=>'<div class="af-lock">'+acctIco('lock')+'<span>'+t+'</span></div>';
   let h='';
+  if(acctFind&&!acctGateCode&&!(st==='out'&&acctMode==='email')){ // 用帳號找回班表
+    const inCode=x=>'<div class="acct-code edit"><input class="txt" id="acctCodeIn" placeholder="輸入主管代碼或夥伴代碼" autocapitalize="off" autocorrect="off" value="'+esc(acctCodeVal)+'"><button class="btn primary" data-acct="findCodeGo">前往</button>'+(x?'<button class="btn" data-acct="codeX">取消</button>':'')+'</div>';
+    const meCard='<div class="af-card"><div class="af-row"><span class="ic">'+acctIco('user')+'</span><span class="tx"><small>已登入</small><b>'+esc(em)+'</b></span></div></div>';
+    if(st==='out')h=page(top(back('findBack')),
+      hero('cal','我的班表','已加入班表的帳號，登入後回到原本的班表。','app')+
+      (acctCodeEdit?inCode(1):'<div class="acct-code"><span>代碼</span><b class="mute">登入後自動帶入</b><button class="acct-link" data-acct="codeEdit">輸入代碼</button></div>')+msg+
+      '<div class="acct-col"><button class="btn primary" data-acct="google">以 Google 帳號登入</button><button class="btn" data-acct="email">以 email 登入</button></div>',
+      '<div class="af-note">新帳號請用主管提供的邀請連結開啟，或輸入代碼。</div>');
+    else if(acctFind==='pick')h=page(top('','選擇班表'),
+      meCard+'<div class="af-sec">這個帳號已加入的班表</div><div class="af-card">'+(acctFindRows||[]).map((r,i)=>acctPickRow(r,'data-acctfind="'+i+'"',i===0&&r.m.seen?'上次使用':'')).join('')+'</div>'+(acctCodeEdit?inCode(1):'')+msg,
+      '<div class="af-note">要加入其他班表，請用邀請連結或輸入代碼。</div>'+links(acctCodeEdit?'':'<button class="acct-link" data-acct="codeEdit">輸入代碼</button>',outL),'top');
+    else if(acctFind==='none')h=page(top(),hero('store','尚未加入班表','這個帳號還沒有加入任何班表。<br>請用主管提供的邀請連結開啟，<br>或在下方輸入代碼。','mute')+meCard+inCode()+msg,links(outL));
+    else if(acctFind==='err')h=page(top(),hero('alert','讀取不到帳號的班表','請確認網路連線後重新讀取，<br>或用邀請連結開啟、在下方輸入代碼。','mute')+meCard+inCode()+msg,'<button class="btn primary" data-acct="findRetry">重新讀取</button>'+links(outL));
+    else h=page(top(),hero('clock','讀取中','正在找這個帳號加入的班表…'),'');
+    document.getElementById('acctTitle').textContent='';document.getElementById('acctSub').textContent='';
+    document.getElementById('acctBody').innerHTML=h;return;
+  }
   if(st==='out'){
     if(acctMode==='email'){
       h=page(top(back('back')),
@@ -9570,6 +9721,8 @@ function acctRender(){
 document.getElementById('lvBody').addEventListener('click',ev=>{if(ev.target.closest('[data-lvacct]')){document.getElementById('ovLeave').classList.remove('show');acctMsg='';acctShow(false)}});
 document.getElementById('acctBody').addEventListener('input',ev=>{if(ev.target.id==='acctEmail')acctEmailVal=ev.target.value;if(ev.target.id==='acctCodeIn')acctCodeVal=ev.target.value});
 document.getElementById('acctBody').addEventListener('click',ev=>{
+  const fd=ev.target.closest('[data-acctfind]');
+  if(fd){const r=(acctFindRows||[])[+fd.dataset.acctfind];if(r)acctFindGo(r,'back');return}
   const nm=ev.target.closest('[data-acctpick]');
   if(nm){ev.preventDefault();if(!nm.classList.contains('off')){acctPick=nm.dataset.acctpick;acctRender()}return}
   const b=ev.target.closest('[data-acct]');if(!b||b.disabled)return;
@@ -9588,13 +9741,16 @@ document.getElementById('acctBody').addEventListener('click',ev=>{
   if(a==='codeEdit'){acctCodeEdit=true;acctCodeVal='';acctRender();setTimeout(()=>{const e=document.getElementById('acctCodeIn');if(e)e.focus()},50);return}
   if(a==='codeX'){acctCodeEdit=false;acctRender();return}
   if(a==='codeGo'){acctCodeGo();return}
+  if(a==='findCodeGo'){acctFindCodeGo();return}
+  if(a==='findRetry'){acctFindRun();return}
+  if(a==='findBack'){acctFind=null;acctCodeEdit=false;document.getElementById('ovAcct').classList.remove('show','gate');openFirstSetup();return}
   if(a==='peek'){acctPeek();return}
   if(a==='reqmgr'){const v=acctVc();if(v&&authUser)FB.setDoc(FB.doc(FB.db,'views',v,'members',authUser.uid),{roleReq:'mgr',roleAt:Date.now()},{merge:true}).catch(()=>acctFail('送出失敗，請確認網路連線。'));return}
 });
 document.getElementById('acctBody').addEventListener('keydown',ev=>{
   if(ev.key!=='Enter')return;
   if(ev.target.id==='acctPw'){ev.preventDefault();acctEmail(false)}
-  if(ev.target.id==='acctCodeIn'){ev.preventDefault();acctCodeGo()}
+  if(ev.target.id==='acctCodeIn'){ev.preventDefault();if(acctFind)acctFindCodeGo();else acctCodeGo()}
 });
 async function acctCodeGo(){ // 需要登入的畫面：直接換成其他代碼（主管代碼或夥伴代碼）
   const el=document.getElementById('acctCodeIn'),code=(el?el.value:'').trim();acctCodeVal=code;
@@ -11600,6 +11756,11 @@ document.getElementById('btnCloseSetup').addEventListener('click',()=>document.g
 document.getElementById('btnFirstCreate').addEventListener('click',()=>{
   document.getElementById('ovFirstSetup').classList.remove('show');
   openSetup();
+});
+document.getElementById('btnFirstLogin').addEventListener('click',()=>{
+  document.getElementById('ovFirstSetup').classList.remove('show');
+  acctMode='pick';acctMsg='';acctCodeEdit=false;acctCodeVal='';
+  if(authUser)acctFindRun();else{acctFind='login';acctShow(false)}
 });
 document.getElementById('btnFirstJoin').addEventListener('click',()=>{
   document.getElementById('ovFirstSetup').classList.remove('show');
