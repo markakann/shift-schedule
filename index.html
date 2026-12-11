@@ -553,6 +553,10 @@ html.dark #cellMenu button[disabled]{color:#777}
 .m-grab{display:none;width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.18);margin:-6px auto 10px}
 html.dark .m-grab{background:rgba(255,255,255,.22)}
 .overlay.swipe .m-grab{display:block}
+.overlay.full .m-grab,.overlay.gate .m-grab{display:none!important}
+#swipeAsk{z-index:140}
+#swipeAsk .m-actions{display:flex;flex-direction:column;gap:8px}
+#swipeAsk .m-actions .btn{width:100%}
 .modal.dragging{transition:none!important}
 /* ── 彈窗 ── */
 .overlay{
@@ -7827,7 +7831,7 @@ const CHANGELOG=[
   {v:'2026.12.12',ver:'4.1151212.027',add:[
     ['排班中長按格子（電腦按右鍵）可複製這格、貼上或清除，排重複的班不用每格重新點選。',1],
     ['長按自己的班，直接帶到申請換班並選好這一班（換班有開放時）。'],
-    ['選單、說明類的視窗與排班格子上方有把手，往下滑就能關閉。'],
+    ['底部彈出的視窗上方有把手，往下滑就能關閉；有修改還沒儲存時，會先詢問要不要儲存。'],
   ],fix:[
     ['長按或拖曳不再選到文字、跳出複製選單；電腦滑鼠移到文字上不再出現打字游標。'],
   ]},
@@ -12481,19 +12485,68 @@ document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',ev
   const m=ov.querySelector('.modal');
   if(m){m.classList.remove('nudge');void m.offsetWidth;m.classList.add('nudge')}
 }));
-/* 下滑關閉：點空白處會關的選單、說明類視窗與排班格子，上方有把手；往下滑＝按它的「關閉」鈕。
-   有輸入或設定的視窗維持不關，避免誤觸放棄修改（同點空白處） */
-const SWIPE_CLOSE=Object.assign({ovCell:'btnCloseCell'},BACKDROP_CLOSE);
+/* 下滑關閉：底部彈出的視窗上方有把手，往下滑＝按它的關閉／取消／返回（12/12 使用者決定所有視窗都加）。
+   有「儲存」的視窗改過還沒存：先問「儲存／不儲存／繼續編輯」。整頁的登入畫面與一定要選擇的視窗（雲端同步設定）不加 */
+const SWIPE_CLOSE=Object.assign({ovCell:'btnCloseCell',ovResign:'btnRsClose',ovStaff:'btnCloseStaff',ovDay:'btnCloseDay',ovNote:'btnCloseNote',
+  ovLeave:'btnCloseLeave',ovLeaveCfg:'btnCloseLeaveCfg',ovDraw:'btnCloseDraw',ovReportAsk:'btnReportNo',ovColorPdf:'btnCloseColorPdf',ovFilter:'btnCloseFilter',
+  ovSetup:'btnCloseSetup',ovJoinStore:'btnCloseJoin',ovMgrPanel:'btnMgrClose',ovAdminLogin:'btnCloseAdminLogin',ovAdmin:'btnCloseAdmin',ovImport:'btnImportCancel',
+  ovCal:'btnCloseCal',ovCalUrl:'btnCloseCalUrl',ovConfirmDelCode:'btnCancelDelCode',ovAcct:'[data-acct="close"]',
+  ovCfgShifts:'.cfg-back',ovCfgRules:'.cfg-back',ovCfgWarn:'.cfg-back',ovCfgPub:'.cfg-back',ovCfgSwap:'.cfg-back',ovCfgAcct:'.cfg-back',ovCfgSplit:'.cfg-back',ovCfgLeave:'.cfg-back'},BACKDROP_CLOSE);
+const SWIPE_SAVE={ // 有改過就先問；dirty＝專用的判斷（snap:1 另外比對打開時的欄位），沒有就比對打開時的欄位
+  ovStaff:{save:'btnSaveStaff'},ovDay:{save:'btnSaveDay'},ovNote:{save:'btnSaveNote'},ovCell:{save:'btnApplyTime',label:'套用'},
+  ovResign:{save:'btnRsOk',label:'確定'},ovRedline:{save:'btnRlOk',label:'畫紅線'},ovCalUrl:{save:'btnCalUrlOk',label:'確定'},
+  ovLeaveCfg:{save:'btnLeaveCfgSave',dirty:()=>lcSoloDirty()||!!lcSoloForm(),snap:1},
+  ovLeave:{save:'btnLeaveSave',label:'送出',drop:'不送出',title:'劃假還沒送出',sub:'要先送出再關閉嗎？',dirty:()=>!lvIsDemo()&&lvUnsent()},
+  ovAdmin:{save:'btnAdminSave',label:'儲存設定',dirty:()=>cfgDirty()},
+};
 Object.keys(SWIPE_CLOSE).forEach(id=>{
   const ov=document.getElementById(id),m=ov&&ov.querySelector('.modal');if(!m)return;
   ov.classList.add('swipe');if(!m.querySelector(':scope > .m-grab'))m.insertAdjacentHTML('afterbegin','<div class="m-grab"></div>');
 });
+function swipeCloseBtn(ov){const k=SWIPE_CLOSE[ov.id];if(!k)return null;return /^[.\[]/.test(k)?ov.querySelector(k):document.getElementById(k)}
+function swipeSnap(ov){return [...ov.querySelectorAll('.modal input,.modal select,.modal textarea')].map(x=>x.type==='checkbox'||x.type==='radio'?(x.checked?1:0):x.value).join('\u0001')}
+Object.keys(SWIPE_SAVE).forEach(id=>{ // 打開時記下欄位，下滑時比對有沒有改過
+  const ov=document.getElementById(id);if(!ov)return;
+  new MutationObserver(()=>{const on=ov.classList.contains('show');if(on&&!ov.__on){ov.__on=1;ov.__snap=null;setTimeout(()=>{if(ov.classList.contains('show'))ov.__snap=swipeSnap(ov)},150)}else if(!on)ov.__on=0})
+    .observe(ov,{attributes:true,attributeFilter:['class']});
+});
+function swipeDirty(ov){
+  const c=SWIPE_SAVE[ov.id];if(!c)return false;
+  if(c.dirty){let d=false;try{d=!!c.dirty()}catch(e){}if(d||!c.snap)return d}
+  return ov.__snap!=null&&swipeSnap(ov)!==ov.__snap;
+}
+function swipeCloseNow(ov){ // 不儲存直接關：關閉鈕自己的「確定要放棄嗎」已經在這裡問過了，不再問一次
+  const b=swipeCloseBtn(ov);if(!b){ov.classList.remove('show');return}
+  const c0=window.confirm;window.confirm=()=>true;try{b.click()}finally{window.confirm=c0}
+}
+function swipeAsk(ov){
+  const c=SWIPE_SAVE[ov.id];let a=document.getElementById('swipeAsk');
+  if(!a){
+    a=document.createElement('div');a.id='swipeAsk';a.className='overlay';
+    a.innerHTML='<div class="modal"><div class="m-title" id="saTitle"></div><div class="m-sub" id="saSub"></div><div class="m-actions"><button class="btn primary" id="saSave"></button><button class="btn" id="saDrop"></button><button class="btn" id="saKeep">繼續編輯</button></div></div>';
+    document.body.appendChild(a);
+    a.addEventListener('click',ev=>{
+      const t=ev.target,o=a.__ov;
+      if(t===a||t.id==='saKeep'){a.classList.remove('show');return}
+      if(!o)return;
+      if(t.id==='saSave'){a.classList.remove('show');const b=document.getElementById(SWIPE_SAVE[o.id].save);if(b)b.click();return}
+      if(t.id==='saDrop'){a.classList.remove('show');swipeCloseNow(o)}
+    });
+  }
+  a.__ov=ov;
+  document.getElementById('saTitle').textContent=c.title||'有修改尚未儲存';
+  document.getElementById('saSub').textContent=c.sub||'要先儲存再關閉嗎？';
+  document.getElementById('saSave').textContent=c.label||'儲存';
+  document.getElementById('saDrop').textContent=c.drop||'不儲存';
+  a.classList.add('show');
+}
 (function(){
   let g=null;
   const scroller=(el,m)=>{for(let x=el;x&&x!==m;x=x.parentElement){if(x.scrollHeight>x.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(x).overflowY))return x}return m};
   document.addEventListener('touchstart',ev=>{
     g=null;if(ev.touches.length!==1||window.innerWidth>=700)return;
     const m=ev.target.closest('.overlay.swipe.show > .modal');if(!m)return;
+    if(m.parentElement.classList.contains('full')||m.parentElement.classList.contains('gate'))return; // 整頁、停在登入畫面：不下滑
     if(ev.target.closest('input,textarea,select,.pp-cal,[data-noswipe]'))return;
     const t=ev.touches[0],grab=t.clientY-m.getBoundingClientRect().top<44;
     if(!grab&&(m.scrollTop>0||scroller(ev.target,m).scrollTop>0))return; // 內容還沒捲到最上面：照常捲動
@@ -12513,9 +12566,11 @@ Object.keys(SWIPE_CLOSE).forEach(id=>{
     if(!g)return;const x=g;g=null;if(!x.on)return;
     const h=x.m.offsetHeight,v=x.dy/Math.max(1,Date.now()-x.t0);
     x.m.classList.remove('dragging');
+    const back=()=>{x.m.style.transition='transform .2s ease';x.m.style.transform='';setTimeout(()=>{x.m.style.transition=''},220)};
     if(x.dy>Math.min(140,h*.3)||(v>.6&&x.dy>40)){ // 滑得夠遠或夠快：關閉
+      if(swipeDirty(x.ov)){back();swipeAsk(x.ov);return} // 改過還沒存：先問
       x.m.style.transition='transform .18s ease-in';x.m.style.transform='translateY('+h+'px)';
-      setTimeout(()=>{x.m.style.transition='';x.m.style.transform='';const b=document.getElementById(SWIPE_CLOSE[x.ov.id]);if(b)b.click()},180);
+      setTimeout(()=>{x.m.style.transition='';x.m.style.transform='';const b=swipeCloseBtn(x.ov);if(b)b.click();else x.ov.classList.remove('show')},180);
     }else{x.m.style.transition='transform .2s ease';x.m.style.transform='';setTimeout(()=>{x.m.style.transition=''},220)} // 不夠：彈回
   };
   document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
