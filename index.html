@@ -534,6 +534,26 @@ body.editing thead tr:nth-child(2) th:not(.corner){cursor:pointer}
   overflow:hidden;
 }
 .note-empty{color:#aaa;font-size:12px;padding:12px;writing-mode:horizontal-tb}
+/* 長按、拖曳不選字，iPhone 不跳複製選單；輸入框照常可以選字。電腦滑鼠在文字上顯示一般箭頭 */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:default}
+input,textarea,select,[contenteditable="true"],[contenteditable=""]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+input:not([type]),input[type=text],input[type=email],input[type=password],input[type=number],input[type=search],input[type=tel],textarea,[contenteditable="true"],[contenteditable=""]{cursor:text}
+/* 長按（電腦右鍵）格子的小選單 */
+#cellMenu{position:fixed;z-index:130;min-width:190px;max-width:270px;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 26px rgba(0,0,0,.24);padding:6px;display:none}
+#cellMenu.show{display:block}
+#cellMenu .cm-h{font-size:12.5px;color:#888;padding:6px 10px 5px;line-height:1.45}
+#cellMenu button{display:block;width:100%;text-align:left;padding:10px;border:0;background:none;font:inherit;font-size:15px;color:inherit;border-radius:8px;cursor:pointer}
+#cellMenu button:active,#cellMenu button:hover{background:rgba(0,0,0,.06)}
+#cellMenu button[disabled]{color:#aaa;cursor:default;background:none}
+#cellMenu button.danger{color:var(--red)}
+html.dark #cellMenu .cm-h{color:#a8a8a8}
+html.dark #cellMenu button:active,html.dark #cellMenu button:hover{background:rgba(255,255,255,.08)}
+html.dark #cellMenu button[disabled]{color:#777}
+/* 下滑關閉：選單、說明類視窗上方的把手 */
+.m-grab{display:none;width:40px;height:5px;border-radius:3px;background:rgba(0,0,0,.18);margin:-6px auto 10px}
+html.dark .m-grab{background:rgba(255,255,255,.22)}
+.overlay.swipe .m-grab{display:block}
+.modal.dragging{transition:none!important}
 /* ── 彈窗 ── */
 .overlay{
   position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:90;
@@ -1220,6 +1240,7 @@ textarea.txt{min-height:110px}
 @media (min-width:700px){
   .overlay{align-items:center}
   .modal{border-radius:14px}
+  .overlay.swipe .m-grab{display:none} /* 寬螢幕的視窗在中間，不用下滑 */
 }
 /* ── 行事曆：各年份資料來源 ── */
 .cal-row{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid var(--line2)}
@@ -2763,6 +2784,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <li>只請其中一段時，請假的時段不列入人力檢查與分段工時。</li>
         <li>只請其中一段時，請假照請的時段算足，休息依<b>實際上班</b>的時間自動選（上班不超過 4 小時不休息，勞基法第 35 條：繼續工作 4 小時應休息 30 分鐘）。例：13:30～22:00 請特休 17:30～22:00，上班 4 小時不休息，記成上班 4＋特休 4.5；請 18:00～22:00，上班 4.5 小時休 0.5，記成上班 4＋特休 4。手動設定休息時照手動的扣。</li>
         <li><b>紅線</b>　用於月中到職或離職，點格子選「紅線」後選擇幾號到幾號（可按「從 1 號」「到月底」快速帶入）。紅線天數依日期順序優先算成月休，補滿月休額度為止；國定假日照常另計；補不完的天數視為未在職，會反映在加班明細的「不足」時數。</li>
+        <li><b>長按格子</b>　排班中長按格子（電腦按右鍵）可「複製這格」「貼上」「清除」：複製會連同班別、時間與假別，排重複的班不用每格重新點選。</li>
       </ul>
       <div class="hr"></div>
       <div class="sec-label">人員</div>
@@ -2894,7 +2916,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="sec-label">換班　·　代班</div>
     <ul class="hul">
       <li>後台設定「換班」可開放換班，並分別設定是否<b>需要對方同意</b>、<b>需要主管核准</b>。預設不開放；開放時預設需主管核准。</li>
-      <li>開放後，夥伴代碼的工具列出現「🔁 換班」：① 選擇自己要換出的班（只列出已發布、尚未開始的班）→ ② 選擇<b>代班</b>或<b>換班</b> → ③ 選擇對象 → ④ 確認內容，可留言，按「送出」。</li>
+      <li>開放後，夥伴代碼的工具列出現「🔁 換班」：① 選擇自己要換出的班（只列出已發布、尚未開始的班）→ ② 選擇<b>代班</b>或<b>換班</b> → ③ 選擇對象 → ④ 確認內容，可留言，按「送出」。也可以直接在班表上長按自己的班，帶到換班並選好這一班。</li>
       <li>支援人員不列入換班。<b>代班</b>：由對方上這一班，自己當天改為排休；只列出當天沒有排班的人員。<b>換班</b>：雙方互換彼此的班，可同一天互換時段，或換對方另一天的班。</li>
       <li>帳號驗證開啟時，以帳號綁定的名字申請；需要對方同意時，對方也需有已啟用的帳號。關閉時，選擇自己的名字申請。</li>
       <li>申請中的班於班表上標示「換」；🔔 列出跟自己有關的換班申請。</li>
@@ -6766,6 +6788,84 @@ function setEntry(entry){
   document.getElementById('ovCell').classList.remove('show');
 }
 
+/* 長按（電腦右鍵）格子：主管排班中＝複製／貼上／清除；夥伴長按自己的班＝申請換班。其他地方長按不做事 */
+let cellClip=null,lpTimer=null,lpStart=null,lpAt=0,lpSuppress=false;
+function cellLpAction(td){ // 這一格長按要做什麼：menu、swap 或 null
+  if(!td||!td.dataset.sid||!td.dataset.day||document.getElementById('tour'))return null;
+  if(!viewerMode&&editMode&&!isArcYear(state.y))return 'menu';
+  if(viewerMode&&storeCode&&normSwapCfg((state.config||{}).swap).on&&swMe()&&td.dataset.sid===swMe()){
+    const e=entryOf(td.dataset.sid,+td.dataset.day);if(e&&e.t==='shift')return 'swap';
+  }
+  return null;
+}
+function cellLongPress(td,x,y){
+  const a=cellLpAction(td);if(!a)return false;
+  lpAt=Date.now();try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}
+  if(a==='swap')cellSwapFrom(td.dataset.sid,+td.dataset.day);else cellMenuOpen(td.dataset.sid,+td.dataset.day,x,y);
+  return true;
+}
+function cellMenuClose(){const m=document.getElementById('cellMenu');if(m)m.classList.remove('show')}
+function cellMenuOpen(sid,day,x,y){
+  const st=state.staff.find(s=>s.id===sid);if(!st)return;
+  const e=entryOf(sid,day),own=e&&!e.auto?e:null; // 自動畫的紅線不能複製
+  let m=document.getElementById('cellMenu');
+  if(!m){
+    m=document.createElement('div');m.id='cellMenu';document.body.appendChild(m);
+    m.addEventListener('click',ev=>{const b=ev.target.closest('[data-cm]');if(!b||b.disabled)return;cellMenuDo(b.dataset.cm,m.dataset.sid,+m.dataset.day)});
+  }
+  m.innerHTML='<div class="cm-h">'+esc(staffName(st))+'　'+state.m+'/'+day+'（'+WD[weekday(day)]+'）'+(e?'<br>'+esc(swCellText(e)):'')+'</div>'+
+    '<button type="button" data-cm="copy"'+(own?'':' disabled')+'>複製這格</button>'+
+    '<button type="button" data-cm="paste"'+(cellClip?'':' disabled')+'>貼上'+(cellClip?'（'+esc(swCellText(cellClip))+'）':'')+'</button>'+
+    '<button type="button" class="danger" data-cm="clear"'+(e?'':' disabled')+'>清除</button>';
+  m.dataset.sid=sid;m.dataset.day=day;m.classList.add('show');
+  const w=m.offsetWidth,h=m.offsetHeight,vw=window.innerWidth,vh=window.innerHeight;
+  m.style.left=Math.max(8,Math.min(vw-w-8,x-w/2))+'px';
+  m.style.top=(y+14+h<vh-8?y+14:Math.max(8,y-h-14))+'px';
+}
+function cellMenuDo(act,sid,day){
+  cellMenuClose();
+  if(!editMode||viewerMode)return;
+  const e=entryOf(sid,day);
+  if(act==='copy'){if(!e||e.auto)return;cellClip=JSON.parse(JSON.stringify(e));showToast('已複製：'+esc(swCellText(cellClip)),1800);return}
+  cur.sid=sid;cur.day=day;cur.brk=null;
+  if(act==='paste'&&cellClip)setEntry(JSON.parse(JSON.stringify(cellClip)));
+  else if(act==='clear'&&e)clearCell();
+}
+function cellSwapFrom(sid,day){ // 夥伴長按自己的班：帶到申請換班並選好這一班
+  const k=state.y+'-'+state.m,x=swMyShifts(sid).find(r=>String(r.k)===k&&r.d===day);
+  if(!x){showToast('這一班無法申請換班：只限已發布、尚未開始的班。',3200);return}
+  if(x.busy){showToast('這一班已在申請中，可到「🔁 換班」的紀錄查看。',3200);return}
+  swForm={a:null,pick:x.k+':'+x.d,kind:'cover',b:null,opt:null,msg:''};
+  openSwap();swTab='new';renderSwap();
+}
+(function(){
+  const sheet=document.getElementById('sheet');
+  const cancel=()=>{clearTimeout(lpTimer);lpStart=null};
+  sheet.addEventListener('pointerdown',ev=>{
+    if(ev.pointerType==='mouse')return; // 滑鼠用右鍵
+    const td=ev.target.closest('td.day-cell');if(!td||!cellLpAction(td))return;
+    cancel();lpStart={x:ev.clientX,y:ev.clientY,td};
+    lpTimer=setTimeout(()=>{const s=lpStart;lpStart=null;if(!s||Date.now()-lpAt<800)return;lpSuppress=true;cellLongPress(s.td,s.x,s.y)},480);
+  });
+  sheet.addEventListener('pointermove',ev=>{if(lpStart&&Math.hypot(ev.clientX-lpStart.x,ev.clientY-lpStart.y)>10)cancel()});
+  ['pointercancel','pointerleave'].forEach(t=>sheet.addEventListener(t,cancel));
+  document.addEventListener('pointerup',()=>{cancel();if(lpSuppress)setTimeout(()=>{lpSuppress=false},350)},true);
+  document.addEventListener('click',ev=>{ // 長按放開後的那一下不要再打開排班視窗
+    if(lpSuppress&&!ev.target.closest('#cellMenu')){ev.preventDefault();ev.stopPropagation()}
+  },true);
+  sheet.addEventListener('contextmenu',ev=>{
+    const td=ev.target.closest('td.day-cell');if(!td||!cellLpAction(td))return; // 其他地方維持瀏覽器的右鍵選單
+    ev.preventDefault();
+    if(Date.now()-lpAt<800)return; // 手機長按已經處理過
+    const touch=!!lpStart;cancel();if(touch)lpSuppress=true;
+    cellLongPress(td,ev.clientX,ev.clientY);
+  });
+  document.addEventListener('pointerdown',ev=>{const m=document.getElementById('cellMenu');if(m&&m.classList.contains('show')&&!ev.target.closest('#cellMenu'))cellMenuClose()},true);
+  window.addEventListener('scroll',()=>{cancel();cellMenuClose()},true);
+  window.addEventListener('resize',cellMenuClose);
+  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')cellMenuClose()});
+})();
+
 /* ────────── 事件 ────────── */
 document.getElementById('sheet').addEventListener('click',ev=>{
   const ar=ev.target.closest('[data-arcretry]');
@@ -7722,8 +7822,15 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151208.026';
+const APP_VERSION='4.1151212.027';
 const CHANGELOG=[
+  {v:'2026.12.12',ver:'4.1151212.027',add:[
+    ['排班中長按格子（電腦按右鍵）可複製這格、貼上或清除，排重複的班不用每格重新點選。',1],
+    ['長按自己的班，直接帶到申請換班並選好這一班（換班有開放時）。'],
+    ['選單、說明類的視窗與排班格子上方有把手，往下滑就能關閉。'],
+  ],fix:[
+    ['長按或拖曳不再選到文字、跳出複製選單；電腦滑鼠移到文字上不再出現打字游標。'],
+  ]},
   {v:'2026.12.08',ver:'4.1151208.026',add:[
     ['瀏覽器資料被清除後（例如 iPhone 的 Safari 一段時間沒開），在一開始的畫面按「用帳號登入」，登入後自動回到這個帳號加入的班表；加入兩間以上時選擇要進哪一間。'],
     ['「⋯」→「代碼」列出這個帳號加入的班表，點一下切換，不用重新登入；也可退出不再使用的班表（確認兩次）。'],
@@ -12374,6 +12481,45 @@ document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',ev
   const m=ov.querySelector('.modal');
   if(m){m.classList.remove('nudge');void m.offsetWidth;m.classList.add('nudge')}
 }));
+/* 下滑關閉：點空白處會關的選單、說明類視窗與排班格子，上方有把手；往下滑＝按它的「關閉」鈕。
+   有輸入或設定的視窗維持不關，避免誤觸放棄修改（同點空白處） */
+const SWIPE_CLOSE=Object.assign({ovCell:'btnCloseCell'},BACKDROP_CLOSE);
+Object.keys(SWIPE_CLOSE).forEach(id=>{
+  const ov=document.getElementById(id),m=ov&&ov.querySelector('.modal');if(!m)return;
+  ov.classList.add('swipe');if(!m.querySelector(':scope > .m-grab'))m.insertAdjacentHTML('afterbegin','<div class="m-grab"></div>');
+});
+(function(){
+  let g=null;
+  const scroller=(el,m)=>{for(let x=el;x&&x!==m;x=x.parentElement){if(x.scrollHeight>x.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(x).overflowY))return x}return m};
+  document.addEventListener('touchstart',ev=>{
+    g=null;if(ev.touches.length!==1||window.innerWidth>=700)return;
+    const m=ev.target.closest('.overlay.swipe.show > .modal');if(!m)return;
+    if(ev.target.closest('input,textarea,select,.pp-cal,[data-noswipe]'))return;
+    const t=ev.touches[0],grab=t.clientY-m.getBoundingClientRect().top<44;
+    if(!grab&&(m.scrollTop>0||scroller(ev.target,m).scrollTop>0))return; // 內容還沒捲到最上面：照常捲動
+    g={m,ov:m.parentElement,y0:t.clientY,x0:t.clientX,t0:Date.now(),dy:0,on:false};
+  },{passive:true});
+  document.addEventListener('touchmove',ev=>{
+    if(!g)return;const t=ev.touches[0],dy=t.clientY-g.y0,dx=t.clientX-g.x0;
+    if(!g.on){
+      if(Math.abs(dy)<8&&Math.abs(dx)<8)return;
+      if(dy<=0||Math.abs(dx)>Math.abs(dy)){g=null;return} // 往上或橫向：照常捲動
+      g.on=true;g.m.classList.add('dragging');g.t0=Date.now();g.y0=t.clientY;
+    }
+    g.dy=Math.max(0,t.clientY-g.y0);g.m.style.transform=g.dy?'translateY('+g.dy+'px)':'';
+    if(ev.cancelable)ev.preventDefault();
+  },{passive:false});
+  const end=()=>{
+    if(!g)return;const x=g;g=null;if(!x.on)return;
+    const h=x.m.offsetHeight,v=x.dy/Math.max(1,Date.now()-x.t0);
+    x.m.classList.remove('dragging');
+    if(x.dy>Math.min(140,h*.3)||(v>.6&&x.dy>40)){ // 滑得夠遠或夠快：關閉
+      x.m.style.transition='transform .18s ease-in';x.m.style.transform='translateY('+h+'px)';
+      setTimeout(()=>{x.m.style.transition='';x.m.style.transform='';const b=document.getElementById(SWIPE_CLOSE[x.ov.id]);if(b)b.click()},180);
+    }else{x.m.style.transition='transform .2s ease';x.m.style.transform='';setTimeout(()=>{x.m.style.transition=''},220)} // 不夠：彈回
+  };
+  document.addEventListener('touchend',end);document.addEventListener('touchcancel',end);
+})();
 
 /* ────────── 啟動 ────────── */
 (async function init(){
