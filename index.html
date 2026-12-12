@@ -827,6 +827,19 @@ html.dark .ins-status{color:var(--fade2)}
 .swp-chk{font-size:13.5px;line-height:1.65}
 .swp-chk .w{color:#a85c07}
 .swp-chk .ok{color:#2a7a3e}
+/* 換班通知：用 LINE 傳給對方與主管 */
+#ovSwNt{z-index:97} /* 疊在換班、審核視窗上面 */
+.swn-sec{font-size:13px;font-weight:700;color:#777;margin:12px 0 6px;display:flex;align-items:baseline;gap:8px}
+.swn-sec span{font-weight:400;font-size:12px;color:#999}
+.swn-to{display:flex;gap:6px;flex-wrap:wrap}
+.swn-who{border:1.5px solid var(--line);border-radius:16px;padding:4px 12px;font-size:14px;font-weight:700;background:var(--paper)}
+.swn-hint{font-size:12.5px;color:#777;line-height:1.55;margin-top:7px}
+.swn-q{border:0;background:transparent;color:var(--blue);font:inherit;font-size:12.5px;font-weight:700;padding:0 2px;cursor:pointer}
+.swn-why{font-size:12.5px;color:#777;line-height:1.55;margin-top:5px;padding:7px 10px;border-radius:8px;background:var(--bg)}
+.swn-text{width:100%;box-sizing:border-box;margin:0;font-size:14px;line-height:1.55;resize:vertical;min-height:4.8em}
+.btn.line{background:#06c755;border-color:#06c755;color:#fff}
+#ovSwNt .m-actions .btn{flex:1 1 auto}
+html.dark .swn-sec{color:var(--fade2)}
 .pub-nt .pub-days em.sw-wait{color:#a85c07}
 .pub-nt .pub-days em.sw-agree{color:#1e4bb8}
 .pub-nt .pub-days em.sw-done{color:#2a8a4a}
@@ -2513,6 +2526,20 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
   </div>
 </div>
 
+<!-- 換班通知：App 不會自動傳送，用 LINE 傳給對方與主管 -->
+<div class="overlay" id="ovSwNt">
+  <div class="modal" style="max-width:440px">
+    <div class="m-title" id="swNtTitle">傳送通知</div>
+    <div class="m-sub" id="swNtSub"></div>
+    <div id="swNtBody"></div>
+    <div class="m-actions">
+      <button class="btn line" id="btnSwNtLine">用 LINE 傳送</button>
+      <button class="btn" id="btnSwNtCopy">複製訊息</button>
+      <button class="btn" id="btnSwNtClose">略過</button>
+    </div>
+  </div>
+</div>
+
 <!-- 帳號（夥伴）：登入、選擇名字、等待主管啟用 -->
 <div class="overlay" id="ovAcct">
   <div class="modal" style="max-width:420px">
@@ -2928,10 +2955,11 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li>帳號驗證開啟時，以帳號綁定的名字申請；需要對方同意時，對方也需有已啟用的帳號。關閉時，選擇自己的名字申請。</li>
       <li>申請中的班於班表上標示「換」；🔔 列出跟自己有關的換班申請。</li>
       <li>需要對方同意時，對方於「🔁 換班」的「申請紀錄」同意或婉拒；申請人可於「申請紀錄」撤回。</li>
-      <li class="edit-only">主管代碼的「🔁 換班」：<b>幫夥伴登記</b>夥伴已談好的換班，確認規則提醒後直接寫入班表並發布，雙方的 🔔 收到通知；<b>我要換班</b>以自己綁定的名字申請，不需主管核准，需要對方同意時，對方同意後直接更新。排班中無法登記。</li>
+      <li class="edit-only">主管代碼的「🔁 換班」：<b>幫夥伴登記</b>夥伴已談好的換班，確認規則提醒後直接寫入班表並發布，雙方的 🔔 收到通知；<b>我要換班</b>以自己綁定的名字申請，不需主管核准，需要對方同意時，對方同意後直接更新（開放換班時才有）。排班中無法登記。</li>
       <li class="edit-only">需要主管核准的申請列於主管代碼的 🔔，查看規則提醒後核准或退回（可填理由）；核准後只更新並發布換班的那幾格，其他未發布的修改不受影響。</li>
       <li>不需主管核准的換班，成立後於主管的 App 開啟時寫入班表並發布。</li>
       <li>申請後那幾格的班表有異動，或已過了換班的日期，申請即失效，不會寫入班表。</li>
+      <li>App 不會自動傳送訊息。送出、同意、婉拒、撤回、核准、退回或登記後，跳出「傳送通知」：列出要通知的人與訊息內容，按「用 LINE 傳送」在 LINE 勾選這幾位（可一次勾選多位），或傳到有他們的群組；電腦上按「複製訊息」再貼上。之後可在「申請紀錄」的「傳送通知」再傳一次。</li>
     </ul>
 
     <div class="hr"></div>
@@ -7830,8 +7858,15 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151212.028';
+const APP_VERSION='4.1151213.029';
 const CHANGELOG=[
+  {v:'2026.12.13',ver:'4.1151213.029',add:[
+    ['新手教學加入換班介紹（換班有開放時）；排班、換班的教學也介紹長按格子。'],
+    ['換班申請送出、同意、核准或退回後，可用 LINE 傳送通知給對方與主管（訊息自動帶入，在 LINE 選擇要傳的人或群組）；申請紀錄也可再傳一次。'],
+  ],fix:[
+    ['新手教學的加班時數由 7 步改為一個畫面說明。'],
+    ['後台關閉「開放換班」時，主管代碼的「🔁 換班」只保留「幫夥伴登記」，不再顯示「我要換班」。',1],
+  ]},
   {v:'2026.12.12',ver:'4.1151212.028',add:[
     ['排班中長按格子（電腦按右鍵）可複製這格、貼上或清除，排重複的班不用每格重新點選。',1],
     ['長按自己的班，直接帶到申請換班並選好這一班（換班有開放時）。'],
@@ -8577,7 +8612,8 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         b:'<b>套用</b>：排入此格。<b>清除此格</b>：改回未排班。<b>不儲存退出</b>：不做任何變更。<br>請按「套用」。'},
       {enter:closeCell,el:()=>tourShown(pick()),h:'⑫ 已修改的格子',
         b:()=>{const e=ent(),lt=e?(TIMED_LEAVES.includes(e.t)?e.t:e.lt):null;
-          return (lt?'已排入「'+LEAVE_SHORT[lt]+'」。':'')+'本次排班修改過的格子顯示為<b>淡藍色</b>，左下角灰字為原本內容；鎖定後逐漸淡去。'}},
+          return (lt?'已排入「'+LEAVE_SHORT[lt]+'」。':'')+'本次排班修改過的格子顯示為<b>淡藍色</b>，左下角灰字為原本內容；鎖定後逐漸淡去。'+
+            '<br><b>長按</b>格子（電腦按右鍵）可「複製這格」，再到其他格子長按「貼上」，排重複的班不用每格重新點選；也可「清除」。'}},
       {enter:closeCell,el:()=>tourShown(dayTh()),h:'⑬ 表頭日期',
         b:'排班中點選表頭日期，可將該日手動設為紅字或黑字，或加上名稱（例如店休、週年慶）。'},
       {enter:closeCell,el:()=>tourShown($('#btnEdit')),act:1,need:()=>!editMode,h:'⑭ 鎖定',
@@ -8617,9 +8653,9 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     if(viewerMode)return [
       {h:'換班、代班',b:(tourSwapAuto?'此次更新換班、代班功能：':'')+'可於 App 申請由其他夥伴代班，或與其他夥伴互換班別。以下簡單介紹，約 30 秒。'+(S.on?'':'<br><b>目前此班表尚未開放換班。</b>')},
       {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'於此申請：<br>① 選擇自己要換出的班<br>② 選擇<b>代班</b>（由對方上這一班，自己改為排休）或<b>換班</b>（雙方互換彼此的班）<br>③ 選擇對象<br>④ 確認內容，可留言，按「送出」。<br>'+
-        swFlowText(S)+(ver?'':'<br>申請時選擇自己的名字。')},
+        swFlowText(S)+(ver?'':'<br>申請時選擇自己的名字。')+'<br>也可以直接在班表上<b>長按自己的班</b>，帶到申請並選好這一班。'},
       {el:()=>tourShown($('#btnSwap')),h:'申請紀錄',b:()=>'「🔁 換班」的<b>「申請紀錄」</b>列出跟自己有關的申請與進度，可撤回自己的申請。'+
-        (S.peer?'<br>有人申請由你代班、或與你換班時，於此<b>同意或婉拒</b>。':'')+'<br>申請中的班，班表上標示「換」。'},
+        (S.peer?'<br>有人申請由你代班、或與你換班時，於此<b>同意或婉拒</b>。':'')+'<br>申請中的班，班表上標示「換」。<br>送出、同意等動作後，可用 <b>LINE</b> 傳送通知給對方與主管。'},
       ...(ver?[{el:()=>tourShown($('#btnMore')),h:'帳號登入',b:()=>'此班表使用帳號：換班需先於「⋯」→<b>「帳號登入」</b>登入，選擇自己的名字，經主管啟用後即可申請，名字自動帶入。'+(acctState()==='active'?'<br>這台裝置已登入。':'')}]:[]),
       {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:'跟自己有關的換班申請也列於 🔔'+(S.peer?'；需要你回覆時出現'+RED('紅點'):'')+'。'},
       {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」，也可從「🔁 換班教學」重看。<br>換班教學到此結束。'}
@@ -8628,8 +8664,8 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       {h:'換班、代班',b:(tourSwapAuto?'此次更新換班、代班功能：':'')+'夥伴可於 App 申請由其他夥伴代班，或與其他夥伴互換班別；依設定經對方同意、主管核准後，寫入班表並發布。以下簡單介紹，約 30 秒。'},
       {el:()=>tourShown($('#btnMore')),h:'後台設定「換班」',b:()=>'於「⋯」→「後台設定」→<b>「換班」</b>設定：開放換班、需要對方同意、需要主管核准，可分別勾選。<br>'+
         (S.on?'目前：已開放。'+swFlowText(S):'目前：尚未開放。開放後，夥伴代碼的工具列出現「🔁 換班」。')},
-      {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:'主管也可使用：<br><b>幫夥伴登記</b>：夥伴已談好的換班，選擇人員與班，確認規則提醒後直接寫入班表並發布，雙方的 🔔 收到通知。<br><b>我要換班</b>：以自己綁定的名字申請，不需主管核准。'},
-      {el:()=>tourShown($('#btnNotice')),h:'🔔 審核',b:'需要主管核准的換班申請列於 🔔，點選後查看規則提醒，再<b>核准</b>或<b>退回</b>（可填理由）。<br>核准後只更新並發布換班的那幾格，其他未發布的修改不受影響。'},
+      {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'主管也可使用：<br><b>幫夥伴登記</b>：夥伴已談好的換班，選擇人員與班，確認規則提醒後直接寫入班表並發布，雙方的 🔔 收到通知。'+(S.on?'<br><b>我要換班</b>：以自己綁定的名字申請，不需主管核准。':'')},
+      {el:()=>tourShown($('#btnNotice')),h:'🔔 審核',b:'需要主管核准的換班申請列於 🔔，點選後查看規則提醒，再<b>核准</b>或<b>退回</b>（可填理由）。<br>核准後只更新並發布換班的那幾格，其他未發布的修改不受影響。<br>核准或退回後，可用 <b>LINE</b> 傳送通知給雙方。'},
       {el:()=>tourShown($('.sheet-wrap')),h:'班表上的標示',b:'申請中的班，班表上標示「換」。<br>不需主管核准的換班，成立後於主管的 App 開啟時自動寫入班表並發布。<br>申請後那幾格的班表有異動，申請即失效，不會寫入。'},
       {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」，也可從「🔁 換班教學」重看。<br>換班教學到此結束。'}
     ];
@@ -8659,48 +8695,12 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         shown.map((ks,i)=>(label?'<div class="tt-gh">'+(shown.length>1?TOUR_ROWN[i]:'圈起處')+'</div>':'')+tourGrid(ks)).join('')+
         (rest.length?'<div class="tt-gh">其他</div>'+tourGrid(rest):'')+FN;
     }};
-  const otOpen=()=>document.getElementById('ovOT').classList.contains('show');
-  const otT=()=>otDemo&&otDemo.sid?otDemoWith(()=>overtimeStats(otDemo.sid)):null; // 選的那一位的加班統計
-  const otN=()=>{const st=otDemo&&otDemo.sid&&otDemo.st.staff.find(x=>x.id===otDemo.sid);return st?'<b>'+st.name+'</b>':''};
-  const dl=ds=>ds.map(d=>'10/'+d).join('、');
-  const OT=[ // 加班時數：換成示範班表（Rich、Amanda），實際點開 ⋯、點日期跳轉一次；離開這一組就換回真的班表
-    {grp:'ot',enter:()=>{otDemoOn();otDemoClose();otDemo.jumped=null},act:1,need:otOpen,auto:1,
-      el:()=>otOpen()?null:[...document.querySelectorAll('#sheet .ot-btn')].map(tourShown).filter(Boolean),h:'加班時數',
-      b:'點選姓名旁的 <b>⋯</b> 可查看該員本月的<b>加班時數</b>。<br>以下為<b>示範班表</b>：10 月，國慶日、光復節為國定假日；實際班表不會變更。<br>'+
-        '<b>Rich</b>：滿班，國定假日皆出勤，兩天上到 20:00，連續出勤 7 天。<br><b>Amanda</b>：國定假日未出勤，月休少休 1 天，一天上到 22:30。<br>'+
-        '以 Rich 或 Amanda 示範，請點選其中一位姓名旁的 ⋯。'},
-    {grp:'ot',enter:otDemoOpen,el:()=>otSec('month'),h:'月總工時制',
-      b:()=>{const t=otT();
-        const why=t?[t.holiday?'國定假日出勤 '+fmtH(t.holiday)+' 小時':'',t.shortfall?'月休少休 '+t.shortfall+' 天（多上 '+t.shortfall+' 天班）':'',
-          (t.tier1+t.tier2)?'單日超過 8 小時共 '+fmtH(t.tier1+t.tier2)+' 小時':''].filter(Boolean).join('、'):'';
-        return '正職以整月計算：<b>實際總工時 － 應上時數 ＝ 加班</b>。<br>應上時數＝（當月天數 － 月休額度 － 國定假日天數）× 8；特休、職災、公差的時數算進已上時數。'+
-          (t?'<br>'+otN()+'：'+fmtH(t.actualTotal)+' － '+fmtH(t.reqH)+' ＝ 加班 '+fmtH(t.monthlyOT)+' 小時'+(why?'，來自'+why:'')+'。':'')}},
-    {grp:'ot',enter:otDemoOpen,el:()=>otSec('hol','rest'),h:'逐日級距算法（一）',
-      b:()=>{const t=otT();
-        return '與月總工時制為兩種算法，用途不同，以公司規定為準。<br><b>國定假日出勤</b>：國定假日當天的出勤時數，下方列出日期'+
-          (t?'；'+otN()+' '+(t.holiday?fmtH(t.holiday)+' 小時（'+dl(t.holidayDays)+'）':'未出勤，為 0'):'')+'。<br>'+
-          '<b>月休不足轉列加班</b>：正職月休未休滿時，以時數最短的出勤日整日列為加班'+
-          (t?'；'+otN()+' '+(t.shortfall?'少休 '+t.shortfall+' 天，'+dl(t.otDays)+' 整日列為加班 '+fmtH(t.otHours)+' 小時':'月休已休滿，為 0'):'')+'。'}},
-    {grp:'ot',enter:otDemoOpen,el:()=>otSec('tier','streak'),h:'逐日級距算法（二）',
-      b:()=>{const t=otT(),td=t?t.detail.filter(x=>x.t1||x.t2).map(x=>x.d):[];
-        return '<b>平日單日超過 8 小時</b>：分第 9–10 小時、第 11–12 小時兩級'+
-          (t?'；'+otN()+' '+(td.length?dl(td)+' 共 '+fmtH(t.tier1+t.tier2)+' 小時':'為 0'):'')+'。<br>'+
-          '<b>連續出勤</b>：正職連續出勤超過 6 天，第 7 天起列入，與表頭黃色「！」相同'+
-          (t?'；'+otN()+' '+(t.streakDays.length?'為 '+dl(t.streakDays):'沒有'):'')+'。'}},
-    {grp:'ot',enter:otDemoOpen,el:()=>otSec('detail'),h:'逐日明細',
-      b:'逐日列出班段、時長、扣休與實際工時；國定假日與整日加班以底色標示，可與人資系統逐行對帳。'},
-    {grp:'ot',enter:()=>{otDemoOpen();otDemo.jumped=null;clearMarks();markedKey=null;updateMarkBtn()},act:1,need:()=>!!(otDemo&&otDemo.jumped),auto:1,
-      el:()=>{if(!otOpen())return null;for(const k of ['hol','rest','streak']){const x=document.querySelector('#otBody [data-ots="'+k+'"]');if(x&&x.querySelector('.jump-row'))return tourShown(x)}return null},h:'點選跳轉',
-      b:'日期標籤與明細中的日期皆可點選：點選日期即關閉視窗、跳至班表該格並閃爍；有多個日期時，<b>全部標示</b>則以外框標出所有相關日期。<br>請點選圈起處的任一標籤。'},
-    {grp:'ot',enter:()=>{otDemoOn();otDemoClose()},
-      el:()=>{const j=otDemo&&otDemo.jumped;if(!j)return tourShown($('.sheet-wrap'));return (j.days||[j.d]).map(d=>tourShown(cellOf(otDemo.sid||'otR',d))).filter(Boolean)},
-      h:'跳轉結果',b:()=>{const j=otDemo&&otDemo.jumped;
-        return (j&&j.all?'已以外框標出所有相關日期。再按一次「全部標示」，或按工具列的「清除標示」即可取消。'
-          :'已跳至該格並閃爍標示，可直接核對當天的班。')+'<br>示範到此結束，下一步起恢復原本的班表。'}}
-  ];
+  const OT1=blank({el:()=>{const b=[...document.querySelectorAll('#sheet .ot-btn')].map(tourShown).filter(Boolean);return b[0]||tourShown($('.sheet-wrap'))},h:'加班時數',
+    b:'點選姓名旁的 <b>⋯</b>，查看本月加班時數，有兩種算法：<br><b>月總工時制</b>：實際總工時 － 應上時數。<br>'+
+      '<b>逐日級距</b>：國定假日、月休不足、單日超過 8 小時、連續出勤。<br>下方附逐日明細，日期可點選跳到班表。'}); // 12/13：原本 7 步的示範改成一個畫面
   if(role==='edit')return [
     {h:full?'歡迎使用我的班表':'功能介紹',b:full
-      ?'主管版新手教學，依序介紹班表、排班、人員與劃假管理，並實際操作一次排班、開放劃假設定與劃假，約 5 分鐘。<br>各部分可於工具列的「？」個別重看。'
+      ?'主管版新手教學，依序介紹班表、排班、人員、劃假管理與換班，並實際操作一次排班、開放劃假設定與劃假，約 5 分鐘。<br>各部分可於工具列的「？」個別重看。'
       :'依序介紹班表與各項功能，約 2 分鐘。<br>排班、開放劃假、劃假的實際操作，可於「？」個別查看。'},
     blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+SHEET()+'<br>表頭「！」：'+RED('紅色')+'為當日人力不符規則，<b class="c-amber">黃色</b>為出勤天數超標，點選可查看原因。'}),
     blank(SYM),
@@ -8743,7 +8743,8 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       (full?'<br>下一步起依序介紹開放設定，以及夥伴的劃假畫面。':'<br>夥伴的劃假方式可於「？」的「🏖 劃假教學」以練習畫面查看；開放設定另有「⚙ 開放劃假教學」。')},
     {seg:'lcfg',when:()=>full},
     {seg:'leave',when:()=>full},
-    {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:'<b>幫夥伴登記</b>：夥伴已談好的換班，直接寫入班表並發布，雙方的 🔔 收到通知。<br><b>我要換班</b>：以自己綁定的名字申請。<br>夥伴的換班申請與開放設定，可於「？」的「🔁 換班教學」查看。'},
+    {el:()=>full&&normSwapCfg((state.config||{}).swap).on?null:tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'<b>幫夥伴登記</b>：夥伴已談好的換班，直接寫入班表並發布，雙方的 🔔 收到通知。'+(normSwapCfg((state.config||{}).swap).on?'<br><b>我要換班</b>：以自己綁定的名字申請。':'')+'<br>夥伴的換班申請與開放設定，可於「？」的「🔁 換班教學」查看。'},
+    {seg:'swap',when:()=>full&&normSwapCfg((state.config||{}).swap).on}, // 完整教學：接上換班教學（上面那一步這時拿掉）
     {el:()=>tourShown($('#btnFilter')),h:'篩選日期',b:'僅顯示指定的日期範圍，例如 1～15 號；也可將該範圍存成<b>圖片</b>。'},
     {el:()=>tourShown($('#btnNotice')),h:'通知',b:()=>'有夥伴劃假或修改時，🔔 顯示'+RED('紅點')+'；點開可查看最近異動與各夥伴的備註。<br>換班申請'+(acctVerify()?'、帳號申請':'')+'也列於此，點選即可審核。'},
     {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'<b>代碼</b>：查看與複製代碼——<b>夥伴代碼</b>提供給夥伴查看班表與劃假，主管代碼僅提供給共同排班的人；也可加入現有代碼或建立新店家；登入帳號時，列出帳號加入的班表，可切換或退出。<br>'+
@@ -8751,17 +8752,17 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       '<b>後台設定</b>：班段、人力規則、劃假、分段工時、發布、帳號驗證、換班、行事曆、更新日誌，以及換發夥伴代碼（需管理者帳號）。<br>'+
       (acctVerify()?'<b>帳號</b>：審核夥伴的帳號，並設定每個人是主管或夥伴；登出也在這裡。<br>':'')+
       '最下方顯示目前版本號。'},
-    ...OT,
+    OT1,
     {opt:1,el:()=>tourShown($('#btnReportTop')),h:'🏆 每月戰績',b:t=>(t?'<b>目前正在顯示。</b>':'')+
       '每月<b>倒數第二天至下月 3 號</b>，工具列出現金色「🏆 ○月戰績」按鈕，主管與夥伴皆可查看，其餘時間不顯示。<br>'+
       '內容皆由班表與劃假紀錄計算，例如開店與收班次數、最常同班的組合、人數最多的一天；當月離職的夥伴會附上道別卡。'},
     ...INSTALL,
-    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'各記號、顏色與規則皆列於此。<br>頁面最上方可重看完整新手教學，或個別查看功能介紹、排班、開放劃假、劃假教學與安裝到手機。<br>'+
+    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號、顏色與規則皆列於此。<br>頁面最上方可重看完整新手教學，或個別查看功能介紹、排班、開放劃假、劃假教學與安裝到手機。<br>'+
       NAME+'到此結束，按「開始使用」即可開始。'}
   ];
   return [
     {h:full?'歡迎使用我的班表':'功能介紹',b:full
-      ?'依序介紹班表的看法與各項功能，並以練習畫面操作一次劃假，約 2 分鐘。<br>各部分可於工具列的「？」個別重看。'
+      ?'依序介紹班表的看法與各項功能，以練習畫面操作一次劃假，並介紹換班，約 2 分鐘。<br>各部分可於工具列的「？」個別重看。'
       :'依序介紹班表的看法與各項功能，約 1 分鐘。<br>劃假的實際操作，可於「？」的「🏖 劃假教學」查看。'},
     blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+SHEET()+'<br>表頭紅字為週末與國定假日。'}),
     blank({el:()=>tourShown(tourCell()),h:'看懂一格班',b:td=>{
@@ -8773,7 +8774,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         '<br>僅有斜線 ╱、沒有時間的格子，表示當天尚未排班。'}}),
     blank(SYM),
     SUMROW(false),
-    ...OT,
+    OT1,
     {el:()=>[tourShown($('#selYear')),tourShown($('#selMonth'))].filter(Boolean),h:'切換月份',b:'於此切換查看其他月份的班表；尚未發布的月份顯示「尚未發布」。'},
     {el:()=>tourShown($('#btnLeave')),h:'劃假',b:()=>'開放期間於此標出無法上班的日子，完成後按「送出」。'+
       '<br>正職劃「整天不能上」超過月休時，送出前提醒；多出的天數以國定假日抵用，當天需排班。'+
@@ -8781,15 +8782,16 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         '<br>截止後人手不足時，主管可用「補位抽籤」從劃「整天不能上」的人中抽人建議排班；被抽中時 🔔 收到通知，自己那一列標<i class="lgc sw-draw"></i>「抽」。':'')+
       (full?'<br>下一步起以練習畫面實際操作一次，練習內容不會送出。':'<br>操作方式可於「？」的<b>「🏖 劃假教學」</b>以練習畫面試做，練習內容不會送出。')},
     {seg:'leave',when:()=>full},
-    {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'申請由其他夥伴代班，或與其他夥伴互換班別。'+swFlowText(normSwapCfg((state.config||{}).swap))+'<br>操作方式可於「？」的「🔁 換班教學」查看。'},
+    {el:()=>full&&normSwapCfg((state.config||{}).swap).on?null:tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'申請由其他夥伴代班，或與其他夥伴互換班別。'+swFlowText(normSwapCfg((state.config||{}).swap))+'<br>也可以在班表上長按自己的班直接申請。<br>操作方式可於「？」的「🔁 換班教學」查看。'},
+    {seg:'swap',when:()=>full&&normSwapCfg((state.config||{}).swap).on}, // 完整教學：接上換班教學（上面那一步這時拿掉）
     {el:()=>tourShown($('#btnLook')),h:'外觀設定',b:'可調整字級、顏色與深色模式，僅影響本裝置。'},
     {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:()=>'主管發布或更新班表時，這裡出現紅點，開啟 App 時也會跳出通知。<br>點開可查看發布的日期，更新時分「新排」（原本未排的格子排上了）與「異動」（已排的格子有更改）列出，點選即切換到該月份。'+(normSwapCfg((state.config||{}).swap).on?'<br>跟自己有關的換班申請也列於此。':'')},
-    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:()=>(acctVerify()?'<b>帳號登入</b>：登入並綁定自己的名字，劃假、換班自動帶入；登出也在這裡。<br>':'')+'<b>匯出或備份</b>：將班表存成 PDF 或列印。<br><b>代碼</b>：複製夥伴代碼提供給新進同事，或加入其他代碼，例如支援其他門市。<br><b>後台設定</b>：限管理者帳號。<br>最下方顯示目前版本號。'},
+    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:()=>(acctVerify()?'<b>帳號登入</b>：登入並綁定自己的名字，劃假、換班自動帶入；登出也在這裡。<br>':'')+'<b>匯出或備份</b>：將班表存成 PDF 或列印。<br><b>代碼</b>：複製夥伴代碼提供給新進同事，或加入其他代碼，例如支援其他門市；登入帳號時，列出帳號加入的班表，可切換或退出。<br><b>後台設定</b>：限管理者帳號。<br>最下方顯示目前版本號。'},
     {opt:1,el:()=>tourShown($('#btnReportTop')),h:'🏆 每月戰績',b:t=>(t?'<b>目前正在顯示。</b>':'')+
       '每月<b>倒數第二天至下月 3 號</b>，工具列出現金色「🏆 ○月戰績」按鈕，其餘時間不顯示。<br>'+
       '內容為當月的小統計，例如開店與收班次數、最常同班的組合、人數最多的一天；期間首次開啟 App 時會詢問是否查看。'},
     ...INSTALL,
-    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'各記號與顏色的意義皆列於此。<br>頁面最上方可重看完整新手教學，或個別查看功能介紹、劃假教學與安裝到手機。<br>'+
+    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號與顏色的意義皆列於此。<br>頁面最上方可重看完整新手教學，或個別查看功能介紹、劃假教學與安裝到手機。<br>'+
       NAME+'到此結束，按「開始使用」即可開始。'}
   ];
 }
@@ -10541,6 +10543,7 @@ function swCurCh(){
 function swMgrFlowText(S){return S.peer?'送出後需對方同意，同意後直接更新班表並發布。':'送出後直接更新班表並發布。'} // 主管自己申請：不需主管核准
 function renderSwapMgr(){ // 主管：幫夥伴登記／自己申請
   const S=normSwapCfg((state.config||{}).swap),me=swMe();
+  if(!S.on)swMode='proxy'; // 沒開放換班：主管自己也不能申請，只留幫夥伴登記
   const tabs=document.getElementById('swTabs'),body=document.getElementById('swBody'),send=document.getElementById('btnSwapSend');
   document.getElementById('swSub').innerHTML=swMode==='proxy'?'夥伴已談好的換班，由主管直接登記：寫入班表並發布這幾天，雙方的 🔔 收到通知。'
     :'<b class="swp-key">申請前請先與對方確認</b><br>'+esc(swMgrFlowText(S));
@@ -10559,8 +10562,8 @@ function renderSwapMgr(){ // 主管：幫夥伴登記／自己申請
     if(swFocus){const el=body.querySelector('[data-swcard="'+swFocus+'"]');if(el){el.scrollIntoView({block:'nearest'});el.classList.remove('focus');void el.offsetWidth;el.classList.add('focus')}swFocus=null}
     return;
   }
-  let h='<div class="pub-mode" style="margin-bottom:10px"><button type="button" data-swmode="proxy" class="'+(swMode==='proxy'?'on':'')+'">幫夥伴登記</button>'+
-    '<button type="button" data-swmode="self" class="'+(swMode==='self'?'on':'')+'">我要換班</button></div>';
+  let h=S.on?'<div class="pub-mode" style="margin-bottom:10px"><button type="button" data-swmode="proxy" class="'+(swMode==='proxy'?'on':'')+'">幫夥伴登記</button>'+
+    '<button type="button" data-swmode="self" class="'+(swMode==='self'?'on':'')+'">我要換班</button></div>':'';
   let ready=true;
   if(swMode==='proxy'){
     const ks=swMonths(),ppl=state.staff.filter(st=>st.type!=='sup'&&ks.some(k=>swOnRoster(k,st.id)));
@@ -10694,11 +10697,9 @@ function swCardHtml(r){
     acts.push('<button type="button" class="btn primary" data-swact="agree" data-swid="'+esc(r.id)+'">同意</button>');
     acts.push('<button type="button" class="btn" data-swact="decline" data-swid="'+esc(r.id)+'">婉拒</button>');
   }
-  if((s==='wb'||s==='wait')&&r.a===me){
-    acts.push('<button type="button" class="btn" data-swact="cancel" data-swid="'+esc(r.id)+'">撤回申請</button>');
-    acts.push('<button type="button" class="btn" data-swshare="'+esc(r.id)+'">傳送通知</button>');
-  }
+  if((s==='wb'||s==='wait')&&r.a===me)acts.push('<button type="button" class="btn" data-swact="cancel" data-swid="'+esc(r.id)+'">撤回申請</button>');
   if(!viewerMode&&['wb','wait','void'].includes(s)&&r.b!==me&&r.a!==me)acts.push('<button type="button" class="btn" data-swrvopen="'+esc(r.id)+'">'+(s==='wait'?'審核':'查看')+'</button>');
+  if(swNtEvent(r)&&(SW_ACTIVE.includes(s)||nowMs()-evAt(r)<3*864e5))acts.push('<button type="button" class="btn" data-swshare="'+esc(r.id)+'">傳送通知</button>');
   if(acts.length)h+='<div class="swp-acts">'+acts.join('')+'</div>';
   return h+'</div>';
 }
@@ -10715,6 +10716,7 @@ function swListHtml(){
 async function swSendMgr(){ // 主管：幫夥伴登記（直接寫入並發布）、自己申請（不需主管核准）
   const S=normSwapCfg((state.config||{}).swap),proxy=swMode==='proxy',a=swApplicant();
   if(!a||!swComplete()||swSending)return;
+  if(!proxy&&!S.on){alert('目前未開放換班申請。');renderSwap();return}
   if(editMode){alert('排班中無法登記換班，請先鎖定排班。');return}
   if(!pubEnabled()){alert('雲端連線後才能登記換班。');return}
   const f=swForm,ch=swCurCh(),busy=swBusy();
@@ -10738,6 +10740,7 @@ async function swSendMgr(){ // 主管：幫夥伴登記（直接寫入並發布�
   if(!ok){alert('寫入失敗，請檢查網路連線。');renderSwap();return}
   swForm={a:proxy?null:f.a,pick:null,kind:f.kind,b:null,opt:null,msg:''};
   swTab='list';swFocus=id;renderAll();renderSwap();updateLeaveBadge();
+  if(st==='wb'||applied){swNtOpen(id,true);return}
   showToast(st==='wb'?'<div class="ts-h">已送出申請</div><div class="ts-n">等待 '+esc(o.bn)+' 在 App 中同意，同意後直接更新班表並發布。</div>'
     :applied?'<div class="ts-h">'+(proxy?'已登記 ✓':'已更新 ✓')+'</div><div class="ts-n">班表已更新並發布 '+esc(swDates(o))+'，'+esc(o.an)+'、'+esc(o.bn)+' 開啟 App 時收到通知。</div>'
     :'<div class="ts-h">已登記，但雲端寫入失敗</div><div class="ts-n">連線恢復後會自動寫入。</div>',5000,true);
@@ -10761,9 +10764,7 @@ async function swSend(){
   swLocal(id,rec);swAddMine(id+':'+st);
   swForm={a:null,pick:null,kind:f.kind,b:null,opt:null,msg:''};
   swTab='list';swFocus=id;renderSwap();swPendSet=swPendCompute();renderSheet();
-  showToast({wb:'<div class="ts-h">已送出申請</div><div class="ts-n">等待 '+esc(o.bn)+' 在 App 中同意。可按「傳送通知」以 LINE 等方式告知。</div>',
-    wait:'<div class="ts-h">已送出申請</div><div class="ts-n">等待主管核准。可按「傳送通知」以 LINE 等方式告知。</div>',
-    ok:'<div class="ts-h">'+esc(swKind(o))+'已成立</div><div class="ts-n">班表於主管的 App 開啟時更新。</div>'}[st],5000,true);
+  swNtOpen(id,true);
 }
 async function swAct(id,act){
   const r=swapList().find(x=>x.id===id);if(!r)return;
@@ -10786,25 +10787,84 @@ async function swAct(id,act){
   }else return;
   if(!await swapWrite(id,obj)){alert('寫入失敗，請檢查網路連線。');return}
   swLocal(id,obj);swAddMine(id+':'+obj.st);renderSwap();swPendSet=swPendCompute();renderSheet();
-  if(!viewerMode){updateLeaveBadge();if(obj.st==='ok')swAutoApply()} // 主管自己同意：直接寫入
-  showToast({cancel:'已撤回',wait:'已同意，等待主管核准',ok:'已同意，'+swKind(r)+'成立',no:'已婉拒'}[obj.st]||'已更新');
+  if(!viewerMode){updateLeaveBadge();if(obj.st==='ok'){swAutoApply();showToast('已同意，'+swKind(r)+'成立');return}} // 主管自己同意：直接寫入
+  swNtOpen(id,true);
 }
 function swGive(r){return r.ch.filter(c=>swShift(c.from)&&!pubSame(c.from,c.to))}
-function swShareText(r){
-  const s=swState(r),lines=['【'+swKind(r)+'申請】'+swPair(r)];
-  swGive(r).forEach(c=>lines.push(swDay(c.k,c.d)+' '+(r.k==='cover'?'':swName(c.sid,r)+' ')+swCellText(c.from)));
-  if(r.msg)lines.push('留言：'+r.msg);
-  lines.push(s==='wb'?'已送出，請 '+r.bn+' 在 App 的「🔁 換班」中同意。':'已送出，等待主管核准。');
-  lines.push(location.origin+location.pathname);
-  return lines.join('\n');
+/* ── 傳送通知：App 不會自動傳送；組好訊息，用 LINE 的分享畫面傳給對方與主管（可一次勾選多位，或傳到群組） ── */
+function swNtEvent(r){ // 這台裝置現在可以傳的通知；null＝沒有
+  const s=swState(r),me=swMe(),mine=!!me&&(r.a===me||r.b===me);
+  if(s==='wb')return r.a===me?'ask':null;
+  if(s==='wait')return r.atB?(mine?'agree':null):(r.a===me?'ask':null);
+  if(s==='ok')return mine?'ok':null;
+  if(s==='no')return r.b===me?'no':null;
+  if(s==='cancel')return r.a===me?'cancel':null;
+  if(s==='done'||s==='rej')return viewerMode?null:s;
+  return null;
 }
-async function swShare(id){
-  const r=swapList().find(x=>x.id===id);if(!r)return;
-  const text=swShareText(r);
-  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text);showToast('已複製通知文字，可貼到 LINE')}
-  catch(e){prompt('複製以下文字：',text)}
+function swNtTo(r){ // 收訊的人：雙方中不是自己的；夥伴傳的再加主管
+  const me=swMe(),to=[r.a,r.b].filter(x=>x&&x!==me).map(x=>swName(x,r));
+  if(viewerMode)to.push('主管');
+  return to;
 }
+function swDoneHow(r){return r.by?'by':(r.auto||(!viewerMode&&r.a===swMe()))?'self':'ok'} // 登記／直接更新／核准
+function swNtText(r,ev){
+  const kd=swKind(r),how=swDoneHow(r);
+  const head={ask:kd+'申請',agree:kd+'申請・已同意',ok:kd+'已成立',no:kd+'申請・已婉拒',cancel:kd+'申請・已撤回',
+    done:how==='by'?kd+'已登記':how==='self'?kd+'已更新班表':kd+'已核准',rej:kd+'申請・已退回'}[ev];
+  const L=['【'+head+'】'+swPair(r)];
+  swGive(r).forEach(c=>L.push(r.k==='cover'?swDay(c.k,c.d)+swCellText(c.from)+'，由 '+r.bn+' 代班':swName(c.sid,r)+' '+swDay(c.k,c.d)+swCellText(c.from)));
+  if(ev==='ask'&&r.msg)L.push('留言：'+r.msg);
+  L.push({ask:r.st==='wb'?'請 '+r.bn+' 開啟「我的班表」，在 🔁 換班同意或婉拒'+(r.nm?'，同意後由主管核准。':'。'):'請主管開啟「我的班表」，在 🔔 核准。',
+    agree:r.bn+' 已同意，請主管開啟「我的班表」，在 🔔 核准。',
+    ok:(r.atB?r.bn+' 已同意，':'')+kd+'成立；請主管開啟「我的班表」，班表會自動更新。',
+    no:r.bn+' 婉拒了這筆申請。',cancel:r.an+' 撤回了這筆申請。',
+    done:(how==='by'?'主管已登記':how==='self'?'已寫入':'主管已核准')+'，班表已更新。',
+    rej:'主管退回了這筆申請。'+(r.why?'原因：'+r.why:'')}[ev]);
+  return L.join('\n');
+}
+function swNtTouch(){try{return matchMedia('(pointer:coarse)').matches}catch(e){return false}} // 手機才有 LINE App 可以跳
+var swNtCur=null;
+function swNtOpen(id,after){ // after：剛完成動作（標題顯示結果）；沒有＝從申請紀錄再傳一次
+  const r=swapAll().find(x=>x.id===id);if(!r)return;
+  const ev=swNtEvent(r);if(!ev)return;
+  swNtCur={id,ev};
+  const kd=swKind(r),how=swDoneHow(r),touch=swNtTouch();
+  document.getElementById('toast').classList.remove('show');
+  document.getElementById('swNtTitle').textContent=!after?'傳送通知':{ask:'已送出申請',agree:'已同意',ok:r.atB?'已同意，'+kd+'成立':kd+'已成立',
+    no:'已婉拒',cancel:'已撤回申請',done:how==='by'?'已登記 ✓':how==='self'?'已更新班表 ✓':'已核准 ✓',rej:'已退回'}[ev];
+  document.getElementById('swNtSub').textContent={ask:r.st==='wb'?'等待 '+r.bn+' 在 App 中同意'+(r.nm?'，之後由主管核准。':'。'):'等待主管核准。',
+    agree:'等待主管核准。',ok:'班表於主管的 App 開啟時更新。',no:'這筆申請已結束。',cancel:'這筆申請已結束。',
+    done:'班表已更新並發布 '+swDates(r)+'。',rej:'這筆申請已結束。'}[ev];
+  document.getElementById('swNtBody').innerHTML='<div class="swn-sec">傳給</div><div class="swn-to">'+swNtTo(r).map(n=>'<span class="swn-who">'+esc(n)+'</span>').join('')+'</div>'+
+    '<div class="swn-hint">'+(touch?'按「用 LINE 傳送」，在 LINE 勾選以上對象，或傳到有他們的群組。':'複製後貼到 LINE，傳給以上對象，或傳到有他們的群組。')+
+    '<button type="button" class="swn-q" data-swnq>為什麼要自己傳？</button></div>'+
+    '<div class="swn-why" hidden>App 無法代為傳送 LINE 訊息。對方與主管開啟 App 時，🔔 也會列出這筆申請；傳 LINE 讓他們不必開 App 就知道。</div>'+
+    '<div class="swn-sec">訊息內容<span>可修改</span></div><textarea class="txt swn-text" id="swNtText" rows="6"></textarea>';
+  const ta=document.getElementById('swNtText');ta.value=swNtText(r,ev);
+  const ln=document.getElementById('btnSwNtLine'),cp=document.getElementById('btnSwNtCopy');
+  ln.style.display=touch?'':'none';cp.classList.toggle('primary',!touch);
+  document.getElementById('btnSwNtClose').textContent='略過';
+  document.getElementById('ovSwNt').classList.add('show');
+  ta.rows=2;ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight+3,Math.round(innerHeight*.38))+'px'; // 依內容換行後的高度，最多約 4 成畫面
+}
+function swNtSent(){document.getElementById('btnSwNtClose').textContent='完成'}
+document.getElementById('btnSwNtLine').addEventListener('click',()=>{
+  const t=document.getElementById('swNtText').value.trim();if(!t)return;
+  const a=document.createElement('a');a.href='https://line.me/R/share?text='+encodeURIComponent(t);a.target='_blank';a.rel='noopener';
+  document.body.appendChild(a);a.click();a.remove();swNtSent();
+});
+document.getElementById('btnSwNtCopy').addEventListener('click',async()=>{
+  const ta=document.getElementById('swNtText'),t=ta.value.trim();if(!t)return;
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){try{ta.select();ok=document.execCommand('copy')}catch(e){}}
+  if(ok){showToast('已複製，可貼到 LINE');swNtSent()}else prompt('複製以下文字：',t);
+});
+document.getElementById('btnSwNtClose').addEventListener('click',()=>{document.getElementById('ovSwNt').classList.remove('show');swNtCur=null});
+document.getElementById('swNtBody').addEventListener('click',ev=>{
+  if(!ev.target.closest('[data-swnq]'))return;
+  const w=document.querySelector('#swNtBody .swn-why');w.hidden=!w.hidden;
+});
 document.getElementById('btnSwap').addEventListener('click',()=>openSwap());
 document.getElementById('btnSwapClose').addEventListener('click',()=>document.getElementById('ovSwap').classList.remove('show'));
 document.getElementById('btnSwapSend').addEventListener('click',swSend);
@@ -10832,7 +10892,7 @@ document.getElementById('swBody').addEventListener('click',ev=>{
   if((el=t.closest('[data-swb]'))){if(el.disabled)return;Object.assign(swForm,{b:el.dataset.swb,opt:null});renderSwap();return}
   if((el=t.closest('[data-swopt]'))){swForm.opt=el.dataset.swopt;renderSwap();return}
   if((el=t.closest('[data-swact]'))){swAct(el.dataset.swid,el.dataset.swact);return}
-  if((el=t.closest('[data-swshare]'))){swShare(el.dataset.swshare);return}
+  if((el=t.closest('[data-swshare]'))){swNtOpen(el.dataset.swshare);return}
 });
 /* ── 🔔 通知：換班申請 ── */
 function swNoticeHtml(){
@@ -10970,8 +11030,8 @@ async function swapApprove(){
   renderAll();
   document.getElementById('ovSwapRv').classList.remove('show');
   updateLeaveBadge();
-  showToast(ok?'<div class="ts-h">已核准 ✓</div><div class="ts-n">班表已更新並發布 '+esc(swDates(r))+'，夥伴開啟 App 時收到通知。</div>'
-              :'<div class="ts-h">已核准，但雲端寫入失敗</div><div class="ts-n">連線恢復後會自動寫入。</div>',4500,true);
+  if(ok){swNtOpen(r.id,true);return}
+  showToast('<div class="ts-h">已核准，但雲端寫入失敗</div><div class="ts-n">連線恢復後會自動寫入。</div>',4500,true);
 }
 function swDevId(){ // 這台裝置的代號（認領換班用）
   let id='';try{id=localStorage.getItem('paiban-dev-id')||''}catch(e){}
@@ -11015,7 +11075,7 @@ async function swapReject(){
   swLocal(r.id,obj);swAddMine(r.id+':rej');
   document.getElementById('ovSwapRv').classList.remove('show');
   renderSheet();updateLeaveBadge();
-  showToast('已退回');
+  swNtOpen(r.id,true);
 }
 document.getElementById('btnSwapOk').addEventListener('click',swapApprove);
 document.getElementById('btnSwapRej').addEventListener('click',swapReject);
@@ -12493,7 +12553,7 @@ document.getElementById('sheetTitle').addEventListener('input',scheduleSave);
 /* 點空白處：純選單／說明類視窗＝按它的「關閉」鈕（走同一套流程）；其他有輸入或設定的視窗一律不關，避免誤觸放棄修改 */
 const BACKDROP_CLOSE={ovNotice:'btnCloseNotice',ovMore:'btnCloseMore',ovHelp:'btnCloseHelp',ovHidden:'btnCloseHidden',ovStaffList:'btnCloseStaffList',
   ovOT:'btnCloseOT',ovTotal:'btnCloseTotal',ovCoverage:'btnCloseCoverage',ovReport:'btnCloseReport',
-  ovExportChoice:'btnCloseExportChoice',ovCodes:'btnCloseCodes',ovLook:'btnCloseLook',ovUpdates:'btnCloseUpdates',ovInstall:'btnCloseInstall',ovPublish:'btnPubLater',ovLvChk:'btnLvChkBack',ovPubChk:'btnPubChkBack',ovRedline:'btnRlCancel',ovAcctAdmin:'btnCloseAcctAdmin',ovAcctReject:'btnArCancel',ovCfgAdmins:'btnCloseAdmins',ovSwap:'btnSwapClose',ovSwapRv:'btnSwapRvClose'};
+  ovExportChoice:'btnCloseExportChoice',ovCodes:'btnCloseCodes',ovLook:'btnCloseLook',ovUpdates:'btnCloseUpdates',ovInstall:'btnCloseInstall',ovPublish:'btnPubLater',ovLvChk:'btnLvChkBack',ovPubChk:'btnPubChkBack',ovRedline:'btnRlCancel',ovAcctAdmin:'btnCloseAcctAdmin',ovAcctReject:'btnArCancel',ovCfgAdmins:'btnCloseAdmins',ovSwap:'btnSwapClose',ovSwapRv:'btnSwapRvClose',ovSwNt:'btnSwNtClose'};
 document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',ev=>{
   if(ev.target!==ov||ov.id==='ovCell')return; // 排班格子另有處理：改動即時套用，點外面直接關
   const btn=BACKDROP_CLOSE[ov.id]&&document.getElementById(BACKDROP_CLOSE[ov.id]);
