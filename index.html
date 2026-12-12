@@ -7914,6 +7914,7 @@ const CHANGELOG=[
     ['主管開啟 App 時，重新寫入一次夥伴端的班表與選名字的名單；被刪除時自動補回。',1],
     ['劃假選擇姓名時，選單偶爾跳回「選擇姓名」、選不到人。'],
     ['夥伴端左上角的標籤改為唯讀。'],
+    ['夥伴端的「匯出或備份」不再顯示「備份成 JSON 檔」（備份只能由主管載入）。'],
     ['店名較長時，店名欄自動加寬或縮小字，不再被截斷。'],
     ['後台「設定套用到哪個主管代碼」列出雲端上所有主管代碼與店名，不用先在這台裝置開過。',1],
   ]},
@@ -9323,6 +9324,7 @@ document.getElementById('btnCloseLook').addEventListener('click',()=>document.ge
 
 document.getElementById('btnExportMenu').addEventListener('click',()=>{
   document.getElementById('ovMore').classList.remove('show');
+  document.getElementById('btnExport').style.display=viewerMode?'none':''; // JSON 備份只給主管：夥伴那份不能載入，用不到
   document.getElementById('ovExportChoice').classList.add('show');
 });
 document.getElementById('btnCloseExportChoice').addEventListener('click',()=>document.getElementById('ovExportChoice').classList.remove('show'));
@@ -12351,6 +12353,7 @@ document.getElementById('btnGenColorPdf').addEventListener('click',()=>{
 });
 document.getElementById('btnExport').addEventListener('click',()=>{
   document.getElementById('ovExportChoice').classList.remove('show');
+  if(viewerMode)return;
   const at=Date.now(),t=new Date(at),p2=n=>String(n).padStart(2,'0');
   const blob=new Blob([JSON.stringify(Object.assign({},state,{_backupAt:at}),null,1)],{type:'application/json'}); // 記錄備份時間，載入時對照
   const a=document.createElement('a');
