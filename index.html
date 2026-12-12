@@ -397,6 +397,8 @@ th.corner{position:sticky;left:0;z-index:8!important;font-size:calc(12px*var(--u
   font:inherit;font-weight:700;text-align:center;letter-spacing:1px;padding:0;
 }
 .corner-input:focus{outline:1px dashed var(--blue)}
+.corner-input[readonly]{pointer-events:none}
+.corner-input[readonly]:focus{outline:none}
 td.name-cell{
   position:sticky;left:0;z-index:4;
   min-width:92px;max-width:92px;width:92px;
@@ -2488,7 +2490,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="m-title">刪除主管代碼</div>
     <div class="m-sub">即將刪除主管代碼：</div>
     <div id="delCodeName" style="color:var(--red);font-weight:700;font-size:18px;word-break:break-all;margin:4px 0 10px"></div>
-    <div class="small-note" style="color:var(--red)">此操作無法復原：雲端上該主管代碼的班表資料與對應的夥伴代碼將一併永久刪除。</div>
+    <div class="small-note" id="delCodeNote" style="color:var(--red)">此操作無法復原：雲端上該主管代碼的班表資料與對應的夥伴代碼將一併永久刪除。</div>
     <div class="m-actions">
       <button class="btn danger" id="btnConfirmDelCode">確定刪除</button>
       <button class="btn" id="btnCancelDelCode">取消</button>
@@ -3030,6 +3032,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <ul class="hul">
         <li>同一組主管代碼共用一份班表並即時同步。</li>
         <li>夥伴代碼僅可查看、無法修改，供夥伴端使用。</li>
+        <li>自訂代碼可用中文、英文小寫、數字與「-」，4～30 字；留空時自動產生 8 碼隨機英文與數字。中文代碼需一字不差（例如「台」與「臺」是不同的代碼）。</li>
         <li>夥伴代碼可換發：後台設定 →「管理主管代碼」→ 夥伴代碼「更改」，留空按確定＝自動產生隨機代碼。舊代碼立即失效，使用中的手機會清空畫面；已劃的假與異動紀錄一起搬到新代碼。</li>
         <li>雲端寫入失敗時（例如權限或資料量限制），修改先存在這台裝置，右上角顯示紅色提示並自動重試；重開 App 也會重新寫入。</li>
         <li>兩台裝置同時排班、或寫入失敗期間其他裝置有更新時，會逐格合併：只有一邊改過的格子保留該邊的修改；兩邊改了同一格，採用雲端的版本並提示是哪幾格。</li>
@@ -4054,6 +4057,14 @@ function removeCodeHistory(code){
     localStorage.setItem('paiban-code-history',JSON.stringify(hist));
   }catch(e){}
 }
+/* 代碼：自訂可用中文、英文小寫、數字與「-」（12/13 起可用中文）；全形英數與符號一律轉半形，英文轉小寫 */
+function normCode(s){return String(s||'').normalize('NFKC').trim().toLowerCase()}
+const CODE_RE=/^[a-z0-9\-\u3400-\u4dbf\u4e00-\u9fff]{4,30}$/,CODE_RULE='中文、英文小寫、數字與「-」，4～30 字';
+function codeOk(c){return CODE_RE.test(c)&&!isReservedCode(c)}
+async function genFreeCode(){ // 自動產生：8 碼隨機英數，先確認沒人用過（離線查不到就直接用）
+  for(let i=0;i<5;i++){const c=genCode();try{if(!await codeInUse(c))return c}catch(e){return c}}
+  return genCode();
+}
 async function codeInUse(code){ // 建立、改名前確認代碼沒人用：'store' 主管代碼、'view' 夥伴代碼；開啟保護讀不到也算有人用
   const has=async col=>{try{return (await FB.getDoc(FB.doc(FB.db,col,code))).exists()}catch(e){if(e&&e.code==='permission-denied')return true;throw e}};
   if(await has('stores'))return 'store';
@@ -4061,7 +4072,7 @@ async function codeInUse(code){ // 建立、改名前確認代碼沒人用：'st
   return null;
 }
 async function connectStore(code,isNew,silent){
-  code=code.trim();
+  code=String(code||'').normalize('NFKC').trim(); // 全形轉半形；大小寫維持原樣（舊資料）
   if(!code)return false;
   if(isReservedCode(code)){if(!silent)alert('此名稱為系統保留，無法作為主管代碼。');return false}
   const ref=FB.doc(FB.db,'stores',code);
@@ -4091,7 +4102,7 @@ async function connectStore(code,isNew,silent){
       // 建立全新店家前，先清空目前畫面資料，避免把原本店家的人員／班表複製過去
       state.store='';state.title='排班表';state.corner='';state.viewCode='';
       state.staff=[];state.months={};state.calCache={};state.config={};
-      state.viewCode='view-'+genCodeSuffix();
+      state.viewCode=await genFreeCode();
       state.pubV=1;state.pubLog=[]; // 新店家一開始就用發布機制
       state.config={acct:adminUser?{on:true,view:'login'}:{on:false,view:'code'}}; // 新店家：後台人員建立時預設開啟帳號驗證與班表保護；其他人建立時關閉，否則建立的人自己讀不到
       state.arcYears=[];state.arcHold={};
@@ -4184,14 +4195,15 @@ async function connectStore(code,isNew,silent){
     cloudStatus='雲端監聽中斷';setHint('雲端監聽中斷');
   });
   if(!state.viewCode){ // 舊資料尚無夥伴代碼：自動補產生並上傳
-    state.viewCode='view-'+genCodeSuffix();
+    state.viewCode=genCode();
     pushCloud();
   }
   if(pubLegacy(state)){pubMigrate();pushCloud()} // 第一次啟用發布機制
   if(pubFinalizePlans())pushCloud(); // 預約時間已過：改成已發布
   pubArmTimer();
   cloudStatus='雲端已連線｜主管代碼：'+code+'｜夥伴代碼：'+state.viewCode;
-  setHint('雲端已連線 ✓');
+  setHint('雲端已同步 ✓'); // 跟存檔後同一個用詞（原本連上時寫「雲端已連線 ✓」）
+  setTimeout(()=>{if(storeCode===code&&!viewerMode&&!viewAcked&&!acctGateCode&&(!acctVerify()||adminUser||acctIsMgrSelf()))pushCloud()},2500); // 連上後寫一次夥伴那份與選名字的名單：被刪掉時（12/13 事件）自動補回
   applyViewerUI();
   watchLeave();
   acctAfterConnect();
@@ -4984,7 +4996,26 @@ function syncYmSel(){ // 年月選單永遠跟著目前畫面上的月份（避�
   if(sy&&String(sy.value)!==String(state.y))sy.value=state.y;
   if(sm&&String(sm.value)!==String(state.m))sm.value=state.m;
 }
-function renderAll(){swBtnSync();syncYmSel();ensureRoster();fitCells();renderSheet();renderNotes();watchSticky();fitSheetHeight();updateReportBtn();lvOffRosterNotice();
+function fitStoreName(){ // 店名欄依文字長度調整：先加寬（擠不下時年月換行前為止），還放不下再縮小字（最小 13px）
+  const el=document.getElementById('storeName');if(!el||document.body.classList.contains('print-sizing'))return;
+  const bar=el.parentElement,ys=document.getElementById('selYear'),ms=document.getElementById('selMonth');
+  const t=el.value||el.placeholder||'',cs=getComputedStyle(el);
+  const avail=Math.max(96,bar.clientWidth-parseFloat(getComputedStyle(bar).paddingLeft)*2-ys.offsetWidth-ms.offsetWidth-20);
+  const c=fitStoreName.c||(fitStoreName.c=document.createElement('canvas').getContext('2d'));
+  const mw=f=>{c.font=cs.fontWeight+' '+f+'px '+cs.fontFamily;return c.measureText(t).width+t.length*2+8};
+  let fs=19,w=mw(fs);
+  while(w>avail&&fs>15)w=mw(--fs);
+  if(w>avail){ // 縮到 15px 還放不下：店名自己一行，年月換到下一行
+    const full=bar.clientWidth-parseFloat(getComputedStyle(bar).paddingLeft)*2-2;
+    fs=17;w=mw(fs);while(w>full&&fs>13)w=mw(--fs);
+    el.style.fontSize=fs+'px';el.style.width=Math.round(Math.min(full,w))+'px';return;
+  }
+  el.style.fontSize=fs+'px';el.style.width=Math.round(Math.max(96,w))+'px';
+}
+window.addEventListener('resize',fitStoreName);
+document.getElementById('storeName').addEventListener('input',fitStoreName);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitStoreName);
+function renderAll(){fitStoreName();swBtnSync();syncYmSel();ensureRoster();fitCells();renderSheet();renderNotes();watchSticky();fitSheetHeight();updateReportBtn();lvOffRosterNotice();
   if(Date.now()<todayScrollUntil)scrollSheetToToday()}
 /* 打開 App 時左右自動捲到「今天」：看的是本月就盡量把今天排在名字欄右邊第一格（月底捲到底為止，畫面寬就停在今天看得到的位置），其他月份從 1 號開始。
    剛打開的幾秒內資料還在陸續載入、會重畫好幾次，這段時間每次重畫都對齊一次；一碰到表格就停，不跟使用者搶。 */
@@ -5024,7 +5055,7 @@ function renderSheet(){
   const md=monthData(),N=daysInMonth();
   const pubCh=pubEnabled()?pubChanges(ym()):null; // 已發布後改過、還沒發布的格子
   const RD=[];for(let d=1;d<=N;d++)RD[d]=isRed(d)?' rd':''; // 紅字日：外觀設定可讓整欄淡淡上色
-  let h='<thead><tr><th class="corner" rowspan="2"><input id="cornerLabel" class="corner-input" value="'+esc(state.corner||'')+'" placeholder="標籤" aria-label="表格左上角標籤"></th>';
+  let h='<thead><tr><th class="corner" rowspan="2"><input id="cornerLabel" class="corner-input" value="'+esc(state.corner||'')+'"'+(viewerMode?' readonly tabindex="-1"':' placeholder="標籤"')+' aria-label="表格左上角標籤"></th>';
   for(let d=1;d<=N;d++){
     h+='<th class="day-th '+(isNational(d)?'nat':'')+RD[d]+'" data-day="'+d+'"><span class="d-num">'+d+'</span></th>';
   }
@@ -5227,9 +5258,14 @@ function needServerClock(){ // 劃假的開放判定、戰績那五天、預約�
   const last=new Date(y,m,0).getDate();
   return d>=last-2||d<=4;
 }
+var lvRefreshLater=false;
 function refreshLeaveIfOpen(){
-  if(document.getElementById('ovLeave').classList.contains('show'))renderLeaveBody();
+  if(!document.getElementById('ovLeave').classList.contains('show'))return;
+  const a=document.activeElement,b=document.getElementById('lvBody');
+  if(a&&b&&b.contains(a)&&/^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName)){lvRefreshLater=true;return} // 正在選姓名或輸入：先不重畫，否則手機的選單會選到被換掉的舊選單
+  renderLeaveBody();
 }
+document.getElementById('lvBody').addEventListener('focusout',()=>{if(lvRefreshLater)setTimeout(()=>{if(lvRefreshLater)refreshLeaveIfOpen()},0)});
 function fmtMd(ds){const p=String(ds||'').split('-');return p.length===3?(+p[1])+'/'+(+p[2]):''}
 /* 劃假練習畫面：假的名單、下個月的日曆，不連雲端、按送出也不會存。只在劃假視窗開著時有效，關掉就回到真的 */
 let lvDemo=false;
@@ -5763,6 +5799,7 @@ function openLeave(demo){
   updateLeaveBadge();
 }
 function renderLeaveBody(){
+  lvRefreshLater=false;
   const who=(viewerMode||lvIsDemo()||lvTab==='mine')?lvWho:null; // 全員總覽一律看全體開放的那個月
   const w=leaveWindowFor(who),ce=lvCanEdit(who);
   const ym=w.L&&w.L.ym?w.L.ym:ymOf(state.y,state.m);
@@ -5785,6 +5822,7 @@ function renderLeaveBody(){
   cfgBtn.style.display=(viewerMode||demo)?'none':'';
   cfgBtn.classList.toggle('primary',w.state==='off'); // 還沒開放時把設定變成主要動作
   document.getElementById('lvBody').innerHTML=lvTab==='mine'?lvMineHtml(ym,ce):lvAllHtml(ym);
+  const ws=document.getElementById('lvWhoSel');if(ws)ws.onchange=()=>lvWhoChange(ws); // 直接綁在選單上：選單被換掉時，舊選單選到的名字也照樣生效
 }
 function lvMineHtml(ym,ce){
   if(viewerMode&&acctVerify()&&!acctSelfSid()&&!lvIsDemo())return '<div class="lv-none">劃假需要登入帳號，劃假時會自動帶入自己的名字，也看得到自己劃了什麼。</div><button type="button" class="btn primary" data-lvacct="1" style="width:100%;min-height:44px">帳號登入</button>';
@@ -6195,13 +6233,7 @@ document.getElementById('btnCloseLeave').addEventListener('click',()=>{
 document.querySelectorAll('.lv-tab').forEach(t=>t.addEventListener('click',()=>{lvTab=t.dataset.lvtab;if(lvTab==='mine'&&!lvWho)acctLeaveSelf();renderLeaveBody()})); // 主管切到「我要劃假」：帶入自己綁定的名字
 document.getElementById('lvBody').addEventListener('change',ev=>{
   if(ev.target.id==='lvWhoSel'){
-    if(lvUnsent()&&!confirm('目前的劃假還沒送出，切換姓名會放棄這次的修改。確定要切換嗎？')){ev.target.value=lvWho||'';return}
-    lvWho=ev.target.value||null;
-    const ym=(leaveWindowFor(lvWho).L||{}).ym||ymOf(state.y,state.m);
-    const o=lvWho?leaveOf(ym,lvWho):null;
-    lvOriginal=o?JSON.parse(JSON.stringify(o)):{days:{},note:'',log:[]};
-    lvDraft=JSON.parse(JSON.stringify(lvOriginal));
-    renderLeaveBody();
+    return; // 由選單自己的 onchange 處理（lvWhoChange）
   }else if(ev.target.id==='lvBrushTime'||ev.target.id==='lvBrushTime2'){
     const v=parseInt(ev.target.value,10)||0;
     if(ev.target.id==='lvBrushTime')lvBrush.t=v;else lvBrush.t2=v;
@@ -6209,6 +6241,16 @@ document.getElementById('lvBody').addEventListener('change',ev=>{
     lvDraft.note=ev.target.value;
   }
 });
+function lvWhoChange(sel){
+  const v=sel.value||null;if(v===lvWho)return;
+  if(lvUnsent()&&!confirm('目前的劃假還沒送出，切換姓名會放棄這次的修改。確定要切換嗎？')){sel.value=lvWho||'';return}
+  lvWho=v;
+  const ym=(leaveWindowFor(lvWho).L||{}).ym||ymOf(state.y,state.m);
+  const o=lvWho?leaveOf(ym,lvWho):null;
+  lvOriginal=o?JSON.parse(JSON.stringify(o)):{days:{},note:'',log:[]};
+  lvDraft=JSON.parse(JSON.stringify(lvOriginal));
+  renderLeaveBody();
+}
 document.getElementById('lvBody').addEventListener('input',ev=>{
   if(ev.target.id==='lvNote'&&lvDraft)lvDraft.note=ev.target.value;
 });
@@ -7858,14 +7900,22 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151213.029';
+const APP_VERSION='4.1151213.030';
 const CHANGELOG=[
-  {v:'2026.12.13',ver:'4.1151213.029',add:[
+  {v:'2026.12.13',ver:'4.1151213.030',add:[
     ['新手教學加入換班介紹（換班有開放時）；排班、換班的教學也介紹長按格子。'],
     ['換班申請送出、同意、核准或退回後，可用 LINE 傳送通知給對方與主管（訊息自動帶入，在 LINE 選擇要傳的人或群組）；申請紀錄也可再傳一次。'],
+    ['自訂主管代碼、夥伴代碼可以使用中文；自動產生的代碼改為 8 碼隨機英文與數字，不再加「kbk-」「view-」開頭。已在使用的代碼不變。',1],
   ],fix:[
     ['新手教學的加班時數由 7 步改為一個畫面說明。'],
     ['後台關閉「開放換班」時，主管代碼的「🔁 換班」只保留「幫夥伴登記」，不再顯示「我要換班」。',1],
+    ['右上角的雲端狀態統一寫「雲端已同步 ✓」；重新整理後原本寫「雲端已連線 ✓」，跟修改後的用詞不一致。',1],
+    ['刪除主管代碼時，若它記的夥伴代碼還有其他主管代碼在用，只刪除主管代碼，夥伴代碼與底下的帳號、劃假、換班紀錄都保留；確認畫面寫出會刪除哪些。原本會一併刪掉，從其他店複製出來的舊代碼被刪除時，會刪到原本那間店的帳號與劃假。',1],
+    ['主管開啟 App 時，重新寫入一次夥伴端的班表與選名字的名單；被刪除時自動補回。',1],
+    ['劃假選擇姓名時，選單偶爾跳回「選擇姓名」、選不到人。'],
+    ['夥伴端左上角的標籤改為唯讀。'],
+    ['店名較長時，店名欄自動加寬或縮小字，不再被截斷。'],
+    ['後台「設定套用到哪個主管代碼」列出雲端上所有主管代碼與店名，不用先在這台裝置開過。',1],
   ]},
   {v:'2026.12.12',ver:'4.1151212.028',add:[
     ['排班中長按格子（電腦按右鍵）可複製這格、貼上或清除，排重複的班不用每格重新點選。',1],
@@ -11482,7 +11532,9 @@ function renderCfgTargetOptions(){
   if(storeCode&&!viewerMode)codes.push(storeCode);
   if(cfgTargetCode&&!codes.includes(cfgTargetCode))codes.unshift(cfgTargetCode);
   getCodeHistory().forEach(h=>{if(!codes.includes(h.code))codes.push(h.code)});
-  sel.innerHTML=codes.map(c=>'<option value="'+esc(c)+'"'+(c===cfgTargetCode?' selected':'')+'>'+esc(c)+(c===storeCode?'（目前使用中）':'')+'</option>').join('');
+  const name={};(mgrCloud||[]).forEach(c=>{name[c.code]=c.store;if(!codes.includes(c.code))codes.push(c.code)}); // 後台人員：雲端上所有的主管代碼（不用先在這台開過）
+  if(mgrCloud)for(let i=codes.length-1;i>=0;i--)if(!(codes[i] in name)&&codes[i]!==storeCode&&codes[i]!==cfgTargetCode)codes.splice(i,1); // 雲端上已刪除的不列
+  sel.innerHTML=codes.map(c=>'<option value="'+esc(c)+'"'+(c===cfgTargetCode?' selected':'')+'>'+esc(c)+(c===storeCode?'（目前使用中）':name[c]?'（'+esc(name[c])+'）':'')+'</option>').join('');
 }
 async function loadCfgTarget(code){
   const msg=document.getElementById('cfgTargetMsg');
@@ -11513,6 +11565,7 @@ function openAdminPanel(){
   cfgTargetCode=viewerMode?'':storeCode;cfgTargetPayload=null;
   startCalDraft();
   renderCfgTargetOptions();
+  if(adminUser)mgrLoadCloud(); // 讀到後重新列出選單
   document.getElementById('cfgTargetOther').value='';
   document.getElementById('btnAdminMgrCodes').style.display=viewerMode?'none':'';
   renderImportBtns();
@@ -11522,7 +11575,7 @@ function openAdminPanel(){
 }
 document.getElementById('cfgTarget').addEventListener('change',ev=>loadCfgTarget(ev.target.value));
 document.getElementById('btnCfgLoadOther').addEventListener('click',()=>{
-  const code=document.getElementById('cfgTargetOther').value.trim().toLowerCase();
+  const code=normCode(document.getElementById('cfgTargetOther').value);
   if(!code){alert('請輸入要載入的主管代碼。');return}
   loadCfgTarget(code);
 });
@@ -11697,11 +11750,11 @@ function openMgrPanel(){
   document.getElementById('ovMgrPanel').classList.add('show');
 }
 document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
-  let newCode=prompt('將夥伴代碼「'+state.viewCode+'」改成什麼？\n（英文小寫、數字、"-"，4～30字；留空按確定＝自動產生隨機代碼）','');
+  let newCode=prompt('將夥伴代碼「'+state.viewCode+'」改成什麼？\n（'+CODE_RULE+'；留空按確定＝自動產生隨機代碼）','');
   if(newCode===null)return;
-  newCode=newCode.trim().toLowerCase();
-  if(!newCode)newCode='view-'+genCodeSuffix();
-  if(!/^[a-z0-9-]{4,30}$/.test(newCode)||isReservedCode(newCode)){alert('格式不正確。');return}
+  newCode=normCode(newCode);
+  if(!newCode)newCode=await genFreeCode();
+  if(!codeOk(newCode)){alert('格式不正確，限用'+CODE_RULE+'。');return}
   if(newCode===state.viewCode)return;
   try{
     // 不能跟任何現有的主管代碼或夥伴代碼重複，避免誤連到別人的資料
@@ -11783,6 +11836,7 @@ async function mgrLoadCloud(){ // 列出雲端上的主管代碼（含其他裝�
   }catch(e){mgrCloud=null}
   mgrCloudBusy=false;
   if(document.getElementById('ovMgrPanel').classList.contains('show'))renderMgrList(true);
+  if(document.getElementById('ovAdmin').classList.contains('show'))renderCfgTargetOptions();
 }
 function renderMgrList(fromCloud){
   if(!fromCloud){mgrCloud=null;mgrLoadCloud()}
@@ -11813,10 +11867,10 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
   }
   if(rn){
     const oldCode=rn.dataset.mgrRename;
-    let newCode=prompt('將主管代碼「'+oldCode+'」改成什麼？（英文小寫、數字、"-"，4～30字）',oldCode);
+    let newCode=prompt('將主管代碼「'+oldCode+'」改成什麼？（'+CODE_RULE+'）',oldCode);
     if(newCode===null)return;
-    newCode=newCode.trim().toLowerCase();
-    if(!/^[a-z0-9-]{4,30}$/.test(newCode)||isReservedCode(newCode)){alert('格式不正確。');return}
+    newCode=normCode(newCode);
+    if(!codeOk(newCode)){alert('格式不正確，限用'+CODE_RULE+'。');return}
     if(newCode===oldCode)return;
     try{
       const oldRef=FB.doc(FB.db,'stores',oldCode);
@@ -11850,23 +11904,54 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
     return;
   }
   if(del){
-    const code=del.dataset.mgrDel;
+    const code=del.dataset.mgrDel,ov=document.getElementById('ovConfirmDelCode'),note=document.getElementById('delCodeNote'),ok=document.getElementById('btnConfirmDelCode');
     document.getElementById('delCodeName').textContent=code;
-    document.getElementById('ovConfirmDelCode').classList.add('show');
-    document.getElementById('ovConfirmDelCode').dataset.pendingCode=code;
+    ov.dataset.pendingCode=code;ov.dataset.pendingVc='';ov.dataset.keepVc='';
+    note.textContent='讀取中…';ok.disabled=true;ov.classList.add('show');
+    const r=await delCodePlan(code);
+    if(ov.dataset.pendingCode!==code)return;
+    if(!r){note.textContent='讀取失敗，請確認網路連線後再試一次。';return}
+    ov.dataset.pendingVc=r.vc||'';ov.dataset.keepVc=r.keep?'1':'';ok.disabled=false;
+    note.textContent=!r.vc?'此操作無法復原：雲端上這個主管代碼的班表資料將永久刪除。'
+      :r.keep?'此操作無法復原：只刪除這個主管代碼的班表資料。它記的夥伴代碼「'+r.vc+'」'+(r.by?'也是「'+r.by+'」在用':'無法確認是否還有其他主管代碼在用')+'，夥伴代碼與底下的帳號、劃假、換班紀錄都會保留。'
+      :'此操作無法復原：雲端上這個主管代碼的班表資料，以及夥伴代碼「'+r.vc+'」與底下的帳號、劃假、換班紀錄，都會永久刪除。';
   }
 });
+/* 刪除前先查：這個主管代碼記的夥伴代碼，是不是還有別的主管代碼在用（舊版從別的店複製出來的代碼，會記著同一組夥伴代碼）。
+   12/13 曾因此刪掉 tytl01 的帳號與劃假。查不到就當作有人在用，只刪主管代碼。 */
+async function delCodePlan(code){
+  try{
+    const snap=await FB.getDoc(FB.doc(FB.db,'stores',code));
+    let vc=null;
+    if(snap.exists()){vc=snap.data().viewCode||null;try{vc=JSON.parse(snap.data().data||'{}').viewCode||vc}catch(e){}}
+    if(!vc)return {vc:null};
+    if(storeCode&&storeCode!==code&&!viewerMode&&state.viewCode===vc)return {vc,keep:true,by:storeCode};
+    try{
+      const l=await FB.getDoc(FB.doc(FB.db,'links',vc));
+      if(l.exists()&&l.data().mgr&&l.data().mgr!==code)return {vc,keep:true,by:l.data().mgr};
+    }catch(e){}
+    try{
+      const qs=await FB.getDocs(FB.collection(FB.db,'stores'));
+      for(const d of qs.docs){
+        if(d.id===code||d.id.includes('_')||isReservedCode(d.id))continue;
+        let v=d.data().viewCode||'';try{v=JSON.parse(d.data().data||'{}').viewCode||v}catch(e){}
+        if(v===vc)return {vc,keep:true,by:d.id};
+      }
+    }catch(e){return {vc,keep:true,by:''}}
+    return {vc,keep:false};
+  }catch(e){return null}
+}
 document.getElementById('btnCancelDelCode').addEventListener('click',()=>document.getElementById('ovConfirmDelCode').classList.remove('show'));
 document.getElementById('btnConfirmDelCode').addEventListener('click',async()=>{
-  const code=document.getElementById('ovConfirmDelCode').dataset.pendingCode;
-  document.getElementById('ovConfirmDelCode').classList.remove('show');
+  const ov=document.getElementById('ovConfirmDelCode'),code=ov.dataset.pendingCode,keepVc=!!ov.dataset.keepVc;
+  ov.classList.remove('show');
   try{
-    // 夥伴代碼跟主管代碼是綁在一起的一組，刪除前先讀出對應的夥伴代碼一併清除
     const snap=await FB.getDoc(FB.doc(FB.db,'stores',code));
     let pairedView=null,arcYs=[];
     if(snap.exists()&&snap.data().data){
       try{const o=JSON.parse(snap.data().data);pairedView=o.viewCode||null;arcYs=o.arcYears||[]}catch(e){}
     }
+    if(keepVc||pairedView!==(ov.dataset.pendingVc||null))pairedView=null; // 還有其他主管代碼在用（或剛剛被改過）：夥伴代碼這一組不動
     await FB.deleteDoc(FB.doc(FB.db,'stores',code));
     for(const Y of arcYs){ // 年份封存一併刪除，不留孤兒文件
       try{await FB.deleteDoc(FB.doc(FB.db,'stores',arcId(code,Y)))}catch(e){}
@@ -11906,15 +11991,15 @@ document.getElementById('btnConfirmDelCode').addEventListener('click',async()=>{
   }catch(e){alert('刪除失敗，請確認網路連線與 Firestore 設定。')}
 });
 document.getElementById('btnMgrCreate').addEventListener('click',async()=>{
-  let code=document.getElementById('mgrNewCode').value.trim().toLowerCase();
+  let code=normCode(document.getElementById('mgrNewCode').value);
   if(code){
-    if(!/^[a-z0-9-]{4,30}$/.test(code)||isReservedCode(code)){alert('自訂代碼限用英文小寫、數字與「-」，長度 4～30 字。');return}
+    if(!codeOk(code)){alert('自訂代碼限用'+CODE_RULE+'。');return}
     try{
       const used=await codeInUse(code);
       if(used){alert('代碼「'+code+'」已被'+(used==='view'?'夥伴代碼':'主管代碼')+'使用，請換一個。');return}
     }catch(e){alert('連線失敗，請檢查網路連線。');return}
   }else{
-    code=genCode();
+    code=await genFreeCode();
   }
   document.getElementById('ovMgrPanel').classList.remove('show');
   if(await connectStore(code,true,false)){
@@ -11947,13 +12032,13 @@ document.getElementById('btnFirstJoin').addEventListener('click',()=>{
   document.getElementById('joinCode').value='';
   document.getElementById('ovJoinStore').classList.add('show');
 });
-function genCodeSuffix(){
+function genCodeSuffix(n){ // 不用 i、l、o、0、1，避免看錯
   const chars='abcdefghjkmnpqrstuvwxyz23456789';let s='';
-  const rnd=new Uint8Array(6);crypto.getRandomValues(rnd);
+  const rnd=new Uint8Array(n||8);crypto.getRandomValues(rnd);
   for(const b of rnd)s+=chars[b%chars.length];
   return s;
 }
-function genCode(){return 'kbk-'+genCodeSuffix()}
+function genCode(){return genCodeSuffix(8)} // 主管、夥伴代碼共用：8 碼隨機英數，不加開頭（原本 kbk-、view-＋6 碼）
 document.getElementById('newCode').addEventListener('keydown',ev=>{
   if(ev.key==='Enter'){ev.preventDefault();document.getElementById('btnNewStore').click();}
 });
@@ -11964,10 +12049,10 @@ document.getElementById('codesJoinIn').addEventListener('keydown',ev=>{
   if(ev.key==='Enter'){ev.preventDefault();document.getElementById('btnCodesJoin').click();}
 });
 document.getElementById('btnNewStore').addEventListener('click',async()=>{
-  let code=document.getElementById('newCode').value.trim().toLowerCase();
+  let code=normCode(document.getElementById('newCode').value);
   if(code){
-    if(!/^[a-z0-9-]{4,30}$/.test(code)||isReservedCode(code)){
-      alert('自訂代碼限用英文小寫、數字與「-」，長度 4～30 字。');return;
+    if(!codeOk(code)){
+      alert('自訂代碼限用'+CODE_RULE+'。');return;
     }
     if(code.length<8&&!confirm('代碼「'+code+'」偏短，容易被猜到——知道代碼的人就能查看與修改班表。建議加上隨機數字（例如 '+code+'-'+String(Math.floor(Math.random()*9000)+1000)+'）。\n\n仍要使用這組短代碼嗎？'))return;
     // 檢查是否已被使用，避免不小心接管／併入別人的班表；夥伴代碼也算，否則會建立同名的主管代碼，夥伴打開後進到空白店家
@@ -11983,7 +12068,7 @@ document.getElementById('btnNewStore').addEventListener('click',async()=>{
       }
     }catch(e){alert('連線失敗，請檢查網路連線。');return}
   }else{
-    code=genCode();
+    code=await genFreeCode();
   }
   if(await connectStore(code,true,false)){
     document.getElementById('ovSetup').classList.remove('show');
