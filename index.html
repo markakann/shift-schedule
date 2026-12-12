@@ -444,6 +444,9 @@ tr.sum-row .seg-lines{position:absolute;inset:1px 3px;display:flex;flex-directio
 tr.sum-row.segs-3 .sum-cell,tr.sum-row.segs-3 td.name-cell{height:40px!important}
 tr.sum-row.segs-4 .sum-cell,tr.sum-row.segs-4 td.name-cell{height:50px!important}
 tr.sum-row.segs-off .sum-cell,tr.sum-row.segs-off td.name-cell{height:26px!important}
+.day-cell[colspan]::before{display:none} /* 跨整列的提示格（例如「本月無人員」）不畫斜線 */
+.day-cell[colspan]{overflow:visible}
+.day-cell .span-note{position:sticky;left:100px;display:inline-block;max-width:calc(100vw - 130px);white-space:normal} /* 畫面捲到月中時，提示文字也看得到 */
 .day-cell::before{ /* 未排：底線／，任何班別都保留。用實心旋轉短條取代漸層，列印才不會糊邊 */
   content:'';position:absolute;left:50%;top:50%;width:170%;height:1px;
   background:var(--pencil);transform:translate(-50%,-50%) rotate(-45deg);
@@ -2960,7 +2963,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="hr"></div>
     <div class="sec-label">外觀設定</div>
     <ul class="hul">
-      <li>位置：工具列最右邊、「？」左邊的 <b>🎨</b>。</li>
+      <li>位置：工具列上的 <b>🎨</b>。</li>
       <li>可調整字體、字級、格子高度、格線深淺、重點色、紙張顏色、上下班時間的字色、表頭底色、紅字日整欄底色與深色模式。</li>
       <li><b>字體</b>　預設為裝置原有字體。另提供思源宋體、昭源圓體、芫荽三種免費商用字體（SIL OFL 1.1），選用時向 Google Fonts 下載字檔，該連線會使 Google 取得本次的連線資訊；未選用時不產生任何對外連線。</li>
       <li>芫荽僅有一個字重，粗體由系統合成，與其他字體略有差異。</li>
@@ -3994,6 +3997,7 @@ async function initFirebase(){
     const inv=acctInviteParam(saved); // 帳號邀請連結：網址帶夥伴代碼
     if(inv&&await connectStore(inv.code,false,true)){if(inv.acct)acctAfterInvite()}
     else if(saved)await connectStore(saved,false,true);
+    else if(localOnlyOn())enterLocalOnly(false); // 之前選了「先不用（僅存本機）」
     else openFirstSetup();
   }catch(e){
     FB=null;cloudStatus='雲端無法載入（本機模式）';
@@ -4088,7 +4092,7 @@ async function connectStore(code,isNew,silent){
   viewerMode=false;
   storeCode=code;
   cloudBoot=null;
-  try{localStorage.setItem('paiban-store-code',code);localStorage.setItem('paiban-mode','edit')}catch(e){}
+  try{localStorage.removeItem('paiban-local-only');localStorage.setItem('paiban-store-code',code);localStorage.setItem('paiban-mode','edit')}catch(e){}
   recordCodeHistory(code);
   if(unsubCloud)unsubCloud();
   unsubCloud=FB.onSnapshot(ref,s=>{
@@ -4194,7 +4198,7 @@ async function connectViewer(code,silent){ // 以夥伴代碼連線：唯讀，�
   }
   viewerMode=true;
   storeCode=code;
-  try{localStorage.setItem('paiban-store-code',code);localStorage.setItem('paiban-mode','view')}catch(e){}
+  try{localStorage.removeItem('paiban-local-only');localStorage.setItem('paiban-store-code',code);localStorage.setItem('paiban-mode','view')}catch(e){}
   if(unsubCloud)unsubCloud();
   unsubCloud=FB.onSnapshot(vref,s=>{
     if(!s.exists()){
@@ -5125,7 +5129,7 @@ function renderSheet(){
     h+='</tr>';
   }
   if(!visible.length){
-    h+='<tr><td class="name-cell c-fade" style="font-size:12px">本月無人員</td><td class="day-cell c-fade" colspan="'+N+'" style="max-width:none;width:auto;background-image:none;font-size:13px;padding:8px">按「＋ 人員」新增，或在人員視窗從「過往人員」重新加入</td></tr>';
+    h+='<tr><td class="name-cell c-fade" style="font-size:12px">本月無人員</td><td class="day-cell c-fade" colspan="'+N+'" style="max-width:none;width:auto;background-image:none;font-size:13px;padding:8px"><span class="span-note">按「＋ 人員」新增，或在人員視窗從「過往人員」重新加入</span></td></tr>';
   }
   h+='</tbody>';
   document.getElementById('sheet').innerHTML=h;
@@ -6867,7 +6871,7 @@ function cellSwapFrom(sid,day){ // 夥伴長按自己的班：帶到申請換班
   document.addEventListener('pointerdown',ev=>{const m=document.getElementById('cellMenu');if(m&&m.classList.contains('show')&&!ev.target.closest('#cellMenu'))cellMenuClose()},true);
   window.addEventListener('scroll',()=>{cancel();cellMenuClose()},true);
   window.addEventListener('resize',cellMenuClose);
-  document.addEventListener('keydown',ev=>{if(ev.key==='Escape')cellMenuClose()});
+  document.addEventListener('keydown',ev=>{if(ev.key!=='Escape')return;const m=document.getElementById('cellMenu');if(m&&m.classList.contains('show')){cellMenuClose();ev.preventDefault()}});
 })();
 
 /* ────────── 事件 ────────── */
@@ -7826,14 +7830,19 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151212.027';
+const APP_VERSION='4.1151212.028';
 const CHANGELOG=[
-  {v:'2026.12.12',ver:'4.1151212.027',add:[
+  {v:'2026.12.12',ver:'4.1151212.028',add:[
     ['排班中長按格子（電腦按右鍵）可複製這格、貼上或清除，排重複的班不用每格重新點選。',1],
     ['長按自己的班，直接帶到申請換班並選好這一班（換班有開放時）。'],
     ['底部彈出的視窗上方有把手，往下滑就能關閉；有修改還沒儲存時，會先詢問要不要儲存。'],
   ],fix:[
     ['長按或拖曳不再選到文字、跳出複製選單；電腦滑鼠移到文字上不再出現打字游標。'],
+    ['選「先不用（僅存本機）」後會記住，重新開啟不再跳出雲端同步設定；「⋯ 更多」改寫「僅本機模式」，不再誤寫雲端已連線。'],
+    ['電腦按 Esc 可關閉最上層的視窗（有修改時先詢問是否儲存）。'],
+    ['沒有人員時，「本月無人員」那一列不再出現斜線。'],
+    ['新手教學與說明不再寫「？」在右上角（手機上工具列會換行）。'],
+    ['離線開啟時，圖示不會讀到錯誤的檔案；更新時只清除班表自己的舊快取，不影響同一個網站的其他 App。'],
   ]},
   {v:'2026.12.08',ver:'4.1151208.026',add:[
     ['瀏覽器資料被清除後（例如 iPhone 的 Safari 一段時間沒開），在一開始的畫面按「用帳號登入」，登入後自動回到這個帳號加入的班表；加入兩間以上時選擇要進哪一間。'],
@@ -8691,7 +8700,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
   ];
   if(role==='edit')return [
     {h:full?'歡迎使用我的班表':'功能介紹',b:full
-      ?'主管版新手教學，依序介紹班表、排班、人員與劃假管理，並實際操作一次排班、開放劃假設定與劃假，約 5 分鐘。<br>各部分可於右上角「？」個別重看。'
+      ?'主管版新手教學，依序介紹班表、排班、人員與劃假管理，並實際操作一次排班、開放劃假設定與劃假，約 5 分鐘。<br>各部分可於工具列的「？」個別重看。'
       :'依序介紹班表與各項功能，約 2 分鐘。<br>排班、開放劃假、劃假的實際操作，可於「？」個別查看。'},
     blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+SHEET()+'<br>表頭「！」：'+RED('紅色')+'為當日人力不符規則，<b class="c-amber">黃色</b>為出勤天數超標，點選可查看原因。'}),
     blank(SYM),
@@ -8752,7 +8761,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
   ];
   return [
     {h:full?'歡迎使用我的班表':'功能介紹',b:full
-      ?'依序介紹班表的看法與各項功能，並以練習畫面操作一次劃假，約 2 分鐘。<br>各部分可於右上角「？」個別重看。'
+      ?'依序介紹班表的看法與各項功能，並以練習畫面操作一次劃假，約 2 分鐘。<br>各部分可於工具列的「？」個別重看。'
       :'依序介紹班表的看法與各項功能，約 1 分鐘。<br>劃假的實際操作，可於「？」的「🏖 劃假教學」查看。'},
     blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+SHEET()+'<br>表頭紅字為週末與國定假日。'}),
     blank({el:()=>tourShown(tourCell()),h:'看懂一格班',b:td=>{
@@ -9349,7 +9358,7 @@ function acctFollowRole(){ // 主管調整身分後，代碼自動跟著換，�
   const m=acctMember;if(!m||m.status!=='active'||adminUser||!authUser||acctBusy)return false;
   const decided=!!m.roleBy&&m.roleBy>=(m.roleAt||0);
   if(m.role!=='mgr'&&decided){ // 設為夥伴：用主管代碼開的改用夥伴代碼
-    if(acctPeekMgr&&viewerMode){acctPeekMgr=null;try{localStorage.setItem('paiban-store-code',storeCode);localStorage.setItem('paiban-mode','view')}catch(e){}return false}
+    if(acctPeekMgr&&viewerMode){acctPeekMgr=null;try{localStorage.removeItem('paiban-local-only');localStorage.setItem('paiban-store-code',storeCode);localStorage.setItem('paiban-mode','view')}catch(e){}return false}
     const vc=acctGateCode&&acctGateMgr?acctGateVc:(!viewerMode&&storeCode&&acctVerify()?state.viewCode:null);
     if(!vc)return false;
     acctGateCode=null;acctGateMgr=false;acctGateVc=null;acctPeekMgr=null;acctSoft=false;
@@ -9556,7 +9565,7 @@ async function acctEnterGate(code,mgr,hint){
   mgr=!!mgr;
   const same=acctGateCode===code&&acctGateMgr===mgr;
   acctGateCode=code;acctGateMgr=mgr;
-  try{localStorage.setItem('paiban-store-code',code);localStorage.setItem('paiban-mode',mgr?'edit':'view')}catch(e){}
+  try{localStorage.removeItem('paiban-local-only');localStorage.setItem('paiban-store-code',code);localStorage.setItem('paiban-mode',mgr?'edit':'view')}catch(e){}
   cloudStatus=(mgr?'主管代碼：':'夥伴代碼：')+code+'（需要登入）';setHint('需要登入');
   if(!same){acctGateVc=mgr?null:code;acctGateNoVc=false;acctRosterCache=null;acctGateTried=''}
   if(mgr&&hint&&hint.vc){acctGateVc=hint.vc;acctGateNoVc=false;acctGateSoft=!!hint.soft}
@@ -9613,7 +9622,7 @@ async function acctPeek(){ // 先看班表
     const code=acctGateCode,vc=acctGateVc;
     acctPeekMgr=code;acctPeekCode=vc;
     acctGateCode=null;acctGateMgr=false;acctGateVc=null;ov.classList.remove('show','gate');
-    if(await connectViewer(vc,true)){try{localStorage.setItem('paiban-store-code',code);localStorage.setItem('paiban-mode','edit')}catch(e){}}
+    if(await connectViewer(vc,true)){try{localStorage.removeItem('paiban-local-only');localStorage.setItem('paiban-store-code',code);localStorage.setItem('paiban-mode','edit')}catch(e){}}
     else{acctPeekMgr=null;acctEnterGate(code,true)}
   }
 }
@@ -11929,9 +11938,16 @@ async function joinCodeFrom(inputId,ovId){ // 加入現有代碼（首次設定�
 }
 document.getElementById('btnJoinStore').addEventListener('click',()=>joinCodeFrom('joinCode','ovJoinStore'));
 document.getElementById('btnCodesJoin').addEventListener('click',()=>joinCodeFrom('codesJoinIn','ovCodes'));
-document.getElementById('btnSkipCloud').addEventListener('click',()=>{
+/* 僅本機模式：選「先不用」會記住（paiban-local-only），重新開啟不再跳雲端同步設定；之後加入或建立代碼就取消 */
+const LOCAL_ONLY_STATUS='僅本機模式：資料只存在這台裝置，沒有雲端同步';
+function localOnlyOn(){try{return localStorage.getItem('paiban-local-only')==='1'}catch(e){return false}}
+function enterLocalOnly(remember){
   document.getElementById('ovFirstSetup').classList.remove('show');
-  setHint('僅本機模式');
+  if(remember)try{localStorage.setItem('paiban-local-only','1')}catch(e){}
+  cloudStatus=LOCAL_ONLY_STATUS;setHint('僅本機模式');
+}
+document.getElementById('btnSkipCloud').addEventListener('click',()=>{
+  enterLocalOnly(true);
   maybeStartTour(); // 選「先不用」直接使用本機班表：第一次一樣開始新手教學
 });
 function computeAndApplyPrintSizing(){
@@ -12519,6 +12535,18 @@ function swipeCloseNow(ov){ // 不儲存直接關：關閉鈕自己的「確定�
   const b=swipeCloseBtn(ov);if(!b){ov.classList.remove('show');return}
   const c0=window.confirm;window.confirm=()=>true;try{b.click()}finally{window.confirm=c0}
 }
+document.addEventListener('keydown',ev=>{ // 電腦按 Esc：關掉最上層的視窗（跟下滑一樣，有修改先問）
+  if(ev.key!=='Escape'||ev.isComposing||ev.defaultPrevented||document.getElementById('tour'))return;
+  const ask=document.getElementById('swipeAsk');
+  if(ask&&ask.classList.contains('show')){ask.classList.remove('show');ev.preventDefault();return}
+  const shown=[...document.querySelectorAll('.overlay.show')];if(!shown.length)return;
+  const ov=shown.map((o,i)=>({o,i,z:+getComputedStyle(o).zIndex||0})).sort((a,b)=>a.z-b.z||a.i-b.i).pop().o; // 最上層
+  if(ov.id==='ovFirstSetup'){enterLocalOnly(false);ev.preventDefault();return} // 這次先用本機，不記住
+  if(ov.classList.contains('gate')||ov.classList.contains('full')||!SWIPE_CLOSE[ov.id])return;
+  ev.preventDefault();
+  if(swipeDirty(ov)){swipeAsk(ov);return}
+  const b=swipeCloseBtn(ov);if(b)b.click();else ov.classList.remove('show');
+});
 function swipeAsk(ov){
   const c=SWIPE_SAVE[ov.id];let a=document.getElementById('swipeAsk');
   if(!a){
