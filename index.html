@@ -829,6 +829,49 @@ html.dark .ins-status{color:var(--fade2)}
 .swp-chk{font-size:13.5px;line-height:1.65}
 .swp-chk .w{color:#a85c07}
 .swp-chk .ok{color:#2a7a3e}
+/* 資料保護：備份與還原、回收區 */
+#ovBk,#ovTr{z-index:93}
+#ovBkView .btn:disabled,#ovBk .btn:disabled{opacity:.45;cursor:default}
+#ovBkView{z-index:94}
+.bk-status{border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--paper)}
+.bk-status .row{display:flex;align-items:baseline;gap:8px;font-size:13.5px;line-height:1.7}
+.bk-status .row>b{min-width:4.6em;flex:none;color:#777;font-weight:700;font-size:12.5px}
+.bk-status .ok{color:#2a7a3e;font-weight:700}
+.bk-status .ng{color:var(--red);font-weight:700}
+.bk-keep{font-size:12px;color:#888;margin-top:6px;line-height:1.5}
+.bk-q{border:0;background:transparent;color:var(--blue);font:inherit;font-size:12px;font-weight:700;padding:0 2px;cursor:pointer}
+.bk-tip{font-size:12px;color:#777;line-height:1.55;margin-top:6px;padding:7px 10px;border-radius:8px;background:var(--bg)}
+.bk-sec{font-size:13px;font-weight:700;color:#777;margin:14px 0 6px;display:flex;align-items:baseline;gap:8px}
+.bk-sec span{font-weight:400;font-size:12px;color:#999}
+.bk-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:9px;background:var(--paper);color:var(--ink);font:inherit;padding:8px 10px;margin-top:6px;cursor:pointer}
+.bk-item .t{font-weight:700;font-size:14px;white-space:nowrap}
+.bk-item .t small{font-weight:600;font-size:11.5px;color:#999;margin-left:4px}
+.bk-item .s{font-size:12px;color:#888;line-height:1.45}
+.bk-item .c{margin-left:auto;color:#aaa;font-size:20px}
+.bk-empty{font-size:13px;color:#888;padding:8px 2px;line-height:1.55}
+.bk-cmp{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.bk-cmp th,.bk-cmp td{border:0;border-bottom:1px solid var(--line);padding:5px 6px;text-align:left;background:transparent}
+.bk-cmp th{font-size:12px;color:#888;font-weight:700}
+.bk-cmp td.diff{color:var(--blue);font-weight:700}
+.bk-opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:9px;padding:9px 11px;margin-top:7px;background:var(--paper);cursor:pointer}
+.bk-opt input{margin-top:3px;width:18px;height:18px;flex:none;accent-color:var(--blue)}
+.bk-opt b{display:block;font-size:14px}
+.bk-opt span{display:block;font-size:12.5px;color:#666;line-height:1.5;margin-top:1px}
+.bk-opt.off{opacity:.55;cursor:default}
+.bk-note{font-size:12.5px;color:#777;line-height:1.55;margin-top:10px}
+.bk-warn{font-size:12.5px;color:#a85c07;line-height:1.55;margin-top:8px;padding:7px 10px;border-radius:8px;background:#fff1dc}
+.tr-card{border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:8px;background:var(--paper)}
+.tr-h{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px}
+.tr-h b{font-size:14.5px;word-break:break-all}
+.tr-left{margin-left:auto;font-size:12px;font-weight:700;padding:1px 8px;border-radius:10px;background:#eee;color:#666;white-space:nowrap}
+.tr-left.soon{background:#fbe6e6;color:#a33}
+.tr-meta{font-size:12px;color:#999;margin-top:3px}
+.tr-what{font-size:13px;color:#555;margin-top:4px;line-height:1.5}
+.tr-more{font-size:12.5px;color:#666;margin-top:6px;line-height:1.55;padding:7px 10px;border-radius:8px;background:var(--bg);white-space:pre-line}
+.tr-acts{display:flex;gap:6px;margin-top:8px}
+.tr-acts .btn{padding:5px 12px;font-size:13px}
+html.dark .bk-sec,html.dark .bk-status .row>b{color:var(--fade2)}
+html.dark .bk-warn{background:#3d2f1c;color:#f0b978}
 /* 換班通知：用 LINE 傳給對方與主管 */
 #ovSwNt{z-index:97} /* 疊在換班、審核視窗上面 */
 .swn-sec{font-size:13px;font-weight:700;color:#777;margin:12px 0 6px;display:flex;align-items:baseline;gap:8px}
@@ -2250,6 +2293,11 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <button class="btn cfg-item" data-cfgpanel="ovCfgAcct"><span>帳號驗證</span><small id="sumAcct"></small></button>
       <button class="btn cfg-item" data-cfgpanel="ovCfgSwap"><span>換班</span><small id="sumSwap"></small></button>
     </div>
+    <div class="sec-label cfg-group" id="bkGroup">資料保護</div>
+    <div class="cfg-menu" id="bkMenu">
+      <button class="btn cfg-item" id="btnBkOpen"><span>備份與還原</span><small id="sumBk"></small></button>
+      <button class="btn cfg-item" id="btnTrOpen"><span>回收區</span><small id="sumTr"></small></button>
+    </div>
     <div class="sec-label cfg-group">所有主管代碼共用</div>
     <div class="cfg-menu">
       <button class="btn cfg-item" id="btnOpenCalCfg"><span>行事曆</span><small id="sumCal"></small></button>
@@ -2490,7 +2538,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="m-title">刪除主管代碼</div>
     <div class="m-sub">即將刪除主管代碼：</div>
     <div id="delCodeName" style="color:var(--red);font-weight:700;font-size:18px;word-break:break-all;margin:4px 0 10px"></div>
-    <div class="small-note" id="delCodeNote" style="color:var(--red)">此操作無法復原：雲端上該主管代碼的班表資料與對應的夥伴代碼將一併永久刪除。</div>
+    <div class="small-note" id="delCodeNote" style="color:var(--red)">雲端上該主管代碼的班表資料與對應的夥伴代碼將一併刪除。</div>
     <div class="m-actions">
       <button class="btn danger" id="btnConfirmDelCode">確定刪除</button>
       <button class="btn" id="btnCancelDelCode">取消</button>
@@ -2541,6 +2589,35 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     </div>
   </div>
 </div>
+
+<!-- 資料保護：備份與還原（後台人員） -->
+<div class="overlay" id="ovBk"><div class="modal" style="max-width:480px">
+  <div class="m-title">備份與還原</div>
+  <div class="m-sub" id="bkSub"></div>
+  <div style="max-height:60vh;overflow-y:auto" id="bkBody"></div>
+  <div class="m-actions">
+    <button class="btn" id="btnBkNow">立即備份</button>
+    <button class="btn" id="btnBkClose">關閉</button>
+  </div>
+</div></div>
+<div class="overlay" id="ovBkView"><div class="modal" style="max-width:480px">
+  <div class="m-title" id="bkvTitle">還原</div>
+  <div class="m-sub" id="bkvSub">跟目前的資料對照，勾選要還原的項目。</div>
+  <div style="max-height:60vh;overflow-y:auto" id="bkvBody"></div>
+  <div class="m-actions">
+    <button class="btn primary" id="btnBkvGo">還原</button>
+    <button class="btn" id="btnBkvBack">返回</button>
+  </div>
+</div></div>
+<!-- 資料保護：回收區（後台人員） -->
+<div class="overlay" id="ovTr"><div class="modal" style="max-width:480px">
+  <div class="m-title">回收區</div>
+  <div class="m-sub">刪除的資料保留 30 天，期間內可放回；之後自動刪除。</div>
+  <div style="max-height:60vh;overflow-y:auto" id="trBody"></div>
+  <div class="m-actions">
+    <button class="btn" id="btnTrClose">關閉</button>
+  </div>
+</div></div>
 
 <!-- 帳號（夥伴）：登入、選擇名字、等待主管啟用 -->
 <div class="overlay" id="ovAcct">
@@ -3032,6 +3109,9 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <ul class="hul">
         <li>同一組主管代碼共用一份班表並即時同步。</li>
         <li>夥伴代碼僅可查看、無法修改，供夥伴端使用。</li>
+        <li><b>資料保護</b>（後台人員）　每天第一位開啟 App 的主管或後台人員，自動把這個主管代碼的完整資料（班表、人員、設定、年份封存，以及夥伴代碼底下的帳號、劃假、換班、補位抽籤）備份到雲端；後台人員開啟時一次備份全部主管代碼，沒有變動的日子不重複存。保留每日 14 天、每週 8 週、每月 12 個月；後台人員的裝置另存 7 天。</li>
+        <li>後台「備份與還原」：上方選擇主管代碼後，點一份備份先預覽跟目前的差異，勾選要還原的項目。預設只補回缺少的（例如被刪掉的帳號、沒有的月份），已有的不變；「全部照備份覆蓋」才會改回備份時的內容。還原前自動先備份一份（標「還原前」）。進行中的換班申請不還原。</li>
+        <li>後台「回收區」：刪除主管代碼、清除劃假紀錄時，資料先放進回收區 30 天，期間內按「放回」原封不動放回（已有的不覆蓋）。更換夥伴代碼、載入備份前，會先自動備份一份。</li>
         <li>自訂代碼可用中文、英文小寫、數字與「-」，4～30 字；留空時自動產生 8 碼隨機英文與數字。中文代碼需一字不差（例如「台」與「臺」是不同的代碼）。</li>
         <li>夥伴代碼可換發：後台設定 →「管理主管代碼」→ 夥伴代碼「更改」，留空按確定＝自動產生隨機代碼。舊代碼立即失效，使用中的手機會清空畫面；已劃的假與異動紀錄一起搬到新代碼。</li>
         <li>雲端寫入失敗時（例如權限或資料量限制），修改先存在這台裝置，右上角顯示紅色提示並自動重試；重開 App 也會重新寫入。</li>
@@ -4203,7 +4283,8 @@ async function connectStore(code,isNew,silent){
   pubArmTimer();
   cloudStatus='雲端已連線｜主管代碼：'+code+'｜夥伴代碼：'+state.viewCode;
   setHint('雲端已同步 ✓'); // 跟存檔後同一個用詞（原本連上時寫「雲端已連線 ✓」）
-  setTimeout(()=>{if(storeCode===code&&!viewerMode&&!viewAcked&&!acctGateCode&&(!acctVerify()||adminUser||acctIsMgrSelf()))pushCloud()},2500); // 連上後寫一次夥伴那份與選名字的名單：被刪掉時（12/13 事件）自動補回
+  setTimeout(()=>{if(storeCode===code&&!viewerMode&&!viewAcked&&!acctGateCode&&(!acctVerify()||adminUser||acctIsMgrSelf()))pushCloud()},2500);
+  setTimeout(()=>{if(storeCode===code)bkDaily()},9000); // 每天自動備份（帳號讀到之後） // 連上後寫一次夥伴那份與選名字的名單：被刪掉時（12/13 事件）自動補回
   applyViewerUI();
   watchLeave();
   acctAfterConnect();
@@ -6156,9 +6237,16 @@ document.getElementById('btnPurgeLeave').addEventListener('click',async()=>{
   if(!drop.length)return;
   const fm=k=>parseYm(k).y+'年'+parseYm(k).m+'月';
   if(!confirm('確定清除以下月份的劃假紀錄？\n\n'+drop.map(fm).join('、')+
-      '\n\n包含這些月份的劃假內容與異動紀錄，清除後無法復原。\n（班表本身不受影響）'))return;
+      '\n\n包含這些月份的劃假內容與異動紀錄，清除後先放進回收區，30 天內可由後台人員放回。\n（班表本身不受影響）'))return;
   const code=leaveDocCode();
   if(!FB||!code||!FB.deleteField){alert('目前無法清除，請確認雲端連線。');return}
+  try{ // 先放進回收區
+    const months={},draw={};drop.forEach(k=>{if(leaveData[k])months[k]=bkPlain(leaveData[k]);if(drawData&&drawData[k])draw[k]=bkPlain(drawData[k])});
+    const n=Object.values(months).reduce((a,x)=>a+Object.keys(x||{}).length,0);
+    await trPut('leaves',storeCode||code,code,{vc:code,months,draw},drop.map(fm).join('、')+'，'+n+' 筆劃假與補充說明。');
+  }catch(e){
+    if(!confirm('無法先放進回收區（'+(e&&e.code||'網路')+'），清除後將無法放回。\n\n仍要清除嗎？'))return;
+  }
   try{
     const payload={};
     drop.forEach(k=>payload[k]=FB.deleteField()); // 只刪這幾個欄位，不動其他人正在送出的資料
@@ -7900,11 +7988,14 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151213.030';
+const APP_VERSION='4.1151213.031';
 const CHANGELOG=[
-  {v:'2026.12.13',ver:'4.1151213.030',add:[
+  {v:'2026.12.13',ver:'4.1151213.031',add:[
     ['新手教學加入換班介紹（換班有開放時）；排班、換班的教學也介紹長按格子。'],
     ['換班申請送出、同意、核准或退回後，可用 LINE 傳送通知給對方與主管（訊息自動帶入，在 LINE 選擇要傳的人或群組）；申請紀錄也可再傳一次。'],
+    ['每天自動把每組主管代碼的完整資料（班表、人員、設定、帳號、劃假、換班紀錄）備份到雲端；後台人員開啟 App 時一次備份全部，沒有變動的日子不重複存。保留每日 14 天、每週 8 週、每月 12 個月。',1],
+    ['後台「備份與還原」：選一份備份，先預覽跟目前的差異再還原，預設只補回缺少的；還原前自動先備份一份。',1],
+    ['後台「回收區」：刪除主管代碼、清除劃假紀錄時先放進回收區，30 天內可放回。',1],
     ['自訂主管代碼、夥伴代碼可以使用中文；自動產生的代碼改為 8 碼隨機英文與數字，不再加「kbk-」「view-」開頭。已在使用的代碼不變。',1],
   ],fix:[
     ['新手教學的加班時數由 7 步改為一個畫面說明。'],
@@ -9381,6 +9472,7 @@ async function acctOnAuth(u){
   if(acctGateCode&&ok){acctGateTried='admin|'+acctGateCode;acctGateRetry(acctGateCode)} // 管理者讀得到需要登入的班表
   if(ok)acctPeekToMgr();
   if(ok&&!viewerMode&&storeCode)acctSyncRoster(); // 管理者：記下夥伴代碼對應的主管代碼
+  if(ok&&!viewerMode&&storeCode)setTimeout(bkDaily,6000); // 後台人員：一次備份全部主管代碼
   if(u&&acctFind&&!storeCode&&!acctGateCode){if(acctFind==='login')acctFindRun();acctRefresh();return} // 用帳號找回班表：登入了，開始找
   if(!u){acctMine=null;if(acctFind&&acctFind!=='login'){acctFind='login';if(document.getElementById('ovAcct').classList.contains('show'))acctRender()}}
   if(u&&!viewerMode&&!acctGateCode){const ov=document.getElementById('ovAcct');if(ov.classList.contains('show')&&!ov.classList.contains('gate'))ov.classList.remove('show');if(acctReopenAdmin){acctReopenAdmin=false;openAcctAdmin()}}
@@ -11545,7 +11637,7 @@ async function loadCfgTarget(code){
     fillCfgFields(cfg());
     msg.textContent='正在編輯目前使用中的主管代碼，儲存後立即套用。';
     msg.style.color='#2a8a4a';
-    renderCfgTargetOptions();
+    renderCfgTargetOptions();bkMenuSum();
     return true;
   }
   if(isReservedCode(code)){msg.textContent='查無此代碼的資料。';msg.style.color='var(--red)';return false}
@@ -11558,7 +11650,7 @@ async function loadCfgTarget(code){
     fillCfgFields(mergeCfg(payload.config));
     msg.textContent=viewerMode?'正在編輯主管代碼「'+code+'」的設定，儲存後夥伴端隨即更新。':'正在編輯其他主管代碼「'+code+'」的設定，不影響目前畫面上的班表。';
     msg.style.color='#8a6d00';
-    renderCfgTargetOptions();
+    renderCfgTargetOptions();bkMenuSum();
     return true;
   }catch(e){msg.textContent='載入失敗，請確認網路連線。';msg.style.color='var(--red)';return false}
 }
@@ -11568,6 +11660,7 @@ function openAdminPanel(){
   startCalDraft();
   renderCfgTargetOptions();
   if(adminUser)mgrLoadCloud(); // 讀到後重新列出選單
+  bkMenuSum();
   document.getElementById('cfgTargetOther').value='';
   document.getElementById('btnAdminMgrCodes').style.display=viewerMode?'none':'';
   renderImportBtns();
@@ -11758,6 +11851,7 @@ document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
   if(!newCode)newCode=await genFreeCode();
   if(!codeOk(newCode)){alert('格式不正確，限用'+CODE_RULE+'。');return}
   if(newCode===state.viewCode)return;
+  await bkPre('更換夥伴代碼前');
   try{
     // 不能跟任何現有的主管代碼或夥伴代碼重複，避免誤連到別人的資料
     const sSnap=await FB.getDoc(FB.doc(FB.db,'stores',newCode));
@@ -11914,11 +12008,390 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
     if(ov.dataset.pendingCode!==code)return;
     if(!r){note.textContent='讀取失敗，請確認網路連線後再試一次。';return}
     ov.dataset.pendingVc=r.vc||'';ov.dataset.keepVc=r.keep?'1':'';ok.disabled=false;
-    note.textContent=!r.vc?'此操作無法復原：雲端上這個主管代碼的班表資料將永久刪除。'
-      :r.keep?'此操作無法復原：只刪除這個主管代碼的班表資料。它記的夥伴代碼「'+r.vc+'」'+(r.by?'也是「'+r.by+'」在用':'無法確認是否還有其他主管代碼在用')+'，夥伴代碼與底下的帳號、劃假、換班紀錄都會保留。'
-      :'此操作無法復原：雲端上這個主管代碼的班表資料，以及夥伴代碼「'+r.vc+'」與底下的帳號、劃假、換班紀錄，都會永久刪除。';
+    note.textContent=(!r.vc?'雲端上這個主管代碼的班表資料將被刪除。'
+      :r.keep?'只刪除這個主管代碼的班表資料。它記的夥伴代碼「'+r.vc+'」'+(r.by?'也是「'+r.by+'」在用':'無法確認是否還有其他主管代碼在用')+'，夥伴代碼與底下的帳號、劃假、換班紀錄都會保留。'
+      :'雲端上這個主管代碼的班表資料，以及夥伴代碼「'+r.vc+'」與底下的帳號、劃假、換班紀錄都會被刪除。')+'刪除的資料先放進回收區，30 天內可在後台「回收區」放回。';
   }
 });
+
+/* ────────── 資料保護：自動備份、備份與還原、回收區（4.1151213.031，12/13 事件後談定） ──────────
+   backups/{代碼~時間-種類}：一份完整備份的摘要（列清單用，很小）；內容在 backups/{id}/parts/{n}（每段 25 萬字，含 vc 供規則檢查）。
+   內容＝主管那份（stores）＋年份封存＋夥伴代碼底下的帳號（members）、劃假與換班與補位抽籤（leaves）、名單（rosters）、對照（links）。
+   backupMeta/{代碼}：上一份的內容指紋，沒有變動就不重複存。trash/{id}：刪除前先放進來，30 天後清掉（結構同 backups）。
+   建立：主管與後台人員（開 App 時每天一次；後台人員一次備份全部主管代碼）。查看、還原、清理：只有後台人員。
+   裝置備份：後台人員的這台裝置（IndexedDB paiban-backup），每天一份，留 7 天。 */
+const BK_DAY=864e5,BK_CHUNK=250000;
+var bkBusy=false,bkCache=null,bkView=null,trCache=null;
+function bkHashStr(s){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+(h1>>>0).toString(36)}
+function bkYmd(t){const d=new Date(t);return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')}
+function bkStamp(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return bkYmd(t)+'-'+p(d.getHours())+p(d.getMinutes())+p(d.getSeconds())}
+function bkWeek(t){const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return bkYmd(d.getTime())}
+function bkWhen(t){const d=new Date(t);return (d.getMonth()+1)+'/'+String(d.getDate()).padStart(2,'0')+'（'+WD[d.getDay()]+'）'+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function bkPlain(v){return v===undefined?null:JSON.parse(JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&typeof x.toMillis==='function'?x.toMillis():x))} // 時間戳記改成毫秒數，才能存成文字
+function bkCanWrite(){return !!(FB&&storeCode&&!viewerMode&&!acctGateCode&&(adminUser||!acctVerify()||acctIsMgrSelf()))}
+async function bkGather(code){ // 讀雲端：一個主管代碼的完整資料；讀不到的部分記在 miss
+  const miss=[],g=async p=>{try{const sn=await FB.getDoc(FB.doc(FB.db,...p));return sn.exists()?bkPlain(sn.data()):null}catch(e){miss.push(p.join('/'));return undefined}};
+  const st=await g(['stores',code]);
+  if(!st||!st.data)return null;
+  let o;try{o=JSON.parse(st.data)}catch(e){return null}
+  delete o._v;delete o._p;
+  const vc=o.viewCode||st.viewCode||'';
+  const P={v:1,code,vc,store:o,arc:{},members:null,leaves:null,rosters:null,links:null,miss};
+  for(const Y of (o.arcYears||[])){
+    const a=await g(['stores',arcId(code,Y)]),b=vc?await g(['views',arcId(vc,Y)]):null;
+    if((a&&a.data)||(b&&b.data))P.arc[Y]={store:a&&a.data||null,view:b&&b.data||null};
+  }
+  if(vc){
+    const lv=await g(['leaves',vc]);
+    if(lv!==undefined){P.leaves=lv||{};delete P.leaves.clock;delete P.leaves.clockNonce;delete P.leaves.updatedAt}
+    try{const qs=await FB.getDocs(FB.collection(FB.db,'views',vc,'members'));P.members=qs.docs.map(d=>({uid:d.id,data:bkPlain(d.data())}))}catch(e){miss.push('members')}
+    P.rosters=await g(['rosters',vc]);P.links=await g(['links',vc]);
+  }
+  return P;
+}
+function bkHashOf(P){ // 內容指紋：拿掉每次開 App 都會變的欄位（上次使用時間）
+  const m=(P.members||[]).map(x=>{const d=Object.assign({},x.data);delete d.seen;delete d.seenDay;return {uid:x.uid,d}});
+  return bkHashStr(stableStr({store:P.store,arc:P.arc,m,leaves:P.leaves,rosters:P.rosters&&{store:P.rosters.store,staff:P.rosters.staff}}));
+}
+function bkLvMonths(L){return Object.keys(L||{}).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort()}
+function bkMonthsText(ms){if(!ms.length)return '無';const f=k=>+k.slice(5),a=ms[0],b=ms[ms.length-1];
+  return a.slice(0,4)!==b.slice(0,4)?a.slice(0,4)+'/'+f(a)+'–'+b.slice(0,4)+'/'+f(b):(ms.length>1?f(a)+'–'+f(b):f(a))+' 月'}
+function bkWho(email){if(!email)return '';const m=(typeof acctList!=='undefined'&&acctList||[]).find(x=>x.email===email);return m&&m.sname?m.sname:email.split('@')[0]}
+function bkSum(P){
+  const L=P.leaves||{},ms=bkLvMonths(L);
+  return {store:(P.store&&P.store.store)||'',staff:((P.store&&P.store.staff)||[]).filter(x=>!x.hidden).length,
+    acct:(P.members||[]).filter(m=>m.data&&m.data.status==='active').length,acctAll:(P.members||[]).length,
+    lvMonths:ms,lvN:ms.reduce((n,k)=>n+Object.keys(L[k]||{}).length,0),swaps:Object.keys(L.swaps||{}).length,draw:Object.keys(L.draw||{}).length,
+    noAcct:P.members===null,noLeave:P.leaves===null};
+}
+function bkSumText(u){return '人員 '+u.staff+' · 帳號 '+(u.noAcct?'—':u.acct)+' · 劃假 '+(u.noLeave?'—':bkMonthsText(u.lvMonths||[]))+' · 換班 '+(u.noLeave?'—':u.swaps)}
+async function bkPutParts(col,id,vc,str){
+  const n=Math.max(1,Math.ceil(str.length/BK_CHUNK));
+  for(let i=0;i<n;i++)await FB.setDoc(FB.doc(FB.db,col,id,'parts',String(i)),{vc,d:str.slice(i*BK_CHUNK,(i+1)*BK_CHUNK)});
+  return n;
+}
+async function bkReadParts(col,id,n){const a=[];for(let i=0;i<n;i++){const sn=await FB.getDoc(FB.doc(FB.db,col,id,'parts',String(i)));a.push(sn.exists()?sn.data().d:'')}return JSON.parse(a.join(''))}
+async function bkDropDoc(col,b){try{for(let i=0;i<(b.parts||0);i++)await FB.deleteDoc(FB.doc(FB.db,col,b.id,'parts',String(i)));await FB.deleteDoc(FB.doc(FB.db,col,b.id))}catch(e){}}
+async function bkWrite(P,kind,note){ // kind：auto 自動、manual 立即備份、pre 還原前／更換前（先寫內容，最後寫摘要）
+  const at=nowMs(),str=JSON.stringify(P),sum=bkSum(P),id=P.code+'~'+bkStamp(at)+'-'+kind;
+  const parts=await bkPutParts('backups',id,P.vc||'',str);
+  await FB.setDoc(FB.doc(FB.db,'backups',id),{code:P.code,vc:P.vc||'',at,kind,note:note||'',by:(authUser&&authUser.email)||'',sum,hash:P.hash||'',parts,size:str.length});
+  return {id,at,sum};
+}
+async function bkOne(code,kind,note){ // 備份一個主管代碼；自動備份時，跟上一份相同就只記錄「已檢查」
+  const P=await bkGather(code);if(!P)return {skip:'nodata'};
+  P.hash=bkHashOf(P);
+  const mref=FB.doc(FB.db,'backupMeta',code);
+  if(kind==='auto'){
+    let meta=null;try{const m=await FB.getDoc(mref);meta=m.exists()?m.data():null}catch(e){}
+    if(meta&&meta.hash===P.hash){try{await FB.setDoc(mref,{vc:P.vc||'',checkedAt:nowMs()},{merge:true})}catch(e){}bkDeviceSave(P,meta.at||nowMs());return {skip:'same'}}
+  }
+  const r=await bkWrite(P,kind,note);
+  try{await FB.setDoc(mref,{vc:P.vc||'',hash:P.hash,at:r.at,id:r.id,checkedAt:nowMs()})}catch(e){}
+  if(kind!=='pre')bkDeviceSave(P,r.at); // 還原前、更換前的那份不蓋掉裝置上當天的備份
+  return r;
+}
+async function bkPre(note){ // 會大量改資料的動作之前：先存一份（失敗不擋）
+  if(!bkCanWrite())return null;
+  try{return await bkOne(storeCode,'pre',note)}catch(e){return null}
+}
+/* 裝置備份（後台人員）：每天一份，留 7 天 */
+function bkIdb(){return new Promise((ok,no)=>{const r=indexedDB.open('paiban-backup',1);r.onupgradeneeded=()=>{r.result.createObjectStore('snaps',{keyPath:'key'})};r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function bkDeviceSave(P,at){
+  if(!adminUser||typeof indexedDB==='undefined')return;
+  try{
+    const db=await bkIdb(),now=nowMs();
+    await new Promise(ok=>{const tx=db.transaction('snaps','readwrite'),os=tx.objectStore('snaps');
+      os.put({key:P.code+'~'+bkYmd(now),code:P.code,at,savedAt:now,sum:bkSum(P),data:JSON.stringify(P)});
+      const q=os.getAll();q.onsuccess=()=>q.result.filter(x=>x.savedAt<now-7*BK_DAY).forEach(x=>os.delete(x.key));
+      tx.oncomplete=ok;tx.onerror=ok;tx.onabort=ok});
+  }catch(e){}
+}
+async function bkDeviceList(code){
+  try{const db=await bkIdb();return await new Promise(ok=>{const q=db.transaction('snaps').objectStore('snaps').getAll();q.onsuccess=()=>ok(q.result.filter(x=>x.code===code).sort((a,b)=>b.savedAt-a.savedAt));q.onerror=()=>ok([])})}catch(e){return []}
+}
+/* 每天自動：後台人員備份全部主管代碼並清理過期的；主管備份自己的 */
+async function bkDaily(){
+  if(bkBusy||!bkCanWrite())return;
+  const key='paiban-bk-day-'+(adminUser?'@all':storeCode),today=bkYmd(nowMs());
+  try{if(localStorage.getItem(key)===today)return}catch(e){}
+  bkBusy=true;
+  try{
+    let codes=[storeCode];
+    if(adminUser){try{const qs=await FB.getDocs(FB.collection(FB.db,'stores'));codes=qs.docs.map(d=>d.id).filter(id=>!id.includes('_')&&!isReservedCode(id))}catch(e){}}
+    let ok=0;
+    for(const c of codes){try{await bkOne(c,'auto');ok++}catch(e){}}
+    if(ok===codes.length)try{localStorage.setItem(key,today)}catch(e){}
+    if(adminUser){await bkPrune();await trPrune()}
+  }finally{bkBusy=false;bkCache=null}
+}
+function bkKeepSet(list,now){ // 保留：每日 14 天、每週 8 週、每月 12 個月；還原前、更換前、立即備份留 30 天；每個代碼最新的一份一定留
+  const keep=new Set(),sd=new Set(),sw=new Set(),sm=new Set();
+  if(list.length)keep.add(list[0].id);
+  list.forEach(b=>{
+    const age=now-b.at;
+    if(b.kind!=='auto'){if(age<=30*BK_DAY)keep.add(b.id);return}
+    const d=new Date(b.at),dk=bkYmd(b.at),wk=bkWeek(b.at),mk=d.getFullYear()+'-'+(d.getMonth()+1);
+    if(age<=14*BK_DAY&&!sd.has(dk)){sd.add(dk);keep.add(b.id)}
+    if(age<=56*BK_DAY&&!sw.has(wk)){sw.add(wk);keep.add(b.id)}
+    if(age<=366*BK_DAY&&!sm.has(mk)){sm.add(mk);keep.add(b.id)}
+  });
+  return keep;
+}
+async function bkPrune(){
+  try{
+    const qs=await FB.getDocs(FB.collection(FB.db,'backups')),by={},now=nowMs();
+    qs.docs.forEach(d=>{const b=Object.assign({},d.data(),{id:d.id});(by[b.code]=by[b.code]||[]).push(b)});
+    for(const c in by){const list=by[c].sort((a,b)=>b.at-a.at),keep=bkKeepSet(list,now);for(const b of list)if(!keep.has(b.id))await bkDropDoc('backups',b)}
+  }catch(e){}
+}
+async function bkList(code){ // 後台人員：這個代碼的備份（新到舊）
+  const qs=await FB.getDocs(FB.query(FB.collection(FB.db,'backups'),FB.where('code','==',code)));
+  return qs.docs.map(d=>Object.assign({},d.data(),{id:d.id})).sort((a,b)=>b.at-a.at);
+}
+function bkTarget(){return cfgTargetCode||(!viewerMode?storeCode:'')||''}
+async function bkMenuSum(){ // 後台選單右邊的摘要
+  const sb=document.getElementById('sumBk'),st=document.getElementById('sumTr');if(!sb)return;
+  const show=!!adminUser&&!!FB;document.getElementById('bkGroup').style.display=document.getElementById('bkMenu').style.display=show?'':'none';
+  if(!show)return;
+  const code=bkTarget();sb.textContent='讀取中…';st.textContent='讀取中…';
+  try{const l=await bkList(code);if(code!==bkTarget())return;sb.textContent=l.length?'自動 · 最近 '+bkWhen(l[0].at).replace(/（.）/,' ')+' · '+l.length+' 份':'自動 · 還沒有備份'}catch(e){sb.textContent='讀取不到（規則未更新？）'}
+  try{const t=await trList();st.textContent=t.length?t.length+' 筆 · 30 天內可放回':'沒有資料'}catch(e){st.textContent='讀取不到（規則未更新？）'}
+}
+/* ── 備份與還原 ── */
+async function openBk(){
+  const code=bkTarget();if(!code){alert('請先在上方選擇主管代碼。');return}
+  bkCache={code,list:null,dev:null,err:''};
+  document.getElementById('ovBk').classList.add('show');renderBk();
+  try{bkCache.list=await bkList(code)}catch(e){bkCache.err='讀取不到雲端的備份。若剛更新版本，請確認 Firestore 規則已發布。'}
+  bkCache.dev=await bkDeviceList(code);
+  if(bkCache&&bkCache.code===code)renderBk();
+}
+function bkItemHtml(b,src){
+  const lab=b.kind==='auto'?'自動':b.kind==='manual'?'立即備份':(b.note||'還原前');
+  return '<button type="button" class="bk-item" data-bkv="'+esc(src+':'+(src==='dev'?b.key:b.id))+'"><div><div class="t">'+esc(bkWhen(b.at))+'<small>'+esc(lab)+'</small></div><div class="s">'+esc(bkSumText(b.sum||{}))+'</div></div><span class="c">›</span></button>';
+}
+function renderBk(){
+  const c=bkCache;if(!c)return;
+  const vc=c.code===storeCode&&!viewerMode?state.viewCode:((cfgTargetPayload&&cfgTargetPayload.viewCode)||'');
+  document.getElementById('bkSub').textContent='主管代碼 '+c.code+(vc?'　·　夥伴代碼 '+vc:'');
+  const B=document.getElementById('bkBody');
+  if(!c.list&&!c.err){B.innerHTML='<div class="bk-empty">讀取中…</div>';return}
+  const L=c.list||[],now=nowMs(),last=L[0],dv=(c.dev||[])[0];
+  let h='<div class="bk-status"><div class="row"><b>雲端</b><span>'+(c.err?'<span class="ng">讀取不到</span>':last?'<span class="ok">✓ 每天自動備份</span>　最近 '+esc(bkWhen(last.at))+(last.by?'（'+esc(bkWho(last.by))+'）':''):'還沒有備份，第一次開啟 App 後自動建立')+'</span></div>'+
+    '<div class="row"><b>這台裝置</b><span>'+(dv?'最近 '+esc(bkWhen(dv.savedAt))+'，保留 7 天':'還沒有，後台人員開啟 App 後自動建立')+'</span></div></div>'+
+    '<div class="bk-keep">保留：每日 14 天、每週 8 週、每月 12 個月；沒有變動的日子不重複存。<button type="button" class="bk-q" data-bkq>備份了哪些？</button></div>'+
+    '<div class="bk-tip" hidden>主管代碼的班表、人員、設定與年份封存，以及夥伴代碼底下的帳號、劃假、換班、補位抽籤與選名字的名單。每天第一位開啟 App 的主管或後台人員自動備份；後台人員開啟時一次備份全部主管代碼。只有後台人員能查看與還原。</div>';
+  if(c.err)h+='<div class="bk-warn">'+esc(c.err)+'</div>';
+  const grp=[['每日','14 天',b=>now-b.at<=14*BK_DAY],['每週','8 週',b=>now-b.at>14*BK_DAY&&now-b.at<=56*BK_DAY],['每月','12 個月',b=>now-b.at>56*BK_DAY]];
+  grp.forEach(([t,k,f])=>{const a=L.filter(f);if(a.length)h+='<div class="bk-sec">'+t+'<span>'+k+'</span></div>'+a.map(b=>bkItemHtml(b,'cloud')).join('')});
+  if(!c.err&&!L.length)h+='<div class="bk-empty">雲端還沒有這個代碼的備份。</div>';
+  if((c.dev||[]).length)h+='<div class="bk-sec">這台裝置<span>7 天，雲端讀不到時使用</span></div>'+c.dev.map(b=>bkItemHtml(Object.assign({},b,{at:b.savedAt,kind:'auto'}),'dev')).join('');
+  B.innerHTML=h;
+}
+document.getElementById('bkBody').addEventListener('click',ev=>{
+  if(ev.target.closest('[data-bkq]')){const t=document.querySelector('#bkBody .bk-tip');t.hidden=!t.hidden;return}
+  const it=ev.target.closest('[data-bkv]');if(it)openBkView(it.dataset.bkv);
+});
+document.getElementById('btnBkClose').addEventListener('click',()=>{document.getElementById('ovBk').classList.remove('show');bkCache=null});
+document.getElementById('btnBkNow').addEventListener('click',async()=>{
+  const c=bkCache;if(!c||bkBusy)return;
+  const b=document.getElementById('btnBkNow');b.disabled=true;b.textContent='備份中…';bkBusy=true;
+  try{const r=await bkOne(c.code,'manual');showToast(r.id?'已備份 ✓':'沒有資料可以備份')}catch(e){alert('備份失敗。若剛更新版本，請確認 Firestore 規則已發布。')}
+  finally{bkBusy=false;b.disabled=false;b.textContent='立即備份'}
+  if(bkCache&&bkCache.code===c.code){try{bkCache.list=await bkList(c.code);bkCache.err=''}catch(e){}bkCache.dev=await bkDeviceList(c.code);renderBk()}
+  bkMenuSum();
+});
+/* 還原：預覽（跟目前對照）→ 勾選 → 還原前先備份 → 寫回 */
+async function openBkView(key){
+  const c=bkCache;if(!c)return;
+  const i=key.indexOf(':'),src=key.slice(0,i),id=key.slice(i+1);
+  const meta=src==='dev'?(c.dev||[]).find(x=>x.key===id):(c.list||[]).find(x=>x.id===id);if(!meta)return;
+  const at=src==='dev'?meta.savedAt:meta.at;
+  bkView={code:c.code,src,meta,at,P:null,cur:null,mode:'missing',sel:{},err:''};
+  document.getElementById('bkvTitle').textContent='還原 '+bkWhen(at)+' 的備份';
+  document.getElementById('bkvBody').innerHTML='<div class="bk-empty">讀取中…</div>';
+  document.getElementById('btnBkvGo').disabled=true;
+  document.getElementById('ovBkView').classList.add('show');
+  try{
+    bkView.P=src==='dev'?JSON.parse(meta.data):await bkReadParts('backups',id,meta.parts||1);
+    bkView.cur=await bkGather(c.code);
+  }catch(e){bkView.err='讀取備份失敗，請確認網路連線。'}
+  renderBkView();
+}
+function bkPlan(P,cur,mode){ // 每一項會做什麼（不寫入）
+  const all=mode==='all',T={};
+  const vcB=P.vc||'',vcN=(cur&&cur.vc)||'';
+  // 帳號
+  {const now=new Map(((cur&&cur.members)||[]).map(m=>[m.uid,m])),src=P.members||[];
+   const strip=d=>{const o=Object.assign({},d);delete o.seen;delete o.seenDay;return o}; // 上次使用時間不算差異，也不改回
+   const add=src.filter(m=>!now.has(m.uid)),upd=all?src.filter(m=>now.has(m.uid)&&stableStr(strip(m.data))!==stableStr(strip(now.get(m.uid).data)))
+     .map(m=>{const c=now.get(m.uid).data;return {uid:m.uid,data:Object.assign({},m.data,{seen:c.seen||m.data.seen||0,seenDay:c.seenDay||m.data.seenDay||''})}}):[];
+   T.members={n:add.length+upd.length,add,upd,can:!!vcN&&P.members!==null&&cur&&cur.members!==null,
+     text:P.members===null?'這份備份沒有帳號資料。':!add.length&&!upd.length?'沒有可補回的。':
+       (add.length?'補回 '+add.length+' 個：'+add.map(m=>m.data.sname||m.data.email||'').join('、')+'。':'')+(upd.length?'改回備份時的狀態 '+upd.length+' 個：'+upd.map(m=>m.data.sname||'').join('、')+'。':'')+(all?'之後新加入的帳號保留。':'已有的帳號不變。')}}
+  // 劃假
+  {const L=P.leaves||{},N=(cur&&cur.leaves)||{},w={},by=[];let n=0;
+   bkLvMonths(L).forEach(k=>{let c=0;Object.keys(L[k]||{}).forEach(sid=>{const has=N[k]&&N[k][sid];if(!has||(all&&stableStr(has)!==stableStr(L[k][sid]))){(w[k]=w[k]||{})[sid]=L[k][sid];c++}});if(c){by.push(+k.slice(5)+' 月 '+c+' 人');n+=c}});
+   T.leaves={n,w,can:!!vcN&&P.leaves!==null&&cur&&cur.leaves!==null,text:P.leaves===null?'這份備份沒有劃假資料。':n?(all?'改回或補回 ':'補回 ')+by.join('、')+'（含補充說明與修改紀錄）。':'沒有可補回的。'}}
+  // 換班紀錄（進行中的不還原，避免舊申請又寫進班表）
+  {const S=(P.leaves&&P.leaves.swaps)||{},NS=(cur&&cur.leaves&&cur.leaves.swaps)||{},w={};let n=0,act=0;
+   Object.keys(S).forEach(id=>{if(NS[id]&&!all)return;if(['wb','wait','ok'].includes(S[id].st)){act++;return}if(NS[id]&&stableStr(NS[id])===stableStr(S[id]))return;w[id]=S[id];n++});
+   const D=(P.leaves&&P.leaves.draw)||{},ND=(cur&&cur.leaves&&cur.leaves.draw)||{},wd={};let nd=0;
+   Object.keys(D).forEach(k=>{if(!ND[k]||(all&&stableStr(ND[k])!==stableStr(D[k]))){wd[k]=D[k];nd++}});
+   T.swaps={n:n+nd,w,wd,can:!!vcN&&P.leaves!==null&&cur&&cur.leaves!==null,
+     text:(n?'補回 '+n+' 筆已結束的換班紀錄。':'')+(nd?'補回 '+nd+' 個月的補位抽籤。':'')+(act?'進行中的 '+act+' 筆不還原（需重新申請）。':'')+(!n&&!nd&&!act?'沒有可補回的。':'')}}
+  // 班表、人員、設定
+  {const missing=!cur,isCur=P.code===storeCode&&!viewerMode;
+   const same=cur&&stableStr(Object.assign({},cur.store,{viewCode:0,arcYears:0,arcHold:0}))===stableStr(Object.assign({},P.store,{viewCode:0,arcYears:0,arcHold:0}));
+   T.store={n:missing?1:(all&&!same?1:0),missing,can:missing||(all&&!same&&isCur),
+     text:missing?'目前雲端沒有這個主管代碼，補回整份班表、人員與設定。':same?'跟目前相同。':!all?'目前都有，不變。選「全部照備份覆蓋」才會改回備份時的內容。':isCur?'改回備份時的班表、人員與設定（主管代碼、夥伴代碼、帳號驗證設定維持目前的）。之後的修改會被取代。':'要還原這個代碼的班表，請先切換到這個主管代碼。'}}
+  T.vcDiff=!!(vcB&&vcN&&vcB!==vcN);T.vcB=vcB;T.vcN=vcN;
+  return T;
+}
+function renderBkView(){
+  const v=bkView;if(!v)return;const B=document.getElementById('bkvBody'),go=document.getElementById('btnBkvGo');
+  if(v.err){B.innerHTML='<div class="bk-warn">'+esc(v.err)+'</div>';go.disabled=true;return}
+  const T=bkPlan(v.P,v.cur,v.mode),sb=bkSum(v.P),sn=v.cur?bkSum(v.cur):null;
+  const row=(t,a,b,d)=>'<tr><td>'+t+'</td><td'+(d?' class="diff"':'')+'>'+esc(a)+'</td><td>'+esc(b)+'</td></tr>';
+  let h='<table class="bk-cmp"><tr><th></th><th>備份</th><th>目前</th></tr>'+
+    row('人員',sb.staff,sn?sn.staff:'—',sn&&sb.staff!==sn.staff)+
+    row('帳號',sb.noAcct?'—':sb.acct,sn?(sn.noAcct?'—':sn.acct):'—',!sb.noAcct&&(!sn||sb.acct>sn.acct))+
+    row('劃假',sb.noLeave?'—':bkMonthsText(sb.lvMonths)+(sb.lvN?'，'+sb.lvN+' 筆':''),sn?(sn.noLeave?'—':bkMonthsText(sn.lvMonths)+(sn.lvN?'，'+sn.lvN+' 筆':'')):'—',!!T.leaves.n)+
+    row('換班紀錄',sb.noLeave?'—':sb.swaps,sn?(sn.noLeave?'—':sn.swaps):'—',false)+
+    row('班表',(v.P.store&&v.P.store.store)||'有',v.cur?((v.cur.store&&v.cur.store.store)||'有'):'沒有',!v.cur)+'</table>';
+  if(T.vcDiff)h+='<div class="bk-warn">備份時的夥伴代碼是「'+esc(T.vcB)+'」，目前是「'+esc(T.vcN)+'」。帳號、劃假、換班會還原到目前的「'+esc(T.vcN)+'」。</div>';
+  h+='<div class="pub-mode" style="margin-top:12px"><button type="button" data-bkmode="missing" class="'+(v.mode==='missing'?'on':'')+'">只補回缺少的（建議）</button><button type="button" data-bkmode="all" class="'+(v.mode==='all'?'on':'')+'">全部照備份覆蓋</button></div>';
+  const opt=(k,t)=>{const x=T[k],on=x.can&&x.n>0;if(!on)delete v.sel[k];else if(!(k in v.sel))v.sel[k]=k!=='store'||x.missing;
+    return '<label class="bk-opt'+(on?'':' off')+'"><input type="checkbox" data-bksel="'+k+'"'+(on&&v.sel[k]?' checked':'')+(on?'':' disabled')+'><div><b>'+t+'</b><span>'+esc(x.text)+'</span></div></label>'};
+  h+=opt('members','帳號')+opt('leaves','劃假')+opt('swaps','換班紀錄、補位抽籤')+opt('store','班表、人員、設定');
+  h+='<div class="bk-note">還原前會先自動備份目前的資料（清單上標「還原前」）；還原錯了，可以用那份還原回來。夥伴端會自動更新。</div>';
+  B.innerHTML=h;
+  const n=Object.keys(v.sel).filter(k=>v.sel[k]).length;
+  go.disabled=!n;go.textContent=n?'還原 '+n+' 項':'沒有要還原的';
+}
+document.getElementById('bkvBody').addEventListener('click',ev=>{
+  const m=ev.target.closest('[data-bkmode]');if(m&&bkView){bkView.mode=m.dataset.bkmode;bkView.sel={};renderBkView()}
+});
+document.getElementById('bkvBody').addEventListener('change',ev=>{
+  const c=ev.target.closest('[data-bksel]');if(c&&bkView){bkView.sel[c.dataset.bksel]=c.checked;renderBkView()}
+});
+document.getElementById('btnBkvBack').addEventListener('click',()=>{document.getElementById('ovBkView').classList.remove('show');bkView=null});
+document.getElementById('btnBkvGo').addEventListener('click',async()=>{
+  const v=bkView;if(!v||!v.P)return;
+  const T=bkPlan(v.P,v.cur,v.mode),ks=Object.keys(v.sel).filter(k=>v.sel[k]&&T[k]&&T[k].can&&T[k].n);
+  if(!ks.length)return;
+  const names={members:'帳號',leaves:'劃假',swaps:'換班紀錄、補位抽籤',store:'班表、人員、設定'};
+  if(!confirm('還原 '+bkWhen(v.at)+' 的備份？\n\n'+ks.map(k=>'・'+names[k]+'：'+T[k].text).join('\n')+'\n\n還原前會先自動備份目前的資料。'))return;
+  if(v.mode==='all'&&ks.includes('store')&&!confirm('「班表、人員、設定」會整份改回備份時的內容，之後的修改會被取代。確定嗎？'))return;
+  const go=document.getElementById('btnBkvGo');go.disabled=true;go.textContent='還原中…';
+  const done=[];
+  try{
+    if(v.cur)try{await bkOne(v.code,'pre','還原前')}catch(e){}
+    const vc=(v.cur&&v.cur.vc)||v.P.vc;
+    if(ks.includes('members')){for(const m of T.members.add.concat(T.members.upd))await FB.setDoc(FB.doc(FB.db,'views',vc,'members',m.uid),m.data);done.push('帳號 '+T.members.n+' 個')}
+    if(ks.includes('leaves')&&Object.keys(T.leaves.w).length){await FB.setDoc(FB.doc(FB.db,'leaves',vc),T.leaves.w,{merge:true});done.push('劃假 '+T.leaves.n+' 筆')}
+    if(ks.includes('swaps')){const o={};if(Object.keys(T.swaps.w).length)o.swaps=T.swaps.w;if(Object.keys(T.swaps.wd).length)o.draw=T.swaps.wd;if(Object.keys(o).length){await FB.setDoc(FB.doc(FB.db,'leaves',vc),o,{merge:true});done.push('換班紀錄、補位抽籤 '+T.swaps.n+' 筆')}}
+    if(ks.includes('store')){
+      if(T.store.missing)await bkRestoreStore(v.P,false);
+      else{document.getElementById('ovAdmin').classList.remove('show');applyBackup(JSON.parse(JSON.stringify(v.P.store)))}
+      done.push('班表、人員、設定');
+    }
+    if(v.code===storeCode&&!viewerMode){viewAcked='';rosterAcked='';setTimeout(()=>pushCloud(),300)} // 夥伴那份與名單跟著更新
+  }catch(e){alert('還原到一半失敗（'+(e&&e.code||'網路')+'）。已完成：'+(done.join('、')||'無')+'。可重新整理後再試一次。')}
+  document.getElementById('ovBkView').classList.remove('show');bkView=null;
+  if(done.length)showToast('<div class="ts-h">已還原 ✓</div><div class="ts-n">'+esc(done.join('、'))+'</div>',5000,true);
+  if(bkCache){try{bkCache.list=await bkList(bkCache.code)}catch(e){}renderBk()}
+  bkMenuSum();
+});
+async function bkRestoreStore(P,fromTrash){ // 雲端沒有這個主管代碼：整組寫回（主管那份、夥伴那份、封存、帳號、劃假、名單、對照）
+  const code=P.code,o=JSON.parse(JSON.stringify(P.store)),vc=o.viewCode||P.vc||'';
+  const full=Object.assign({},o,{_v:newVerId(),_p:''}),str=JSON.stringify(full);
+  await FB.setDoc(FB.doc(FB.db,'stores',code),{data:str,updatedAt:FB.serverTimestamp(),viewCode:vc,lock:acctVerifyCfg(o.config)});
+  for(const Y in (P.arc||{})){const a=P.arc[Y];
+    if(a.store)await FB.setDoc(FB.doc(FB.db,'stores',arcId(code,Y)),{data:a.store,updatedAt:FB.serverTimestamp(),viewCode:vc,lock:acctVerifyCfg(o.config)});
+    if(a.view&&vc)await FB.setDoc(FB.doc(FB.db,'views',arcId(vc,Y)),{data:a.view,updatedAt:FB.serverTimestamp(),lock:acctLockedCfg(o.config),verify:acctVerifyCfg(o.config),vc});}
+  if(!vc)return;
+  const vx=await FB.getDoc(FB.doc(FB.db,'views',vc));
+  if(!vx.exists()){const vp=Object.assign({},o);await FB.setDoc(FB.doc(FB.db,'views',vc),{data:JSON.stringify(viewPayloadOf(vp)),updatedAt:FB.serverTimestamp(),lock:acctLockedCfg(o.config),verify:acctVerifyCfg(o.config)})}
+  if(P.leaves){const lx=await FB.getDoc(FB.doc(FB.db,'leaves',vc));const cur=lx.exists()?lx.data():{},w={};
+    Object.keys(P.leaves).forEach(k=>{const x=P.leaves[k];if(x&&typeof x==='object'&&!Array.isArray(x)){const y={};Object.keys(x).forEach(i=>{if(!(cur[k]&&cur[k][i]))y[i]=x[i]});if(Object.keys(y).length)w[k]=y}});
+    if(Object.keys(w).length)await FB.setDoc(FB.doc(FB.db,'leaves',vc),w,{merge:true})}
+  for(const m of (P.members||[])){const r=FB.doc(FB.db,'views',vc,'members',m.uid);if(!(await FB.getDoc(r)).exists())await FB.setDoc(r,m.data)}
+  if(P.rosters)await FB.setDoc(FB.doc(FB.db,'rosters',vc),P.rosters,{merge:true});
+  if(P.links)try{await FB.setDoc(FB.doc(FB.db,'links',vc),P.links)}catch(e){}
+  try{await FB.setDoc(FB.doc(FB.db,'gates',code),{vc})}catch(e){}
+}
+/* ── 回收區 ── */
+async function trPut(type,code,vc,P,what){ // 刪除前先放進回收區；失敗就丟出錯誤，由呼叫的地方決定要不要繼續刪
+  const at=nowMs(),str=JSON.stringify(P),id=type+'~'+code+'~'+bkStamp(at);
+  const parts=await bkPutParts('trash',id,vc||'',str);
+  await FB.setDoc(FB.doc(FB.db,'trash',id),{type,code,vc:vc||'',at,until:at+30*BK_DAY,by:(authUser&&authUser.email)||'',what,parts,size:str.length});
+  return id;
+}
+async function trList(){const qs=await FB.getDocs(FB.collection(FB.db,'trash'));return qs.docs.map(d=>Object.assign({},d.data(),{id:d.id})).sort((a,b)=>b.at-a.at)}
+async function trPrune(){try{const now=nowMs();for(const t of await trList())if(t.until<now)await bkDropDoc('trash',t)}catch(e){}}
+async function openTr(){
+  trCache={list:null,err:'',open:{}};
+  document.getElementById('ovTr').classList.add('show');renderTr();
+  try{trCache.list=await trList()}catch(e){trCache.err='讀取不到回收區。若剛更新版本，請確認 Firestore 規則已發布。'}
+  renderTr();
+}
+function trTitle(t){return t.type==='store'?'主管代碼 '+t.code:t.type==='leaves'?'劃假紀錄（'+t.code+'）':t.code}
+function renderTr(){
+  const c=trCache,B=document.getElementById('trBody');if(!c)return;
+  if(!c.list&&!c.err){B.innerHTML='<div class="bk-empty">讀取中…</div>';return}
+  if(c.err){B.innerHTML='<div class="bk-warn">'+esc(c.err)+'</div>';return}
+  if(!c.list.length){B.innerHTML='<div class="bk-empty">回收區是空的。刪除主管代碼、清除劃假紀錄時，資料會先放到這裡 30 天。</div>';return}
+  const now=nowMs();
+  B.innerHTML=c.list.map(t=>{const left=Math.max(0,Math.ceil((t.until-now)/BK_DAY));
+    return '<div class="tr-card"><div class="tr-h"><b>'+esc(trTitle(t))+'</b><span class="tr-left'+(left<=3?' soon':'')+'">剩 '+left+' 天</span></div>'+
+      '<div class="tr-meta">'+esc(bkWhen(t.at))+(t.type==='leaves'?' 清除':' 刪除')+(t.by?' · '+esc(bkWho(t.by)):'')+'</div>'+
+      '<div class="tr-what">'+esc(t.what||'')+'</div>'+(c.open[t.id]?'<div class="tr-more">'+esc(c.open[t.id])+'</div>':'')+
+      '<div class="tr-acts"><button type="button" class="btn" data-trback="'+esc(t.id)+'">放回</button><button type="button" class="btn" data-trmore="'+esc(t.id)+'">'+(c.open[t.id]?'收起':'查看內容')+'</button></div></div>'}).join('');
+}
+function trDetail(t,P){
+  if(t.type==='leaves'){const L=P.months||{};return Object.keys(L).sort().map(k=>parseYm(k).y+' 年 '+parseYm(k).m+' 月：'+Object.values(L[k]||{}).map(x=>x.name||'').join('、')).join('\n')||'沒有內容'}
+  const u=bkSum(P),st=((P.store&&P.store.staff)||[]).filter(x=>!x.hidden).map(x=>x.name),L=P.leaves||{};
+  return '店名：'+(u.store||'（未命名）')+'\n人員：'+(st.join('、')||'無')+
+    (P.members?'\n帳號：'+(P.members.map(m=>(m.data&&m.data.sname)||'').filter(Boolean).join('、')||'無'):'')+
+    (P.leaves?'\n劃假：'+(bkLvMonths(L).map(k=>+k.slice(5)+' 月 '+Object.values(L[k]||{}).map(x=>x.name||'').join('、')).join('；')||'無'):'')+
+    (P.keepVc?'\n夥伴代碼「'+P.vc+'」當時仍有其他主管代碼在用，沒有刪除，帳號與劃假都還在。':'');
+}
+document.getElementById('trBody').addEventListener('click',async ev=>{
+  const c=trCache;if(!c||!c.list)return;
+  const mo=ev.target.closest('[data-trmore]');
+  if(mo){const id=mo.dataset.trmore,t=c.list.find(x=>x.id===id);if(!t)return;
+    if(c.open[id]){delete c.open[id];renderTr();return}
+    try{c.open[id]=trDetail(t,await bkReadParts('trash',id,t.parts||1))}catch(e){c.open[id]='讀取失敗，請確認網路連線。'}
+    renderTr();return}
+  const bk=ev.target.closest('[data-trback]');
+  if(bk){const id=bk.dataset.trback,t=c.list.find(x=>x.id===id);if(!t)return;
+    let P;try{P=await bkReadParts('trash',id,t.parts||1)}catch(e){alert('讀取失敗，請確認網路連線。');return}
+    if(t.type==='store'){
+      let ex=false;try{ex=(await FB.getDoc(FB.doc(FB.db,'stores',t.code))).exists()}catch(e){}
+      if(ex){alert('雲端已經有主管代碼「'+t.code+'」，無法放回。若要放回，請先把現有的代碼改名或刪除。');return}
+      if(!confirm('放回主管代碼「'+t.code+'」？\n'+trDetail(t,P)))return;
+      try{await bkRestoreStore(P,true)}catch(e){alert('放回失敗（'+(e&&e.code||'網路')+'）。');return}
+      recordCodeHistory(t.code);
+    }else if(t.type==='leaves'){
+      if(!confirm('放回這些劃假紀錄？\n'+trDetail(t,P)+'\n\n目前已有的不會被覆蓋。'))return;
+      try{
+        const lx=await FB.getDoc(FB.doc(FB.db,'leaves',t.vc)),cur=lx.exists()?lx.data():{},w={};
+        Object.keys(P.months||{}).forEach(k=>{const y={};Object.keys(P.months[k]||{}).forEach(i=>{if(!(cur[k]&&cur[k][i]))y[i]=P.months[k][i]});if(Object.keys(y).length)w[k]=y});
+        const dw={};Object.keys(P.draw||{}).forEach(k=>{if(!(cur.draw&&cur.draw[k]))dw[k]=P.draw[k]});if(Object.keys(dw).length)w.draw=dw;
+        if(Object.keys(w).length)await FB.setDoc(FB.doc(FB.db,'leaves',t.vc),w,{merge:true});
+      }catch(e){alert('放回失敗（'+(e&&e.code||'網路')+'）。');return}
+    }
+    await bkDropDoc('trash',t);
+    c.list=c.list.filter(x=>x.id!==id);renderTr();bkMenuSum();
+    showToast('已放回 ✓');
+  }
+});
+document.getElementById('btnTrClose').addEventListener('click',()=>{document.getElementById('ovTr').classList.remove('show');trCache=null});
+document.getElementById('btnBkOpen').addEventListener('click',openBk);
+document.getElementById('btnTrOpen').addEventListener('click',openTr);
 /* 刪除前先查：這個主管代碼記的夥伴代碼，是不是還有別的主管代碼在用（舊版從別的店複製出來的代碼，會記著同一組夥伴代碼）。
    12/13 曾因此刪掉 tytl01 的帳號與劃假。查不到就當作有人在用，只刪主管代碼。 */
 async function delCodePlan(code){
@@ -11954,6 +12427,16 @@ document.getElementById('btnConfirmDelCode').addEventListener('click',async()=>{
       try{const o=JSON.parse(snap.data().data);pairedView=o.viewCode||null;arcYs=o.arcYears||[]}catch(e){}
     }
     if(keepVc||pairedView!==(ov.dataset.pendingVc||null))pairedView=null; // 還有其他主管代碼在用（或剛剛被改過）：夥伴代碼這一組不動
+    try{ // 先放進回收區（30 天內可放回）；放不進去就不刪
+      const P=await bkGather(code);
+      if(P){
+        if(!pairedView){P.keepVc=true;P.members=null;P.leaves=null;P.rosters=null;P.links=null;P.arc=Object.fromEntries(Object.entries(P.arc||{}).map(([y,a])=>[y,{store:a.store,view:null}]))}
+        const u=bkSum(P);
+        await trPut('store',code,P.vc,P,'班表資料（店名「'+(u.store||'未命名')+'」、人員 '+u.staff+' 位）'+(pairedView?'，連同夥伴代碼「'+pairedView+'」的帳號 '+u.acctAll+' 個、劃假 '+u.lvN+' 筆。':'。夥伴代碼「'+(P.vc||'')+'」仍有其他主管代碼在用，沒有刪除。'));
+      }
+    }catch(e){
+      if(!confirm('無法先放進回收區（'+(e&&e.code||'網路')+'），刪除後將無法放回。\n若剛更新版本，請先發布 Firestore 規則。\n\n仍要刪除嗎？'))return;
+    }
     await FB.deleteDoc(FB.doc(FB.db,'stores',code));
     for(const Y of arcYs){ // 年份封存一併刪除，不留孤兒文件
       try{await FB.deleteDoc(FB.doc(FB.db,'stores',arcId(code,Y)))}catch(e){}
@@ -12587,6 +13070,7 @@ function applyBackup(d){ // 取代整份資料；已連線時，代碼、帳號�
 document.getElementById('btnImportCancel').addEventListener('click',()=>{importPending=null;document.getElementById('ovImport').classList.remove('show')});
 document.getElementById('btnImportOk').addEventListener('click',()=>{
   const d=importPending;if(!d)return;
+  bkPre('載入備份前');
   let saved=true;
   try{localStorage.setItem(IMPORT_UNDO_KEY,JSON.stringify({code:storeCode||'',at:Date.now(),data:JSON.stringify(state)}))}catch(e){saved=false}
   if(!saved&&!confirm('這台裝置的儲存空間不足，無法保留載入前的資料，載入後將無法復原。仍要載入嗎？'))return;
@@ -12641,7 +13125,7 @@ document.getElementById('sheetTitle').addEventListener('input',scheduleSave);
 /* 點空白處：純選單／說明類視窗＝按它的「關閉」鈕（走同一套流程）；其他有輸入或設定的視窗一律不關，避免誤觸放棄修改 */
 const BACKDROP_CLOSE={ovNotice:'btnCloseNotice',ovMore:'btnCloseMore',ovHelp:'btnCloseHelp',ovHidden:'btnCloseHidden',ovStaffList:'btnCloseStaffList',
   ovOT:'btnCloseOT',ovTotal:'btnCloseTotal',ovCoverage:'btnCloseCoverage',ovReport:'btnCloseReport',
-  ovExportChoice:'btnCloseExportChoice',ovCodes:'btnCloseCodes',ovLook:'btnCloseLook',ovUpdates:'btnCloseUpdates',ovInstall:'btnCloseInstall',ovPublish:'btnPubLater',ovLvChk:'btnLvChkBack',ovPubChk:'btnPubChkBack',ovRedline:'btnRlCancel',ovAcctAdmin:'btnCloseAcctAdmin',ovAcctReject:'btnArCancel',ovCfgAdmins:'btnCloseAdmins',ovSwap:'btnSwapClose',ovSwapRv:'btnSwapRvClose',ovSwNt:'btnSwNtClose'};
+  ovExportChoice:'btnCloseExportChoice',ovCodes:'btnCloseCodes',ovLook:'btnCloseLook',ovUpdates:'btnCloseUpdates',ovInstall:'btnCloseInstall',ovPublish:'btnPubLater',ovLvChk:'btnLvChkBack',ovPubChk:'btnPubChkBack',ovRedline:'btnRlCancel',ovAcctAdmin:'btnCloseAcctAdmin',ovAcctReject:'btnArCancel',ovCfgAdmins:'btnCloseAdmins',ovSwap:'btnSwapClose',ovSwapRv:'btnSwapRvClose',ovSwNt:'btnSwNtClose',ovBk:'btnBkClose',ovBkView:'btnBkvBack',ovTr:'btnTrClose'};
 document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',ev=>{
   if(ev.target!==ov||ov.id==='ovCell')return; // 排班格子另有處理：改動即時套用，點外面直接關
   const btn=BACKDROP_CLOSE[ov.id]&&document.getElementById(BACKDROP_CLOSE[ov.id]);
