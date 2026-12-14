@@ -1130,7 +1130,7 @@ html.dark .lv-late-h,html.dark .lv-late-row .ar{color:#f0b978}
 .cfg-group{margin:14px 0 6px}
 .cfg-item{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;width:100%}
 .cfg-item::after{content:'›';color:#aaa;font-size:20px;line-height:1;margin-left:2px}
-.cfg-item small{font-weight:600;font-size:11px;color:#999;margin-left:auto;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:55%}
+.cfg-item small{font-weight:600;font-size:11px;line-height:1.35;color:#999;margin-left:auto;text-align:right;overflow:hidden;max-width:62%;word-break:keep-all;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3} /* 摘要可換行（最多 3 行），窄手機也看得到全部 */
 .cfg-item.unsaved{border-color:var(--blue)}
 .cfg-row.off{opacity:.55}
 .cfg-item.unsaved small{color:var(--blue)} /* 摘要平常灰色；改過還沒儲存的項目變重點色 */
@@ -1153,6 +1153,8 @@ html.dark .split-seg .split-range{color:var(--fade2)}
 .lvset-sep{color:#999;flex:0 0 auto}
 .lvset-row input[type=date].txt{padding-left:8px;padding-right:4px}
 .lvset-row .txt.dr-num{flex:0 0 76px;text-align:center}
+.lvset-row .txt.lv-tm,.lc-solo-to .txt.lv-tm{flex:0 0 88px;min-width:0;text-align:center}
+.lc-solo-add .lc-solo-to{grid-column:1/-1}
 /* 截止後補位抽籤：全員總覽的清單、抽籤視窗 */
 .dr-box{border:1px solid #d9c27a;border-radius:6px;padding:8px 10px;margin:0 0 10px;background:#fffaea}
 .dr-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:13px;font-weight:700;color:#6e5200;margin-bottom:4px}
@@ -1182,10 +1184,6 @@ html.dark .dr-box,html.dark .dr-day.use{background:#2f2a18;border-color:#6e5c2a}
 html.dark .dr-h{color:#ecd27e}
 html.dark .dr-day.done{background:#1c2e20;border-color:#3f6b48}
 html.dark .pub-nt .pub-days em.dr-a{color:#ecd27e}
-@media (max-width:520px){ /* 手機：日期欄位放不下完整日期時，標題自成一行，兩個欄位各占一半 */
-  #lcRangeRow,#lcLateRow{flex-wrap:wrap;row-gap:4px}
-  #lcRangeRow .lvset-l,#lcLateRow .lvset-l{flex:0 0 100%}
-}
 .rl-quick{display:flex;gap:8px;margin:8px 0 0 calc(4.3em + 8px)}
 .rl-quick .btn{padding:4px 10px;font-size:13px}
 #rlNote .w{color:#a85c07}
@@ -2010,8 +2008,14 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <label class="cfg-row"><input type="checkbox" id="lcOn"><span>開放夥伴劃假</span></label>
     <div id="lcBox" style="display:none">
       <div class="lvset-row" id="lcYmRow"><span class="lvset-l">劃哪個月</span><select class="txt" id="lcYm"></select></div>
-      <div class="lvset-row" id="lcRangeRow"><span class="lvset-l">開放期間</span><input class="txt" type="date" id="lcFrom" aria-label="開放起日"><span class="lvset-sep">～</span><input class="txt" type="date" id="lcTo" aria-label="截止日"></div>
-      <div class="lvset-row" id="lcLateRow"><span class="lvset-l">截止後</span><select class="txt" id="lcLateMode"><option value="off">不開放</option><option value="free">開放候補（不限時）</option><option value="until">開放候補至</option></select><input class="txt" type="date" id="lcLateTo" aria-label="候補截止日"></div>
+      <div id="lcRangeRow">
+        <div class="lvset-row"><span class="lvset-l">開始</span><input class="txt" type="date" id="lcFrom" aria-label="開放日期"><select class="txt lv-tm" id="lcFromT" aria-label="開放時間"></select></div>
+        <div class="lvset-row"><span class="lvset-l">截止</span><input class="txt" type="date" id="lcTo" aria-label="截止日期"><select class="txt lv-tm" id="lcToT" aria-label="截止時間"></select></div>
+      </div>
+      <div id="lcLateRow">
+        <div class="lvset-row"><span class="lvset-l">截止後</span><select class="txt" id="lcLateMode"><option value="off">不開放</option><option value="free">開放候補（不限時）</option><option value="until">開放候補至</option></select></div>
+        <div class="lvset-row" id="lcLateToRow"><span class="lvset-l"></span><input class="txt" type="date" id="lcLateTo" aria-label="候補截止日期"><select class="txt lv-tm" id="lcLateToT" aria-label="候補截止時間"></select></div>
+      </div>
       <div class="small-note" id="lcHint" style="margin-top:6px"></div>
       <div class="hr"></div>
       <div id="lcDrawSec">
@@ -2032,7 +2036,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="lc-solo-add">
         <select class="txt" id="lcSoloWho"></select>
         <select class="txt" id="lcSoloYm"></select>
-        <label class="late-to">截止日<input class="txt" type="date" id="lcSoloTo"></label>
+        <label class="late-to lc-solo-to">截止<input class="txt" type="date" id="lcSoloTo" aria-label="截止日期"><select class="txt lv-tm" id="lcSoloToT" aria-label="截止時間"></select></label>
         <button class="btn primary" id="btnLcSoloAdd">儲存個別開放</button>
       </div>
     </div>
@@ -2465,8 +2469,14 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <label class="cfg-row"><input type="checkbox" id="cfgLeaveOn"><span>開放夥伴劃假</span></label>
     <div id="cfgLeaveBox" style="display:none">
       <div class="lvset-row" id="cfgLeaveYmRow"><span class="lvset-l">劃哪個月</span><select class="txt" id="cfgLeaveYm"></select></div>
-      <div class="lvset-row" id="cfgLeaveRangeRow"><span class="lvset-l">開放期間</span><input class="txt" type="date" id="cfgLeaveFrom" aria-label="開放起日"><span class="lvset-sep">～</span><input class="txt" type="date" id="cfgLeaveTo" aria-label="截止日"></div>
-      <div class="lvset-row" id="cfgLeaveLateRow"><span class="lvset-l">截止後</span><select class="txt" id="cfgLeaveLateMode"><option value="off">不開放</option><option value="free">開放候補（不限時）</option><option value="until">開放候補至</option></select><input class="txt" type="date" id="cfgLeaveLateTo" aria-label="候補截止日"></div>
+      <div id="cfgLeaveRangeRow">
+        <div class="lvset-row"><span class="lvset-l">開始</span><input class="txt" type="date" id="cfgLeaveFrom" aria-label="開放日期"><select class="txt lv-tm" id="cfgLeaveFromT" aria-label="開放時間"></select></div>
+        <div class="lvset-row"><span class="lvset-l">截止</span><input class="txt" type="date" id="cfgLeaveTo" aria-label="截止日期"><select class="txt lv-tm" id="cfgLeaveToT" aria-label="截止時間"></select></div>
+      </div>
+      <div id="cfgLeaveLateRow">
+        <div class="lvset-row"><span class="lvset-l">截止後</span><select class="txt" id="cfgLeaveLateMode"><option value="off">不開放</option><option value="free">開放候補（不限時）</option><option value="until">開放候補至</option></select></div>
+        <div class="lvset-row" id="cfgLeaveLateToRow"><span class="lvset-l"></span><input class="txt" type="date" id="cfgLeaveLateTo" aria-label="候補截止日期"><select class="txt lv-tm" id="cfgLeaveLateToT" aria-label="候補截止時間"></select></div>
+      </div>
       <div class="small-note" id="cfgLeaveHint" style="margin-top:6px"></div>
       <div class="hr"></div>
       <div class="cfg-row lvset-chk"><label style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" id="cfgLeaveChk"><span>送出前檢查時段</span></label>
@@ -2957,14 +2967,14 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     </ul>
     <div class="hsub">開放期間</div>
     <ul class="hul">
-      <li>開放起日與截止日<b>均包含當天</b>。</li>
+      <li>開始與截止可設定日期與<b>時間</b>（每 30 分鐘一格）；截止選 23:59＝包含當天。</li>
       <li>以<b>雲端時間</b>判定，不受裝置日期設定影響；取不到雲端時間時改以裝置時間判定，並於視窗內註明。</li>
       <li>截止後若仍開放，所劃日期標示為<b class="c-orange">臨時</b>並列入候補。</li>
-      <li>新進夥伴等，可由主管<b>個別開放</b>：期間內選擇本人姓名即可劃假，所劃日期視為準時；截止日顯示於劃假視窗上方。</li>
+      <li>新進夥伴等，可由主管<b>個別開放</b>：期間內選擇本人姓名即可劃假，所劃日期視為準時；截止時間顯示於劃假視窗上方。</li>
       <li class="edit-only">截止後的修改保留截止前的劃法：排班視窗列出「截止前：…」，「全員總覽」列出「截止後的修改」；截止後取消的劃假，班表空格標「取消」。改回截止前的樣子，就不再列為臨時。</li>
-      <li class="edit-only">開放起日預設為今天，截止日預設為起日往後 2 天；截止日與候補截止日不超過劃假的那個月。開放起日在今天之後時，到了起日才開放（預約開放）。</li>
+      <li class="edit-only">開始日期預設為今天，截止日期預設為開始往後 2 天；截止與候補截止不超過劃假的那個月。開始在現在之後時，時間到了才開放（預約開放）；App 開著時，到了開始、截止或候補截止的時間自動切換，不用重新開啟。</li>
       <li class="edit-only">一次只開放一個月份。把「劃哪個月」換成別的月份時，原本的月份就不能再劃；若原本的月份還在開放或候補中，存檔前會先提醒。已劃好的資料會保留，班表上照常顯示。</li>
-      <li class="edit-only">「截止後」可選不開放、開放候補（不限時）或開放候補至指定日：不限時＝一直開放到關閉劃假或換月份為止；選「開放候補至」並填<b>候補截止日</b>（含當天），過了就鎖定，夥伴僅能檢視。預設帶入劃假月份的前一天，可自行修改。</li>
+      <li class="edit-only">「截止後」可選不開放、開放候補（不限時）或開放候補至指定日：不限時＝一直開放到關閉劃假或換月份為止；選「開放候補至」並填<b>候補截止</b>的日期與時間，過了就鎖定，夥伴僅能檢視。預設帶入劃假月份的前一天，可自行修改。</li>
     </ul>
     <div class="hsub">送出前檢查</div>
     <ul class="hul">
@@ -2986,9 +2996,9 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="sec-label">劃假　·　開放設定</div>
       <ul class="hul">
         <li>位置：劃假視窗下方的「⚙ 開放設定」。</li>
-        <li>可設定開放劃假的月份、開放起日與截止日。</li>
+        <li>可設定開放劃假的月份，以及開始與截止的日期、時間（每 30 分鐘一格）。</li>
         <li>可決定截止後是否允許臨時劃假。</li>
-        <li>個別開放：選擇人員、月份與截止日，按「儲存個別開放」加入清單，可接著填下一位，最後按「儲存」生效（例如新進夥伴）；期間內劃的假視為準時，全體未開放或已截止時也可使用。按「移除」再儲存可提早結束。</li>
+        <li>個別開放：選擇人員、月份與截止的日期、時間，按「儲存個別開放」加入清單，可接著填下一位，最後按「儲存」生效（例如新進夥伴）；期間內劃的假視為準時，全體未開放或已截止時也可使用。按「移除」再儲存可提早結束。</li>
         <li>下方「劃假紀錄」可清除舊月份，保留月數可選 1／2／3／6 個月；開放中的月份一律保留。</li>
       </ul>
 
@@ -3113,6 +3123,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <li>後台「備份與還原」：上方選擇主管代碼後，點一份備份先預覽跟目前的差異，勾選要還原的項目。預設只補回缺少的（例如被刪掉的帳號、沒有的月份），已有的不變；「全部照備份覆蓋」才會改回備份時的內容。還原前自動先備份一份（標「還原前」）。進行中的換班申請不還原。</li>
         <li>後台「回收區」：刪除主管代碼、清除劃假紀錄時，資料先放進回收區 30 天，期間內按「放回」原封不動放回（已有的不覆蓋）。更換夥伴代碼、載入備份前，會先自動備份一份。</li>
         <li>自訂代碼可用中文、英文小寫、數字與「-」，4～30 字；留空時自動產生 8 碼隨機英文與數字。中文代碼需一字不差（例如「台」與「臺」是不同的代碼）。</li>
+        <li>在後台「管理主管代碼」改名後，其他裝置正開著舊代碼的主管會自動換到新代碼；之後才打開舊代碼的主管裝置也一樣。</li>
         <li>夥伴代碼可換發：後台設定 →「管理主管代碼」→ 夥伴代碼「更改」，留空按確定＝自動產生隨機代碼。舊代碼立即失效，使用中的手機會清空畫面；已劃的假與異動紀錄一起搬到新代碼。</li>
         <li>雲端寫入失敗時（例如權限或資料量限制），修改先存在這台裝置，右上角顯示紅色提示並自動重試；重開 App 也會重新寫入。</li>
         <li>兩台裝置同時排班、或寫入失敗期間其他裝置有更新時，會逐格合併：只有一邊改過的格子保留該邊的修改；兩邊改了同一格，採用雲端的版本並提示是哪幾格。</li>
@@ -3178,8 +3189,9 @@ const DEFAULT_WARN_RULES = [
 ];
 /* 劃假開放設定：ym=開放劃哪個月，from/to=開放期間，lateOn=期間過後是否仍可臨時劃假，
    lateLimit=候補是否限時、lateTo=候補截止日（含當天；不限時就一直開到關閉劃假為止）
-   solo=個別開放 [{sid,ym,to}]：單獨為某人開放某個月，到 to（含當天）；期間內劃的假視為準時，不受全體開放與否影響 */
-const DEFAULT_LEAVE = {on:false, ym:'', from:'', to:'', lateOn:true, lateLimit:false, lateTo:'', solo:[], chk:false, minH:240, draw:false, drawWk:3, drawHd:4}; // chk=送出前檢查可上班時段、minH=時數下限（分鐘，0＝不檢查時數）；draw=截止後補位抽籤、drawWk／drawHd＝平日／假日最少可上班人數
+   solo=個別開放 [{sid,ym,to,toT}]：單獨為某人開放某個月，到 to（含當天）；期間內劃的假視為準時，不受全體開放與否影響
+   fromT／toT／lateToT（個別開放 toT）＝時間，從 00:00 起算的分鐘數，30 分一格；沒有就是開始 0（00:00）、截止 1439（23:59＝整天，即「含當天」） */
+const DEFAULT_LEAVE = {on:false, ym:'', from:'', fromT:0, to:'', toT:1439, lateOn:true, lateLimit:false, lateTo:'', solo:[], chk:false, minH:240, draw:false, drawWk:3, drawHd:4}; // chk=送出前檢查可上班時段、minH=時數下限（分鐘，0＝不檢查時數）；draw=截止後補位抽籤、drawWk／drawHd＝平日／假日最少可上班人數
 /* 分段工時列：on=是否顯示，names=各段名稱（2～4 段），cuts=分界時間（分鐘，遞增，比段數少一個） */
 const DEFAULT_SPLIT = {on:true, names:['早班','晚班'], cuts:[960]};
 /* 發布的提醒方式：lock＝鎖定排班時 none 不詢問／ask 詢問／auto 直接發布；remind＝打開 App 時提醒未發布的班表 */
@@ -4151,6 +4163,34 @@ async function codeInUse(code){ // 建立、改名前確認代碼沒人用：'st
   if(await has('views'))return 'view';
   return null;
 }
+function storeGoneClear(code){ // 正在用的主管代碼在雲端被刪除（不是改名）：清空畫面，請使用者重新選擇
+  acctWatchList(); // 停止監聽帳號：畫面清空後不能拿空的人員名單去自動停用帳號
+  try{localStorage.removeItem('paiban-store-code');localStorage.removeItem('paiban-mode')}catch(e){}
+  if(unsubLeave){unsubLeave();unsubLeave=null}
+  leaveData={};drawData={};
+  state.store='';state.title='排班表';state.corner='';state.viewCode='';
+  state.staff=[];state.months={};state.calCache={};state.config={};
+  document.getElementById('storeName').value='';
+  document.getElementById('sheetTitle').value='排班表';
+  renderAll();
+  cloudStatus='雲端已連線（尚未選擇主管代碼）';
+  setHint('請重新選擇主管代碼');
+  alert('主管代碼「'+code+'」已被刪除（可能在其他裝置操作），畫面已清空。\n請重新建立或加入主管代碼。');
+  openFirstSetup();
+}
+async function movedTo(code){ // 主管代碼改名後留下的去向 moved/{舊代碼}.to；連續改名最多追 3 次。沒有或讀不到就回傳 ''
+  if(!FB||!code)return '';
+  let c=code;
+  for(let i=0;i<3;i++){
+    let to='';
+    try{const sn=await FB.getDoc(FB.doc(FB.db,'moved',c));to=sn.exists()?String(sn.data().to||''):''}catch(e){return ''}
+    if(!to||to===code)return '';
+    try{const st=await FB.getDoc(FB.doc(FB.db,'stores',to));if(st.exists()&&st.data().data)return to}
+    catch(e){if(e&&e.code==='permission-denied')return to;return ''} // 有保護的代碼：讀不到也算存在，交給 connectStore 去登入
+    c=to;
+  }
+  return '';
+}
 async function connectStore(code,isNew,silent){
   code=String(code||'').normalize('NFKC').trim(); // 全形轉半形；大小寫維持原樣（舊資料）
   if(!code)return false;
@@ -4195,7 +4235,16 @@ async function connectStore(code,isNew,silent){
       await FB.setDoc(FB.doc(FB.db,'views',state.viewCode),{data:viewAcked,updatedAt:FB.serverTimestamp(),lock:acctLocked(),verify:acctVerify()}); // 夥伴代碼跟主管代碼一起建立，不用等到下次存檔才補上
       renderAll();
     }else{
-      // 找不到主管代碼 → 試試是不是夥伴代碼（唯讀鏡像）
+      // 找不到主管代碼 → 先看是不是改名了，再試試是不是夥伴代碼（唯讀鏡像）
+      if(getCodeHistory().some(h=>h.code===code)||localStorage.getItem('paiban-store-code')===code){ // 這台用過的主管代碼才查，夥伴代碼不多花一次讀取
+        const to=await movedTo(code);
+        if(to){
+          removeCodeHistory(code);
+          const ok=await connectStore(to,false,silent);
+          if(ok&&storeCode===to)setTimeout(()=>showToast('<div class="ts-h">主管代碼已改名</div><div class="ts-n">「'+esc(code)+'」已改為「'+esc(to)+'」，已換到新代碼。</div>',5000,true),600);
+          return ok;
+        }
+      }
       cloudBoot=null; // 雲端有回應了，不再顯示「正在同步」
       const ok=await connectViewer(code,silent);
       return ok;
@@ -4219,21 +4268,17 @@ async function connectStore(code,isNew,silent){
       // 這個主管代碼在雲端被刪除了（可能在別的分頁/裝置操作），這個視窗也要立即反應，不能停留在已失效的舊畫面
       if(storeCode!==code)return; // 已經切換到別的店家了，跟這個舊監聽無關
       if(s.metadata&&(s.metadata.hasPendingWrites||s.metadata.fromCache))return; // 本機送出、雲端還沒確認的刪除（可能被拒絕）不算，等雲端確認
-      storeCode=null;
-      acctWatchList(); // 停止監聽帳號：畫面清空後不能拿空的人員名單去自動停用帳號
-      try{localStorage.removeItem('paiban-store-code');localStorage.removeItem('paiban-mode')}catch(e){}
+      storeCode=null; // 先停止寫入：不能把舊代碼寫回雲端
       if(unsubCloud){unsubCloud();unsubCloud=null}
-      if(unsubLeave){unsubLeave();unsubLeave=null}
-      leaveData={};drawData={};
-      state.store='';state.title='排班表';state.corner='';state.viewCode='';
-      state.staff=[];state.months={};state.calCache={};state.config={};
-      document.getElementById('storeName').value='';
-      document.getElementById('sheetTitle').value='排班表';
-      renderAll();
-      cloudStatus='雲端已連線（尚未選擇主管代碼）';
-      setHint('請重新選擇主管代碼');
-      alert('主管代碼「'+code+'」已被刪除（可能在其他裝置操作），畫面已清空。\n請重新建立或加入主管代碼。');
-      openFirstSetup();
+      movedTo(code).then(async to=>{ // 在別台裝置改名了：自動換到新代碼
+        if(storeCode)return; // 這段時間已經換到別的代碼
+        if(to&&await connectStore(to,false,true)&&(storeCode===to||acctGateCode===to)){ // 新代碼有保護時會先停在登入畫面
+          removeCodeHistory(code);
+          if(storeCode===to)showToast('<div class="ts-h">主管代碼已改名</div><div class="ts-n">「'+esc(code)+'」已改為「'+esc(to)+'」（在其他裝置操作），已自動換到新代碼。</div>',5000,true);
+          return;
+        }
+        storeGoneClear(code);
+      });
       return;
     }
     const full=s.data().data;
@@ -5363,14 +5408,13 @@ function leaveWindow(){
   if(lvIsDemo())return {state:'open',L:{on:true,ym:leaveSuggestYm(),from:'',to:''},demo:true};
   return leaveStateOf(cfg().leave);
 }
-function leaveSoloOf(sid){ // 這個人目前的個別開放（沒有或已過截止日就 null）
+function leaveSoloOf(sid){ // 這個人目前的個別開放（沒有或已過截止時間就 null）
   if(!sid||lvIsDemo())return null;
-  const t=todayStr();
-  return (cfg().leave.solo||[]).find(s=>s.sid===sid&&s.ym&&s.to&&t<=s.to)||null;
+  return (cfg().leave.solo||[]).find(s=>s.sid===sid&&s.ym&&lvSoloLive(s))||null;
 }
 function leaveWindowFor(sid){ // 選到某人時的開放狀態：有個別開放就以個別開放為準
   const s=leaveSoloOf(sid);
-  if(s)return {state:'open',L:Object.assign({},cfg().leave,{on:true,ym:s.ym,from:'',to:s.to,lateOn:false}),solo:s};
+  if(s)return {state:'open',L:Object.assign({},cfg().leave,{on:true,ym:s.ym,from:'',fromT:0,to:s.to,toT:lvT(s.toT,1),lateOn:false}),solo:s};
   return leaveWindow();
 }
 function lvRedDays(ym,sid){ // 這個人該月的紅線日（到職前／離職後），劃假時不能點
@@ -5379,17 +5423,59 @@ function lvRedDays(ym,sid){ // 這個人該月的紅線日（到職前／離職�
   if(row)Object.keys(row).forEach(d=>{if(row[d]&&row[d].t==='redline')o[d]=1});
   return o;
 }
-function leaveStateOf(L){ // 現在能不能劃假：off未開啟／before還沒開放／open開放中／late只剩臨時劃假／closed已截止
+/* 劃假的時間點：日期＋時間（從 00:00 起算的分鐘，30 分一格）。截止的 1439（23:59）＝整天，跟以前的「含當天」一樣 */
+const LV_END=1439;
+function lvT(v,end){if(v===''||v==null)return end?LV_END:0;v=Number(v);return (v>=0&&v<=LV_END&&v===Math.floor(v))?v:(end?LV_END:0)}
+function lvAt(d,t,end){ // 這個時間點的毫秒（本機時區）；截止 23:59 算到隔天 00:00
+  const p=String(d||'').split('-');if(p.length!==3)return NaN;
+  const v=lvT(t,end);
+  if(end&&v>=LV_END)return new Date(+p[0],+p[1]-1,+p[2]+1).getTime();
+  return new Date(+p[0],+p[1]-1,+p[2],Math.floor(v/60),v%60).getTime();
+}
+function lvWhole(t,end){const v=lvT(t,end);return end?v>=LV_END:v===0} // 沒設時間（開始 00:00、截止整天）
+function lvHm(v){return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')}
+function fmtLv(d,t,end,short){ // 12/25 或 12/25（五）22:00；short＝不寫星期（後台摘要）
+  if(!d)return '';
+  if(lvWhole(t,end))return fmtMd(d);
+  const p=d.split('-').map(Number),w='日一二三四五六'[new Date(p[0],p[1]-1,p[2]).getDay()];
+  return fmtMd(d)+(short?' ':'（'+w+'）')+lvHm(lvT(t,end));
+}
+function lvDue(d,t){return fmtLv(d,t,1)+' 截止'+(lvWhole(t,1)?'（含當天）':'')} // 「12/25 截止（含當天）」或「12/25（五）22:00 截止」
+function lvTmOpts(end,sel){ // 時間選單：開始 00:00～23:30；截止 00:30～23:30 與 23:59（整天）
+  sel=lvT(sel,end);
+  const vs=[];for(let v=end?30:0;v<1440;v+=30)vs.push(v);
+  if(end)vs.push(LV_END);
+  if(!vs.includes(sel)){vs.push(sel);vs.sort((a,b)=>a-b)} // 不在格子上的舊值照留
+  return vs.map(v=>'<option value="'+v+'"'+(v===sel?' selected':'')+'>'+lvHm(v)+'</option>').join('');
+}
+function lvSoloEnd(s){return lvAt(s.to,s.toT,1)}
+function lvSoloLive(s){return !!(s&&s.to)&&nowMs()<lvSoloEnd(s)} // 個別開放還沒到截止時間
+function leaveStateOf(L){ // 現在能不能劃假：off未開啟／before還沒開放／open開放中／late只剩臨時劃假／closed已截止（判斷到分鐘，用雲端時間）
   if(!L.on||!L.ym)return {state:'off',L};
-  const t=todayStr();
-  if(L.from&&t<L.from)return {state:'before',L};
-  if(L.to&&t>L.to){
+  const n=nowMs();
+  if(L.from&&n<lvAt(L.from,L.fromT,0))return {state:'before',L};
+  if(L.to&&n>=lvAt(L.to,L.toT,1)){
     if(!L.lateOn)return {state:'closed',L};
-    if(L.lateLimit&&L.lateTo&&t>L.lateTo)return {state:'closed',L,lateEnded:true}; // 候補也過了期限
+    if(L.lateLimit&&L.lateTo&&n>=lvAt(L.lateTo,L.lateToT,1))return {state:'closed',L,lateEnded:true}; // 候補也過了期限
     return {state:'late',L};
   }
   return {state:'open',L};
 }
+let lvStateSig=null;
+function lvStateWatch(){ // 開放、截止、候補截止、個別開放到點時，畫面跟著換（不用重開 App）
+  if(!leaveReady)return;
+  const L=cfg().leave||{};
+  const sig=leaveStateOf(L).state+'|'+drawYm()+'|'+(L.solo||[]).filter(lvSoloLive).map(s=>s.sid).join(',');
+  if(lvStateSig===null){lvStateSig=sig;return}
+  if(sig===lvStateSig)return;
+  lvStateSig=sig;
+  refreshLeaveIfOpen();
+  if(document.getElementById('ovNotice')&&document.getElementById('ovNotice').classList.contains('show'))renderNotice();
+  if(document.getElementById('ovLeaveCfg').classList.contains('show'))renderLcSolo();
+  renderSheet();updateLeaveBadge();
+  if(ovShown('ovDraw'))renderDraw();
+}
+setInterval(lvStateWatch,15000);
 function leaveOf(ym,sid){ // 取出某人某月的劃假內容（封存的年份看封存裡的劃假）
   const ac=arcCache[+String(ym).slice(0,4)];
   const rec=(leaveData[ym]||(ac&&ac.leaves&&ac.leaves[ym])||{})[sid];
@@ -5747,9 +5833,9 @@ function noticeYm(){return leaveTargetYm()||ymOf(state.y,state.m)}
 function renderNotice(fresh){ // fresh＝剛打開或換排序：清單從最上面開始；其餘（標示已讀、資料更新）維持原本捲到的位置
   const oldList=document.querySelector('#ntBody .nt-list'),keepTop=(!fresh&&oldList)?oldList.scrollTop:0;
   const ym=noticeYm(),p=parseYm(ym),w=leaveWindow(),L=w.L||{};
-  const stTxt={off:'目前沒有開放劃假',before:fmtMd(L.from)+' 開放',open:'開放中，'+fmtMd(L.to)+' 截止',
-    late:fmtMd(L.to)+' 已截止，之後劃的列為候補'+(L.lateLimit&&L.lateTo?'（候補 '+fmtMd(L.lateTo)+' 截止）':''),
-    closed:w.lateEnded?'候補 '+fmtMd(L.lateTo)+' 已截止':fmtMd(L.to)+' 已截止'}[w.state]||'';
+  const stTxt={off:'目前沒有開放劃假',before:fmtLv(L.from,L.fromT,0)+' 開放',open:'開放中，'+fmtLv(L.to,L.toT,1)+' 截止',
+    late:fmtLv(L.to,L.toT,1)+' 已截止，之後劃的列為候補'+(L.lateLimit&&L.lateTo?'（候補 '+fmtLv(L.lateTo,L.lateToT,1)+' 截止）':''),
+    closed:w.lateEnded?'候補 '+fmtLv(L.lateTo,L.lateToT,1)+' 已截止':fmtLv(L.to,L.toT,1)+' 已截止'}[w.state]||'';
   document.getElementById('ntSub').textContent=p.m+' 月的劃假'+(stTxt?'　·　'+stTxt:'');
   const seen=leaveSeenAt();
   let list=leaveChanges(ym);
@@ -5859,14 +5945,14 @@ function lvCanEdit(sid){ // 現在能不能改（sid＝選到的人，有個別�
   if(!FB||!leaveDocCode())return {ok:false,msg:'劃假需要連上雲端（本機模式或尚未設定夥伴代碼時無法使用）。'};
   if(srvState==='wait')return {ok:false,wait:true,msg:'正在跟雲端對時間…'};
   const w=leaveWindowFor(sid);
-  if(w.solo)return {ok:true,late:false,solo:true,msg:'個別開放中，'+fmtMd(w.solo.to)+' 截止（含當天）。'+(srvState==='ok'?'':'（目前用本機時間判斷）')};
+  if(w.solo)return {ok:true,late:false,solo:true,msg:'個別開放中，'+lvDue(w.solo.to,w.solo.toT)+'。'+(srvState==='ok'?'':'（目前用本機時間判斷）')};
   if(w.state==='off')return {ok:false,msg:'目前沒有開放劃假。'};
-  if(w.state==='before')return {ok:false,msg:'劃假將於 '+fmtMd(w.L.from)+' 開放。'};
-  if(w.state==='closed')return {ok:false,msg:w.lateEnded?'候補劃假已於 '+fmtMd(w.L.lateTo)+' 截止。':'劃假已於 '+fmtMd(w.L.to)+' 截止。'};
+  if(w.state==='before')return {ok:false,msg:'劃假將於 '+fmtLv(w.L.from,w.L.fromT,0)+' 開放。'};
+  if(w.state==='closed')return {ok:false,msg:w.lateEnded?'候補劃假已於 '+fmtLv(w.L.lateTo,w.L.lateToT,1)+' 截止。':'劃假已於 '+fmtLv(w.L.to,w.L.toT,1)+' 截止。'};
   const src=srvState==='ok'?'':'（目前用本機時間判斷）';
-  if(w.state==='late')return {ok:true,late:true,msg:'已過 '+fmtMd(w.L.to)+' 截止日，現在劃的假會標成「臨時」並列為候補'+
-    (w.L.lateLimit&&w.L.lateTo?'；候補 '+fmtMd(w.L.lateTo)+' 截止（含當天）':'')+'。'+src};
-  return {ok:true,late:false,msg:'開放中，'+fmtMd(w.L.to)+' 截止（含當天）。'+src};
+  if(w.state==='late')return {ok:true,late:true,msg:'已過 '+(lvWhole(w.L.toT,1)?fmtMd(w.L.to)+' 截止日':fmtLv(w.L.to,w.L.toT,1)+' 截止')+'，現在劃的假會標成「臨時」並列為候補'+
+    (w.L.lateLimit&&w.L.lateTo?'；候補 '+lvDue(w.L.lateTo,w.L.lateToT):'')+'。'+src};
+  return {ok:true,late:false,msg:'開放中，'+lvDue(w.L.to,w.L.toT)+'。'+src};
 }
 function openLeave(demo){
   lvDemo=demo===true; // 只有「劃假教學」會開練習畫面；其他入口一律是真的
@@ -5891,7 +5977,7 @@ function renderLeaveBody(){
   if(demo)lvTab='mine';
   document.getElementById('lvModal').classList.toggle('demo-mode',demo);
   document.getElementById('lvTitle').textContent=demo?'劃假（練習畫面）':lateMode?'臨時劃假':'劃假';
-  const soloHint=(!who&&!demo&&(!ce.ok||ce.late)&&(cfg().leave.solo||[]).some(s=>s.to>=todayStr()))?'　·　個別開放的夥伴選擇姓名後即可劃假':'';
+  const soloHint=(!who&&!demo&&(!ce.ok||ce.late)&&(cfg().leave.solo||[]).some(lvSoloLive))?'　·　個別開放的夥伴選擇姓名後即可劃假':'';
   document.getElementById('lvSub').innerHTML=
     (w.state==='off'?(viewerMode?'目前沒有開放劃假。':'尚未開放劃假　·　請由下方「⚙ 開放設定」開啟')
      :'劃 '+p.m+' 月的假　·　'+esc(ce.msg))+soloHint;
@@ -6035,13 +6121,13 @@ function lvAllHtml(ym){ // 全員總覽，臨時劃的另外標；不在該月�
 /* 開放設定：主管代碼就能改，跟後台的那份是同一筆設定 */
 let lcSolo=[]; // 開放設定編輯中的個別開放
 function renderLcSolo(){
-  const t=todayStr(),box=document.getElementById('lcSoloList');
+  const box=document.getElementById('lcSoloList');
   const nm=sid=>{const st=state.staff.find(x=>x.id===sid);return st?st.name:'（已刪除的人員）'};
   const saved=new Set(JSON.parse(lcSoloSaved||'[]'));
-  box.innerHTML=lcSolo.map((s,i)=>'<div class="lc-solo-row'+(s.to<t?' ended':'')+'"><b>'+esc(nm(s.sid))+'</b>'+
-    '<span>'+parseYm(s.ym).m+' 月　'+fmtMd(s.to)+' 截止'+(s.to<t?'（已結束）':'（含當天）')+
+  box.innerHTML=lcSolo.map((s,i)=>{const end=!lvSoloLive(s);return '<div class="lc-solo-row'+(end?' ended':'')+'"><b>'+esc(nm(s.sid))+'</b>'+
+    '<span>'+parseYm(s.ym).m+' 月　'+(end?fmtLv(s.to,s.toT,1)+' 截止（已結束）':lvDue(s.to,s.toT))+
       (saved.has(lcSoloKey(s))?'':'<em class="lc-solo-new">尚未儲存</em>')+'</span>'+
-    '<button class="btn" data-solodel="'+i+'">移除</button></div>').join('')+
+    '<button class="btn" data-solodel="'+i+'">移除</button></div>'}).join('')+
     (lcSoloDirty()?'<div class="small-note c-orange" style="margin-top:4px">個別開放有變更，按下方「儲存」後生效。</div>':'');
   const used=new Set(lcSolo.map(s=>s.sid));
   document.getElementById('lcSoloWho').innerHTML='<option value="">— 選擇人員 —</option>'+
@@ -6049,19 +6135,21 @@ function renderLcSolo(){
 }
 function lcSoloForm(){ // 個別開放的填寫欄：沒選人回傳 null；選了但不完整回傳錯誤訊息
   const sid=document.getElementById('lcSoloWho').value,ym=document.getElementById('lcSoloYm').value,to=document.getElementById('lcSoloTo').value;
+  const toT=lvT(document.getElementById('lcSoloToT').value,1);
   if(!sid)return null;
   if(!ym)return {err:'請選擇月份。'};
   if(!to)return {err:'請填截止日。'};
-  if(to<todayStr())return {err:'截止日不能早於今天。'};
-  return {sid,ym,to};
+  if(lvAt(to,toT,1)<=nowMs())return {err:to<todayStr()?'截止日不能早於今天。':'截止時間已經過了，請改晚一點。'};
+  return {sid,ym,to,toT};
 }
 function lcSoloResetForm(){ // 存好之後清空，接著可以填下一位
   document.getElementById('lcSoloWho').value='';
   const ys=document.getElementById('lcSoloYm');if(ys.options.length)ys.selectedIndex=0;
   document.getElementById('lcSoloTo').value=isoDay(new Date(nowMs()+7*864e5));
+  document.getElementById('lcSoloToT').innerHTML=lvTmOpts(1,LV_END);
 }
 let lcSoloSaved=''; // 打開設定時的個別開放，用來標示「尚未儲存」
-const lcSoloKey=s=>s.sid+'|'+s.ym+'|'+s.to;
+const lcSoloKey=s=>s.sid+'|'+s.ym+'|'+s.to+'|'+lvT(s.toT,1);
 function lcSoloDirty(){return JSON.stringify(lcSolo.map(lcSoloKey).sort())!==lcSoloSaved}
 const lcSoloName=sid=>{const st=state.staff.find(x=>x.id===sid);return st?st.name:''};
 document.getElementById('lcSoloList').addEventListener('click',ev=>{
@@ -6087,10 +6175,12 @@ function openLeaveCfg(){
     for(let i=0;i<6;i++){h+='<option value="'+ymOf(y,m)+'">'+(y-1911)+'年'+m+'月</option>';m++;if(m>12){m=1;y++}}
     return h})();
   document.getElementById('lcSoloTo').value=isoDay(new Date(nowMs()+7*864e5));
+  document.getElementById('lcSoloToT').innerHTML=lvTmOpts(1,LV_END);
   document.getElementById('lcOn').checked=!!L.on;
   document.getElementById('lcYm').innerHTML=leaveYmOptions(L.ym||leaveSuggestYm());
   document.getElementById('lcFrom').value=L.from||'';
   document.getElementById('lcTo').value=L.to||'';
+  lvFillTimes('lc',L);
   if(!L.on&&(!L.to||L.to<todayStr()))leaveFreshDates('lc'); // 沒在開放、上一輪也過了：日期先帶今天起
   document.getElementById('lcLateMode').value=L.lateOn===false?'off':L.lateLimit?'until':'free';
   document.getElementById('lcLateTo').value=L.lateTo||'';
@@ -6145,16 +6235,27 @@ function lateToDefault(ym,to){ // 候補截止日的預設：劃的那個月開�
 function syncLateBox(P){ // P＝'lc'（劃假裡的開放設定）或 'cfgLeave'（後台）：候補限時的顯示、預設日期與說明
   const $=id=>document.getElementById(P+id);
   const mode=$('LateMode').value,late=mode!=='off',lim=mode==='until',toEl=$('LateTo'); // off 不開放／free 候補不限時／until 候補到指定日
-  toEl.style.display=lim?'':'none';
+  $('LateToRow').style.display=lim?'':'none';
   if(late&&lim&&!toEl.value)toEl.value=lateToDefault($('Ym').value,$('To').value);
-  $('Hint').textContent=!late?'截止後鎖定，夥伴僅能檢視，無法再修改。'
-    :lim?'截止後到 '+(fmtMd(toEl.value)||'候補截止日')+'（含當天）仍可臨時劃假，標示為「臨時／候補」；過了就鎖定，夥伴僅能檢視。'
-    :'截止後夥伴仍可進入劃假，所劃日期標示為「臨時／候補」。不限時，直到關閉劃假或換月份為止。';
+  const f=$('From').value,t=$('To').value,ft=$('FromT').value,tt=$('ToT').value,lt=$('LateToT').value;
+  const head=f&&t?fmtLv(f,ft,0)+' 開放，'+lvDue(t,tt)+'。':''; // 先寫出開放期間，確認時間有沒有設對
+  $('Hint').textContent=head+(!late?'截止後鎖定，夥伴僅能檢視，無法再修改。'
+    :lim?'截止後到 '+(toEl.value?(lvWhole(lt,1)?fmtMd(toEl.value)+'（含當天）':fmtLv(toEl.value,lt,1)+' '):'候補截止日')+'仍可臨時劃假，標示為「臨時／候補」；過了就鎖定，夥伴僅能檢視。'
+    :'截止後夥伴仍可進入劃假，所劃日期標示為「臨時／候補」。不限時，直到關閉劃假或換月份為止。');
 }
-function lateFields(P){ // 存檔用：候補限時的兩個值
+function lateFields(P){ // 存檔用：候補限時的值
   const $=id=>document.getElementById(P+id);
   const lim=$('LateMode').value==='until';
-  return {lateLimit:lim,lateTo:lim?($('LateTo').value||''):''};
+  return {lateLimit:lim,lateTo:lim?($('LateTo').value||''):'',lateToT:lim?lvT($('LateToT').value,1):LV_END};
+}
+function lvTimeFields(P){const $=id=>document.getElementById(P+id);return {fromT:lvT($('FromT').value,0),toT:lvT($('ToT').value,1)}}
+function lvFillTimes(P,L){ // 三個時間選單照設定帶入（沒設＝開始 00:00、截止 23:59）
+  const $=id=>document.getElementById(P+id);
+  $('FromT').innerHTML=lvTmOpts(0,L.fromT);$('ToT').innerHTML=lvTmOpts(1,L.toT);$('LateToT').innerHTML=lvTmOpts(1,L.lateToT);
+}
+function lvRangeErr(L){ // 開始要早於截止
+  if(lvAt(L.from,L.fromT,0)>=lvAt(L.to,L.toT,1))return L.from>L.to?'開始日期不能晚於截止日期。':'截止時間要晚於開始時間。';
+  return '';
 }
 function addDayIso(iso,n){const t=String(iso).split('-');return isoDay(new Date(+t[0],+t[1]-1,+t[2]+n))}
 function leaveMonthEnd(ym){const p=parseYm(ym||'');return p&&p.y?isoDay(new Date(p.y,p.m,0)):''} // 劃假那個月的最後一天
@@ -6180,12 +6281,13 @@ function leaveDateLimits(P){ // 日期選單：截止日、候補截止日不超
 function leaveSavedMsg(L){ // 存檔後的提示：還沒到開放日就寫幾號開放
   if(!L.on)return '已關閉劃假';
   const st=leaveStateOf(L).state;
-  return st==='before'?'劃假將於 '+fmtMd(L.from)+' 開放 ✓':st==='open'?'已開放劃假 ✓（'+fmtMd(L.to)+' 截止）':st==='late'?'已儲存　目前為候補期間':'已儲存　劃假已截止';
+  return st==='before'?'劃假將於 '+fmtLv(L.from,L.fromT,0)+' 開放 ✓':st==='open'?'已開放劃假 ✓（'+fmtLv(L.to,L.toT,1)+' 截止）':st==='late'?'已儲存　目前為候補期間':'已儲存　劃假已截止';
 }
 function wireLeaveDates(P){
   const $=id=>document.getElementById(P+id);
   $('From').addEventListener('change',()=>{leaveToFromStart(P);syncLateBox(P);leaveDateLimits(P)});
-  $('To').addEventListener('change',()=>leaveDateLimits(P));
+  $('To').addEventListener('change',()=>{syncLateBox(P);leaveDateLimits(P)});
+  ['FromT','ToT'].forEach(k=>$(k).addEventListener('change',()=>syncLateBox(P)));
   $('Ym').addEventListener('change',()=>{leaveFreshDates(P);leaveDateLimits(P)}); // 換了劃哪個月＝新的一輪
   $('On').addEventListener('change',()=>{if($('On').checked&&(!$('From').value||$('To').value<todayStr()))leaveFreshDates(P);leaveDateLimits(P)});
 }
@@ -6196,7 +6298,7 @@ function lateCheck(L){ // 回傳錯誤訊息或空字串
   if(!L.lateOn||!L.lateLimit)return '';
   if(end&&L.lateTo&&L.lateTo>end)return '候補截止日不能晚於劃假的月份（'+mo+' 月底）。';
   if(!L.lateTo)return '請填候補截止日，或把「截止後」改為不限時。';
-  if(L.to&&L.lateTo<=L.to)return '候補截止日要晚於劃假截止日（'+fmtMd(L.to)+'）。';
+  if(L.to&&lvAt(L.lateTo,L.lateToT,1)<=lvAt(L.to,L.toT,1))return '候補截止要晚於劃假截止 '+fmtLv(L.to,L.toT,1)+'。';
   return '';
 }
 function confirmLeaveSwitch(oldL,newL){ // 換開放月份時，舊月份還能劃（開放中或候補中）就先提醒；回傳 true＝繼續存檔
@@ -6205,8 +6307,8 @@ function confirmLeaveSwitch(oldL,newL){ // 換開放月份時，舊月份還能�
   if(st!=='open'&&st!=='late')return true;
   const a=parseYm(oldL.ym).m+'月',b=parseYm(newL.ym).m+'月';
   const now=st==='open'
-    ?a+'的劃假還在開放期間（'+fmtMd(oldL.to)+' 截止）。\n換成'+b+'後，'+a+'就不能再劃了。'
-    :a+'的候補劃假還開著'+(oldL.lateLimit&&oldL.lateTo?'（到 '+fmtMd(oldL.lateTo)+'）':'（不限時）')+'。\n換成'+b+'後，'+a+'的候補會一起結束，夥伴就不能再補劃'+a+'。';
+    ?a+'的劃假還在開放期間（'+fmtLv(oldL.to,oldL.toT,1)+' 截止）。\n換成'+b+'後，'+a+'就不能再劃了。'
+    :a+'的候補劃假還開著'+(oldL.lateLimit&&oldL.lateTo?'（到 '+fmtLv(oldL.lateTo,oldL.lateToT,1)+'）':'（不限時）')+'。\n換成'+b+'後，'+a+'的候補會一起結束，夥伴就不能再補劃'+a+'。';
   return confirm(now+'\n\n已經劃好的'+a+'資料會保留，班表上照常顯示。\n\n確定要改成開放'+b+'嗎？');
 }
 function resetLateTo(P){ // 換了劃哪個月：候補截止日跟著換成新月份的預設，舊日期留著只會卡在檢查
@@ -6225,7 +6327,7 @@ function syncLcBox(){
     ?'只算班表上的正職、計時；假日＝週六、週日與國定假日（班表上的紅字日）。截止後，「全員總覽」列出可上班人數低於門檻的日子，按「補位抽籤」才會抽，結果只是建議。'
     :'截止後，可上班人數低於門檻的日子，可從當天劃「整天不能上」的人中抽籤，作為排班建議。';
 }
-['lcOn','lcLateMode','lcLateTo','lcDrawOn'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',syncLcBox)});
+['lcOn','lcLateMode','lcLateTo','lcLateToT','lcDrawOn'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('change',syncLcBox)});
 document.getElementById('lcKeep').addEventListener('change',renderPurgeInfo);
 document.getElementById('lcYm').addEventListener('change',renderPurgeInfo); // 換了開放月份，保留名單也會變
 document.getElementById('lcYm').addEventListener('change',()=>resetLateTo('lc'));
@@ -6266,7 +6368,7 @@ document.getElementById('btnLeaveCfgSave').addEventListener('click',()=>{
   if(document.getElementById('tour')&&tourRole==='lcfg'){ // 教學示範：跳通知、關視窗都跟真的一樣，但設定一律不改
     const on=document.getElementById('lcOn').checked;
     const msg=leaveSavedMsg({on,ym:document.getElementById('lcYm').value,from:document.getElementById('lcFrom').value,to:document.getElementById('lcTo').value,
-      lateOn:document.getElementById('lcLateMode').value!=='off',...lateFields('lc')});
+      ...lvTimeFields('lc'),lateOn:document.getElementById('lcLateMode').value!=='off',...lateFields('lc')});
     tourOutcome={saved:1,on,msg,missing:on&&(!document.getElementById('lcFrom').value||!document.getElementById('lcTo').value)};
     document.getElementById('ovLeaveCfg').classList.remove('show');
     showToast(msg+'（教學示範，設定未變更）',3500);
@@ -6279,6 +6381,7 @@ document.getElementById('btnLeaveCfgSave').addEventListener('click',()=>{
     to:document.getElementById('lcTo').value||'',
     lateOn:document.getElementById('lcLateMode').value!=='off'
   };
+  Object.assign(nl,lvTimeFields('lc'));
   Object.assign(nl,lateFields('lc'));
   nl.chk=!!cfg().leave.chk;nl.minH=cfg().leave.minH; // 「送出前檢查」在後台設定，這裡原樣保留
   nl.draw=document.getElementById('lcDrawOn').checked;
@@ -6287,11 +6390,11 @@ document.getElementById('btnLeaveCfgSave').addEventListener('click',()=>{
   const sf=lcSoloForm(); // 填了個別開放、還沒按「儲存個別開放」：一併存
   if(sf&&sf.err){alert('個別開放：'+sf.err);return}
   if(sf){lcSolo=lcSolo.filter(s=>s.sid!==sf.sid).concat([sf]);renderLcSolo();lcSoloResetForm()}
-  nl.solo=lcSolo.filter(s=>s.to>=todayStr()); // 已結束的個別開放存檔時順手清掉
+  nl.solo=lcSolo.filter(lvSoloLive); // 已結束的個別開放存檔時順手清掉
   if(nl.on){
     if(!nl.ym){alert('請選擇要開放劃哪一個月。');return}
-    if(!nl.from||!nl.to){alert('請填開放起日與截止日。');return}
-    if(nl.from>nl.to){alert('開放起日不能晚於截止日。');return}
+    if(!nl.from||!nl.to){alert('請填開始與截止的日期。');return}
+    const re=lvRangeErr(nl);if(re){alert(re);return}
     const le=lateCheck(nl);if(le){alert(le);return}
   }
   if(!confirmLeaveSwitch(cfg().leave,nl))return; // 取消就留在設定畫面，什麼都不存
@@ -6503,7 +6606,7 @@ function drawCfgOf(L){L=L||cfg().leave;return {on:!!L.draw,wk:Math.max(0,+L.draw
 function drawYm(){ // 可以抽籤的月份：開啟補位抽籤、開放劃假的那個月已過截止日；其他情況回傳 ''
   const L=cfg().leave;
   if(lvIsDemo()||!L.draw||!L.on||!L.ym||!L.to)return '';
-  return todayStr()>L.to?L.ym:'';
+  return nowMs()>=lvAt(L.to,L.toT,1)?L.ym:'';
 }
 function drawDays(ym){const r=drawData&&drawData[ym];return (r&&r.days)||{}}
 function drawStaff(ym){ // 列入人數的人：該月班表上的正職、計時（班表還沒建立時用劃假名單）；支援不算
@@ -7988,8 +8091,14 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151213.031';
+const APP_VERSION='4.1151215.032';
 const CHANGELOG=[
+  {v:'2026.12.15',ver:'4.1151215.032',add:[
+    ['劃假的開始、截止、候補截止，以及個別開放的截止，可以設定到幾點幾分（每 30 分鐘一格）；沒設時間的照舊（截止包含當天）。App 開著時，時間到了自動開放或截止，不用重新開啟。',1],
+    ['在後台改主管代碼的名字後，其他裝置正開著舊代碼的主管會自動換到新代碼，不用重新輸入。',1],
+  ],fix:[
+    ['後台設定各項目右邊的摘要在窄手機上可以換行，不再被「…」截掉。',1],
+  ]},
   {v:'2026.12.13',ver:'4.1151213.031',add:[
     ['新手教學加入換班介紹（換班有開放時）；排班、換班的教學也介紹長按格子。'],
     ['換班申請送出、同意、核准或退回後，可用 LINE 傳送通知給對方與主管（訊息自動帶入，在 LINE 選擇要傳的人或群組）；申請紀錄也可再傳一次。'],
@@ -8684,14 +8793,14 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       {el:()=>tourShown($('#lcYmRow')),act:1,h:'② 劃哪個月',
         b:'通常選擇<b>下個月</b>。<br>一次僅能開放一個月份；更換月份時，原月份的劃假與候補一併結束，儲存前會再次提醒。'},
       {el:()=>tourShown($('#lcRangeRow')),act:1,h:'③ 開放期間',
-        b:'夥伴於<b>開放起日</b>至<b>截止日</b>期間可自由劃假，兩日皆包含當天。<br>以雲端時間判定，不受裝置時間影響。'},
+        b:'夥伴於<b>開始</b>至<b>截止</b>期間可自由劃假。日期旁可選時間，每 30 分鐘一格；截止選 23:59＝包含當天。<br>以雲端時間判定，不受裝置時間影響；App 開著時到點自動切換。'},
       {el:()=>shown([$('#lcLateRow'),$('#lcHint')]),act:1,h:'④ 截止後的候補',
         b:'<b>不開放</b>：截止後鎖定，夥伴僅能檢視。<br><b>開放候補</b>：截止後仍可劃假，標示為「臨時」並列為候補，可於 🔔 依送出先後處理。<br>'+
-          '選<b>「開放候補至」</b>並填寫候補截止日，逾期即鎖定；選「不限時」則持續開放至關閉劃假或更換月份。'},
+          '選<b>「開放候補至」</b>並填寫候補截止的日期與時間，逾期即鎖定；選「不限時」則持續開放至關閉劃假或更換月份。'},
       {el:()=>tourShown($('#lcDrawSec')),h:'⑤ 截止後補位抽籤',
         b:'勾選後設定<b>平日</b>、<b>假日</b>（週六日與國定假日）最少可上班的人數。<br>截止後，「全員總覽」列出正職、計時可上班人數低於門檻的日子，按「補位抽籤」從當天劃「整天不能上」的人中抽出差的人數；結果只是建議，排不排由主管決定。'},
       {el:()=>tourShown($('#lcSoloSec')),h:'⑥ 個別開放',
-        b:'單獨為某位夥伴開放劃假，例如新進夥伴：選擇人員、月份與截止日，按<b>「儲存個別開放」</b>加入清單，欄位清空後可接著填下一位；最後按下方<b>「儲存」</b>才會生效。<br>期間內劃的假視為準時，不列為臨時；全體未開放或已截止時也可使用。'},
+        b:'單獨為某位夥伴開放劃假，例如新進夥伴：選擇人員、月份與截止的日期、時間，按<b>「儲存個別開放」</b>加入清單，欄位清空後可接著填下一位；最後按下方<b>「儲存」</b>才會生效。<br>期間內劃的假視為準時，不列為臨時；全體未開放或已截止時也可使用。'},
       {el:()=>shown([$('#lcPurgeInfo'),($('#lcKeep')||{}).parentElement]),h:'⑦ 劃假紀錄',
         b:'雲端保留每月的劃假紀錄。可設定僅保留最近幾個月，按「清除其餘」刪除較早的紀錄；<b>開放中的月份不會刪除</b>，班表不受影響。'},
       {el:()=>tourShown($('#ovLeaveCfg .m-actions')),act:1,need:()=>!document.getElementById('ovLeaveCfg').classList.contains('show'),h:'⑧ 儲存',
@@ -8769,7 +8878,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     return [
       {el:()=>tourShown($('#lvSub')),h:'劃假教學',b:()=>demo()
         ?(viewerMode?'此為<b>練習畫面</b>':'此為夥伴劃假畫面的<b>練習版</b>')+'，劃假內容不會送出或儲存。以下依序操作一次，約 1 分鐘。'
-        :'以下依序操作一次，約 1 分鐘。<br>上方顯示開放劃假的月份與截止日。'},
+        :'以下依序操作一次，約 1 分鐘。<br>上方顯示開放劃假的月份與截止時間。'},
       {el:()=>tourShown($('#lvWhoSel')),act:1,need:()=>!!lvWho,auto:1,h:'① 選擇姓名',
         b:()=>demo()
           ?(lvWho?'已選擇：<b>'+who()+'</b>。<br>實際劃假時，請選擇本人姓名。':'以 <b>Rich</b> 或 <b>Amanda</b> 示範，請選擇其中一位練習；實際劃假時請選擇本人姓名。<br>選擇後自動進入下一步。')
@@ -8781,7 +8890,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         b:()=>'點選日期即套用②選擇的方式，可直接點選試用。<br>'+
           '<i class="lgc sw-all"></i>整天不能上　<i class="lgc sw-only"></i>只能上這段　<i class="lgc sw-part"></i>之前／之後<br>'+
           '劃錯時選「清除」後再點該日。日期上的「國」為國定假日。<br>標示「未在職」的日子（到職前／離職後）無法劃假。<br>正職：日曆上方顯示月休與已劃天數；超過月休時，多出的天數以國定假日抵用，當天需排班。'+
-          (lvCanEdit().late?'<br>目前已過截止日，劃的日期標示「臨」並列為候補。':'')},
+          (lvCanEdit().late?'<br>目前已過截止時間，劃的日期標示「臨」並列為候補。':'')},
       {el:()=>tourShown($('#lvWdRow')),act:1,h:'④ 依星期套用',
         b:'每週固定無法上班時，選擇星期後按<b>套用</b>，即一次套用至當月所有該星期，方式依②的選擇。'},
       {el:()=>tourShown($('#lvNote')),h:'⑤ 補充說明（選填）',b:'日曆無法表達的事項填寫於此，例如「缺人時此日可支援」。僅主管可見。'},
@@ -8881,7 +8990,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
      b:()=>(tourStaffDemo()?'以示範人員 <b>Rich</b> 為例。':'')+'點選清單中的姓名開啟。可修改姓名、身分，或以<b>上移／下移</b>調整班表上的順序。<br>'+
        '<b>離職</b>：可先填<b>最後上班日</b>，該日之後自動畫紅線，次月起自動移出；未填則自當月起直接移出，之後可於「＋ 人員」下方的「離職人員」復原。<br>'+
        '<b>刪除</b>：僅用於輸入錯誤，該員所有月份的班表一併刪除。<br>月中到職者，以排班格子的「紅線」標出到職前的日子。'},
-    {el:()=>tourShown($('#btnLeave')),h:'劃假管理',b:()=>'查看夥伴的劃假內容，並可<b>代為修改</b>；截止後的修改另列出截止前的劃法。<br>下方「⚙ 開放設定」可設定開放月份、截止日、截止後的候補，以及為新進夥伴<b>個別開放</b>。'+
+    {el:()=>tourShown($('#btnLeave')),h:'劃假管理',b:()=>'查看夥伴的劃假內容，並可<b>代為修改</b>；截止後的修改另列出截止前的劃法。<br>下方「⚙ 開放設定」可設定開放月份、開始與截止時間、截止後的候補，以及為新進夥伴<b>個別開放</b>。'+
       (full?'<br>下一步起依序介紹開放設定，以及夥伴的劃假畫面。':'<br>夥伴的劃假方式可於「？」的「🏖 劃假教學」以練習畫面查看；開放設定另有「⚙ 開放劃假教學」。')},
     {seg:'lcfg',when:()=>full},
     {seg:'leave',when:()=>full},
@@ -9067,7 +9176,7 @@ function tourEnding(){ // 劃假練習、開放設定：視窗關掉時，依按
   }else{
     if(o.saved)tourFinish('儲存完成','實際儲存時，畫面顯示「<b>'+(o.msg||(o.on?'已開放劃假 ✓':'已關閉劃假'))+'</b>」並關閉設定視窗'+
       (o.on?'，開放期間內夥伴即可劃假。':'。')+'<br>本次為教學示範，<b>設定未變更</b>。'+
-      (o.missing?'<br>（實際儲存時，開放起日或截止日未填寫會先提示補上。）':'')+'<br>開放劃假教學到此結束。');
+      (o.missing?'<br>（實際儲存時，開始或截止日期未填寫會先提示補上。）':'')+'<br>開放劃假教學到此結束。');
     else tourFinish('開放劃假教學結束','最後一步為按<b>「儲存」</b>，設定才會生效。<br>教學中的變更<b>皆未儲存</b>，設定維持原樣。<br>可於「？」的「⚙ 開放劃假教學」重看。');
   }
 }
@@ -11508,6 +11617,7 @@ function fillLeaveCfg(L){
   document.getElementById('cfgLeaveYm').innerHTML=leaveYmOptions(L.ym);
   document.getElementById('cfgLeaveFrom').value=L.from||'';
   document.getElementById('cfgLeaveTo').value=L.to||'';
+  lvFillTimes('cfgLeave',L);
   if(!L.on&&(!L.to||L.to<todayStr()))leaveFreshDates('cfgLeave'); // 沒在開放、上一輪也過了：日期先帶今天起
   document.getElementById('cfgLeaveLateMode').value=L.lateOn===false?'off':L.lateLimit?'until':'free';
   document.getElementById('cfgLeaveLateTo').value=L.lateTo||'';
@@ -11526,7 +11636,7 @@ function syncLeaveCfgBox(){
 }
 document.getElementById('cfgLeaveYm').addEventListener('change',()=>resetLateTo('cfgLeave'));
 wireLeaveDates('cfgLeave');
-['cfgLeaveOn','cfgLeaveLateMode','cfgLeaveLateTo','cfgLeaveChk','cfgLeaveMinH'].forEach(id=>{
+['cfgLeaveOn','cfgLeaveLateMode','cfgLeaveLateTo','cfgLeaveLateToT','cfgLeaveChk','cfgLeaveMinH'].forEach(id=>{
   const el=document.getElementById(id);
   if(el)el.addEventListener('change',syncLeaveCfgBox);
 });
@@ -11696,8 +11806,8 @@ function renderCfgSummary(){ // 選單上每一項右邊顯示目前設定，不
   const wOn=cfgWarnRules.filter(r=>r.on).length;
   put('sumWarn',wOn?('啟用 '+wOn+'／'+cfgWarnRules.length):(cfgWarnRules.length?'全部關閉':'未設定'),wOn);
   const L=leaveFromFields();
-  put('sumLeave',!L.on?'未開放':(L.ym?(parseYm(L.ym).m+'月　'+(fmtMd(L.from)||'?')+'–'+(fmtMd(L.to)||'?')+
-    (L.lateOn&&L.lateLimit&&L.lateTo?'　候補至 '+fmtMd(L.lateTo):'')+(L.chk?'　檢查時段':'')):'開放中'),L.on);
+  put('sumLeave',!L.on?'未開放':(L.ym?(parseYm(L.ym).m+'月　'+(fmtLv(L.from,L.fromT,0,1)||'?')+'–'+(fmtLv(L.to,L.toT,1,1)||'?')+
+    (L.lateOn&&L.lateLimit&&L.lateTo?'　候補至 '+fmtLv(L.lateTo,L.lateToT,1,1):'')+(L.chk?'　檢查時段':'')):'開放中'),L.on);
   const SP=splitFromFields();
   put('sumSplit',SP.on?(SP.names.join('／')+'　'+SP.cuts.map(fmtHM).join('／')):'不顯示',SP.on);
   const PC=pubCfgFromFields();
@@ -11753,8 +11863,8 @@ function collectCfgFromFields(){ // 從表單欄位讀出設定物件；格式�
   const lv=leaveFromFields();
   if(lv.on){
     if(!lv.ym){alert('開放劃假需要指定是劃哪一個月。');return null}
-    if(!lv.from||!lv.to){alert('開放劃假需要填開放起日與截止日。');return null}
-    if(lv.from>lv.to){alert('劃假的開放起日不能晚於截止日。');return null}
+    if(!lv.from||!lv.to){alert('開放劃假需要填開始與截止的日期。');return null}
+    const re=lvRangeErr(lv);if(re){alert(re);return null}
     const le=lateCheck(lv);if(le){alert(le);return null}
   }
   if(!confirmLeaveSwitch(cfgLeaveLoaded,lv))return null;
@@ -11776,6 +11886,7 @@ function leaveFromFields(){
     ym:document.getElementById('cfgLeaveYm').value||'',
     from:document.getElementById('cfgLeaveFrom').value||'',
     to:document.getElementById('cfgLeaveTo').value||'',
+    ...lvTimeFields('cfgLeave'),
     lateOn:document.getElementById('cfgLeaveLateMode').value!=='off',
     ...lateFields('cfgLeave'),
     solo:((cfgLeaveLoaded&&cfgLeaveLoaded.solo)||[]).map(s=>Object.assign({},s)), // 個別開放在劃假的「⚙ 開放設定」編輯，這裡原樣保留
@@ -11978,8 +12089,14 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
       const isCur=storeCode===oldCode;
       if(isCur&&unsubCloud){unsubCloud();unsubCloud=null} // 先停掉舊代碼的監聽：刪掉舊代碼時才不會當成被刪除而清空畫面
       const od=oldSnap.data(); // 先取出內容：刪掉舊文件後不再讀它
-      try{await FB.setDoc(newRef,od);await FB.deleteDoc(oldRef)}
-      catch(e){if(isCur)await connectStore(oldCode,false,true);throw e}
+      const mvRef=FB.doc(FB.db,'moved',oldCode);
+      try{
+        await FB.setDoc(newRef,od);
+        try{await FB.setDoc(mvRef,{to:newCode,vc:od.viewCode||'',lock:!!od.lock,at:FB.serverTimestamp()})}catch(e){} // 去向：開著舊代碼的其他主管裝置自動跟過來
+        await FB.deleteDoc(oldRef);
+      }
+      catch(e){try{await FB.deleteDoc(mvRef)}catch(x){}if(isCur)await connectStore(oldCode,false,true);throw e}
+      try{await FB.deleteDoc(FB.doc(FB.db,'moved',newCode))}catch(e){} // 新名字以前若改名留過去向，作廢
       let ys=[],vc=od.viewCode||'';try{const o=JSON.parse(od.data);ys=o.arcYears||[];vc=vc||o.viewCode||''}catch(e){}
       await arcMoveDocs('stores',oldCode,newCode,ys,vc?{viewCode:vc}:null); // 主管那份的年份封存一起搬（viewCode 以主檔為準）
       if(vc){
@@ -12451,6 +12568,7 @@ document.getElementById('btnConfirmDelCode').addEventListener('click',async()=>{
       try{await FB.deleteDoc(FB.doc(FB.db,'links',pairedView))}catch(e){}
     }
     try{await FB.deleteDoc(FB.doc(FB.db,'gates',code))}catch(e){} // 主管代碼登入畫面用的對照
+    try{await FB.deleteDoc(FB.doc(FB.db,'moved',code))}catch(e){} // 這個名字以前改名留下的去向（同名重建過）
     removeCodeHistory(code);
     if(storeCode===code){
       storeCode=null;
