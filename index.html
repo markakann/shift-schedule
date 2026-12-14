@@ -1192,6 +1192,8 @@ html.dark #rlNote .w{color:#f0b978}
 .lvset-chk .lvset-min{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:13px;color:#666;white-space:nowrap}
 .lvset-chk .lvset-min select.txt{width:6.6em}
 html.dark .lvset-l,html.dark .lvset-chk .lvset-min{color:var(--fade2)}
+.lc-chk-note{margin-top:10px}
+.lc-chk-note b{font-weight:600;color:inherit}
 .lc-solo-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:center}
 .lc-solo-add .late-to{margin-top:0}
 .lc-solo-row{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-top:6px;border:1px solid var(--line);border-radius:6px;background:var(--paper3);font-size:13px}
@@ -2028,6 +2030,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       </div>
     </div>
 
+    <div class="small-note lc-chk-note" id="lcChkNote"></div>
     <div class="hr"></div>
     <div id="lcSoloSec">
       <div class="sec-label">個別開放</div>
@@ -2478,10 +2481,12 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <div class="lvset-row" id="cfgLeaveLateToRow"><span class="lvset-l"></span><input class="txt" type="date" id="cfgLeaveLateTo" aria-label="候補截止日期"><select class="txt lv-tm" id="cfgLeaveLateToT" aria-label="候補截止時間"></select></div>
       </div>
       <div class="small-note" id="cfgLeaveHint" style="margin-top:6px"></div>
-      <div class="hr"></div>
-      <div class="cfg-row lvset-chk"><label style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" id="cfgLeaveChk"><span>送出前檢查時段</span></label>
-        <span class="lvset-min" id="cfgLeaveChkBox">時數下限<select class="txt" id="cfgLeaveMinH"></select></span></div>
     </div>
+    <div class="hr"></div>
+    <div class="sec-label">送出前檢查</div>
+    <div class="cfg-row lvset-chk"><label style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" id="cfgLeaveChk"><span>送出前檢查時段</span></label>
+      <span class="lvset-min" id="cfgLeaveChkBox">時數下限<select class="txt" id="cfgLeaveMinH"></select></span></div>
+    <div class="small-note" style="margin-top:6px">每次開放劃假都適用，不管由哪位主管開放。劃「只能上這段／只能上到／幾點之後才能上」的日子，排不進任何班段或時數未滿下限時，送出前會先列出來。</div>
     <div class="m-actions"><button class="btn primary cfg-back">完成</button></div>
   </div>
 </div>
@@ -2978,7 +2983,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     </ul>
     <div class="hsub">送出前檢查</div>
     <ul class="hul">
-      <li>後台的劃假設定勾選「送出前檢查時段」時，劃「只能上這段／只能上到／幾點之後才能上」的日子，若時段內排不進任何班段，或可上班時數未滿時數下限（預設 4 小時），送出前會列出這些日期；可返回修改，也可仍要送出。</li>
+      <li>後台的劃假設定勾選「送出前檢查時段」時（每次開放劃假都適用，不管由哪位主管開放；主管在「⚙ 開放設定」可看到目前是否開啟），劃「只能上這段／只能上到／幾點之後才能上」的日子，若時段內排不進任何班段，或可上班時數未滿時數下限（預設 4 小時），送出前會列出這些日期；可返回修改，也可仍要送出。</li>
       <li class="edit-only">班段依後台「班段」判斷，正職只看正職班段；「時段提醒」標示的時間不算在內，例如五六晚班 22:30 下班時，週六只能上到 22:00 會被列出。</li>
     </ul>
     <ul class="hul view-only">
@@ -6189,9 +6194,19 @@ function openLeaveCfg(){
   document.getElementById('lcDrawWk').innerHTML=drOpts(Math.min(20,Math.max(1,+L.drawWk||DEFAULT_LEAVE.drawWk)));
   document.getElementById('lcDrawHd').innerHTML=drOpts(Math.min(20,Math.max(1,+L.drawHd||DEFAULT_LEAVE.drawHd)));
   syncLcBox();
+  lcChkNote();
   renderPurgeInfo();
   document.getElementById('ovLeaveCfg').classList.add('show');
   if(!viewerMode&&!tourSeen('lcfg')&&!document.getElementById('tour'))setTimeout(()=>startTour('lcfg'),350); // 第一次：帶著看一遍
+}
+function lvChkText(L){ // 送出前檢查時段的狀態（後台設定，每次開放劃假都適用）
+  if(!L||!L.chk)return '關閉';
+  const mh=L.minH==null?240:+L.minH||0;
+  return '開啟'+(mh?'，時數下限 '+fmtH(mh/60)+' 小時':'，不限時數');
+}
+function lcChkNote(){
+  const el=document.getElementById('lcChkNote');if(!el)return;
+  el.innerHTML='送出前檢查時段：<b>'+esc(lvChkText(cfg().leave))+'</b>（每次開放都適用，在後台「劃假」設定）';
 }
 function leaveMonths(){ // 雲端目前留著哪幾個月的劃假
   return Object.keys(leaveData||{}).filter(k=>/^\d{4}-\d{2}$/.test(k)).sort();
@@ -8091,13 +8106,14 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151215.032';
+const APP_VERSION='4.1151215.033';
 const CHANGELOG=[
-  {v:'2026.12.15',ver:'4.1151215.032',add:[
+  {v:'2026.12.15',ver:'4.1151215.033',add:[
     ['劃假的開始、截止、候補截止，以及個別開放的截止，可以設定到幾點幾分（每 30 分鐘一格）；沒設時間的照舊（截止包含當天）。App 開著時，時間到了自動開放或截止，不用重新開啟。',1],
     ['在後台改主管代碼的名字後，其他裝置正開著舊代碼的主管會自動換到新代碼，不用重新輸入。',1],
   ],fix:[
     ['後台設定各項目右邊的摘要在窄手機上可以換行，不再被「…」截掉。',1],
+    ['後台「劃假」的「送出前檢查時段」改成獨立的區塊，沒勾「開放夥伴劃假」也看得到；後台摘要與「⚙ 開放設定」都寫出目前是否檢查。這個設定原本就是每次開放都適用，其他主管開的劃假一樣會檢查。',1],
   ]},
   {v:'2026.12.13',ver:'4.1151213.031',add:[
     ['新手教學加入換班介紹（換班有開放時）；排班、換班的教學也介紹長按格子。'],
@@ -11806,8 +11822,10 @@ function renderCfgSummary(){ // 選單上每一項右邊顯示目前設定，不
   const wOn=cfgWarnRules.filter(r=>r.on).length;
   put('sumWarn',wOn?('啟用 '+wOn+'／'+cfgWarnRules.length):(cfgWarnRules.length?'全部關閉':'未設定'),wOn);
   const L=leaveFromFields();
-  put('sumLeave',!L.on?'未開放':(L.ym?(parseYm(L.ym).m+'月　'+(fmtLv(L.from,L.fromT,0,1)||'?')+'–'+(fmtLv(L.to,L.toT,1,1)||'?')+
-    (L.lateOn&&L.lateLimit&&L.lateTo?'　候補至 '+fmtLv(L.lateTo,L.lateToT,1,1):'')+(L.chk?'　檢查時段':'')):'開放中'),L.on);
+  const lvMh=L.minH==null?240:+L.minH||0;
+  put('sumLeave',(!L.on?'未開放':(L.ym?(parseYm(L.ym).m+'月　'+(fmtLv(L.from,L.fromT,0,1)||'?')+'–'+(fmtLv(L.to,L.toT,1,1)||'?')+
+    (L.lateOn&&L.lateLimit&&L.lateTo?'　候補至 '+fmtLv(L.lateTo,L.lateToT,1,1):'')):'開放中'))+
+    (L.chk?'　·　檢查時段'+(lvMh?' '+fmtH(lvMh/60)+' 小時':''):'')); // 檢查時段每次開放都適用：沒開放也寫
   const SP=splitFromFields();
   put('sumSplit',SP.on?(SP.names.join('／')+'　'+SP.cuts.map(fmtHM).join('／')):'不顯示',SP.on);
   const PC=pubCfgFromFields();
