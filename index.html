@@ -1193,6 +1193,21 @@ html.dark #rlNote .w{color:#f0b978}
 .lvset-chk .lvset-min select.txt{width:6.6em}
 html.dark .lvset-l,html.dark .lvset-chk .lvset-min{color:var(--fade2)}
 .lc-chk-note{margin-top:10px}
+/* 推播通知 */
+.nt-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper3);margin-bottom:6px}
+.nt-card .nt-st{font-weight:700;font-size:14px;margin-bottom:6px}
+.nt-card .nt-st.ok{color:#2a8a4a}
+.nt-card .nt-note{font-size:12.5px;color:#666;line-height:1.6}
+.nt-card .btn{margin-top:10px;width:100%}
+.nt-list{border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.nt-item{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.nt-item:last-child{border-bottom:0}
+.nt-item input[type=checkbox]{margin-top:3px;width:18px;height:18px;flex:0 0 auto}
+.nt-item .nt-t{font-size:14px;font-weight:700}
+.nt-item .nt-d{font-size:12px;color:#888;line-height:1.5;margin-top:2px}
+.nt-item .nt-lead{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px;color:#555}
+.nt-item .nt-lead select{flex:0 0 96px;width:96px}
+.nt-list.off{opacity:.45;pointer-events:none}
 .lc-chk-note b{font-weight:600;color:inherit}
 .lc-solo-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:center}
 .lc-solo-add .late-to{margin-top:0}
@@ -2675,6 +2690,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="small-note" id="cloudInfo" style="margin:6px 0 12px;font-size:13px;color:#555"></div>
     <div class="m-actions" style="flex-direction:column">
       <button class="btn" id="btnAcct" style="display:none">帳號</button>
+      <button class="btn" id="btnNotify">通知</button>
       <button class="btn" id="btnCodes">代碼</button>
       <button class="btn" id="btnExportMenu">匯出或備份</button>
       <button class="btn" id="btnOpenAdmin">後台設定</button>
@@ -2683,6 +2699,17 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="small-note" id="appVer" style="text-align:center;margin-top:10px"></div>
   </div>
 </div>
+
+<!-- 推播通知：每支手機各自開啟 -->
+<div class="overlay" id="ovNotify"><div class="modal" style="max-width:440px">
+  <div class="m-title">通知</div>
+  <div class="m-sub">App 沒打開時，也能在手機上收到通知。</div>
+  <div class="nt-card" id="ntCard"></div>
+  <div class="sec-label" id="ntListLabel">要收的通知</div>
+  <div class="nt-list" id="ntList"></div>
+  <div class="small-note" id="ntFoot">設定只對這支手機有效；換手機或重新加入主畫面後，要再開啟一次。</div>
+  <div class="m-actions"><button class="btn primary" id="btnNtDone">完成</button></div>
+</div></div>
 
 <!-- 發布班表 -->
 <div class="overlay" id="ovPublish">
@@ -2944,6 +2971,18 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li class="edit-only">後台設定「分段工時」可關閉此列，或改為 2～4 段並自訂名稱與分界時間（例如早班、午班、晚班、夜班）。</li>
       <li>該列最左側的<b style="color:var(--blue)">月總 ○h</b>為全店本月工時，每班已<b>扣</b>除休息；職災、公差的時數也算在內，特休、事假、颱風假不算。</li>
       <li>點選月總可查看正職／計時／支援分組與各員時數。</li>
+    </ul>
+
+    <div class="hr"></div>
+    <div class="sec-label">通知</div>
+    <ul class="hul">
+      <li>「⋯ 更多 → 通知」可開啟這支手機的通知，App 沒打開時也收得到。每支手機各自開啟、各自設定要收哪幾種。</li>
+      <li>iPhone 要 iOS 16.4 以上，並從主畫面的圖示打開班表才能開啟；用 Safari 開網址收不到。Android 用 Chrome 即可。</li>
+      <li class="view-only">可收：班表發布或更新、換班、劃假開放、個別開放劃假、劃假截止提醒（截止前 1～24 小時，還沒劃假才提醒）、補位抽籤結果。預設開啟班表發布、換班、個別開放劃假。</li>
+      <li class="view-only">申請帳號後、等待主管啟用時，可在等待畫面按「審核結果通知我」，通過或退回時會通知。</li>
+      <li>點通知會直接打開相關的畫面：班表發布、補位抽籤、帳號通過 → 班表；換班 → 換班；劃假開放 → 劃假；截止提醒 → 還沒劃假就開劃假，已經送出就只開班表。</li>
+      <li class="edit-only">主管代碼可收：班表發布或更新（其他主管發布的；自己發布的不通知）、換班待核准、帳號申請待核准。</li>
+      <li>代碼有開帳號驗證時，要先用已啟用的帳號登入；沒開帳號驗證的代碼只能收全體通知（班表發布、劃假開放）。登出時，這支手機的通知會一起關閉。</li>
     </ul>
 
     <div class="hr"></div>
@@ -3953,7 +3992,7 @@ function pubBlankAsk(list,sched){ // 仍要發布 → true；返回 → false
   });
 }
 async function publishMonths(items,planAt,opt){ // items：月份 'YYYY-M'，或 {k,days,notes} 只發布選擇的日期；planAt：預約時間（不給＝立即發布）；opt.quiet：不傳送通知給夥伴
-  const at=nowMs(),names=[],qt=opt&&opt.quiet?{quiet:1}:{};
+  const at=nowMs(),names=[],qt=Object.assign(opt&&opt.quiet?{quiet:1}:{},authUser&&authUser.uid?{by:authUser.uid}:{}); // by：發布者的帳號（推播通知不送給發布者自己）
   const bl=opt&&opt.auto?pubBlankDays(items):[]; // 直接發布不另外詢問，在通知裡註明（發布前先算，清空的日子才比得到夥伴端原本的內容）
   window.__saveAt=Date.now();
   let log=(state.pubLog||[]).slice();
@@ -4109,7 +4148,7 @@ async function initFirebase(){
     let db;
     try{db=fsMod.initializeFirestore(app,{localCache:fsMod.persistentLocalCache()})}
     catch(e){db=fsMod.getFirestore(app)}
-    FB={db,doc:fsMod.doc,getDoc:fsMod.getDoc,setDoc:fsMod.setDoc,deleteDoc:fsMod.deleteDoc,onSnapshot:fsMod.onSnapshot,serverTimestamp:fsMod.serverTimestamp,deleteField:fsMod.deleteField,collection:fsMod.collection,getDocs:fsMod.getDocs,runTransaction:fsMod.runTransaction,arrayUnion:fsMod.arrayUnion,collectionGroup:fsMod.collectionGroup,query:fsMod.query,where:fsMod.where};
+    FB={app,db,doc:fsMod.doc,getDoc:fsMod.getDoc,setDoc:fsMod.setDoc,deleteDoc:fsMod.deleteDoc,onSnapshot:fsMod.onSnapshot,serverTimestamp:fsMod.serverTimestamp,deleteField:fsMod.deleteField,collection:fsMod.collection,getDocs:fsMod.getDocs,runTransaction:fsMod.runTransaction,arrayUnion:fsMod.arrayUnion,collectionGroup:fsMod.collectionGroup,query:fsMod.query,where:fsMod.where};
     try{ // 後台登入（Firebase Auth）：失敗不影響排班表本身的運作
       FB.auth=authMod.getAuth(app);
       FB.signIn=authMod.signInWithEmailAndPassword;
@@ -8106,8 +8145,14 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151215.033';
+const APP_VERSION='4.1151217.034';
 const CHANGELOG=[
+  {v:'2026.12.17',ver:'4.1151217.034',add:[
+    ['新增推播通知：「⋯ 更多 → 通知」開啟後，App 沒打開也收得到。可各自選擇要收班表發布、換班、劃假開放、個別開放劃假、劃假截止提醒（截止前幾小時可自己選）、補位抽籤結果。iPhone 要從主畫面的圖示打開才能開啟。'],
+    ['點通知會直接打開相關的畫面（班表、換班、劃假）；劃假截止提醒如果已經送出劃假，就只打開班表。'],
+    ['申請帳號後，等待審核畫面可按「審核結果通知我」，主管通過或退回時會收到通知。'],
+    ['主管代碼可開啟通知：其他主管發布班表、有換班待核准、有夥伴申請帳號時通知；自己發布的班表不會通知自己。',1],
+  ]},
   {v:'2026.12.15',ver:'4.1151215.033',add:[
     ['劃假的開始、截止、候補截止，以及個別開放的截止，可以設定到幾點幾分（每 30 分鐘一格）；沒設時間的照舊（截止包含當天）。App 開著時，時間到了自動開放或截止，不用重新開啟。',1],
     ['在後台改主管代碼的名字後，其他裝置正開著舊代碼的主管會自動換到新代碼，不用重新輸入。',1],
@@ -9646,6 +9691,7 @@ function acctFollowRole(){ // 主管調整身分後，代碼自動跟著換，�
 }
 function acctOnMember(){
   const st=acctState();
+  pushSyncLater();
   if(st==='active')acctSeen();
   if(acctFollowRole())return;
   if(acctPeekToMgr())return;
@@ -9876,6 +9922,8 @@ function acctAfterConnect(){ // 連上代碼之後（主管代碼或夥伴代碼
   if(acctSoft){acctSoft=false;document.getElementById('ovAcct').classList.remove('show','gate')}
   acctWatchMember();acctWatchList();acctSyncRoster();acctRefresh();
   acctMaybeSoft();updateAdminBanner();
+  pushSyncLater();
+  if(pushGo)pushGoTry();
 }
 function acctMaybeSoft(){ // 帳號驗證開、班表保護關：沒登入先跳登入畫面，可以「先看班表」
   if(!viewerMode||!acctVerify()||acctLocked()||!FB||!FB.auth||acctPeekCode===storeCode)return;
@@ -9910,6 +9958,193 @@ function acctResetToStart(){ // 登出：回到一開始的畫面，代碼一併
   cloudStatus='雲端已連線（尚未輸入代碼）';setHint('已登出');updateAdminBanner();
   openFirstSetup();
 }
+/* ────────── 推播通知 ──────────
+   每支手機一份 pushTokens/{裝置編號}：{token, uid, vc, code, role, sid, name, prefs, leadH, plat, at, ver}（伺服器另寫 remKey＝截止提醒送過哪一輪）。
+   夥伴（帳號驗證開）：收自己的換班、補位抽籤、劃假提醒，以及班表發布、劃假開放；主管（主管代碼）：其他主管的班表發布、換班待核准、帳號申請。
+   發布紀錄 pubLog 記 by＝發布者的帳號，伺服器不通知發布者自己（他所有的手機）。
+   帳號驗證關：不用登入，只收全體通知（班表發布、劃假開放）。送出由伺服器（Cloud Functions）負責。
+   iPhone 要 iOS 16.4 以上、從主畫面圖示打開才收得到。 */
+const PUSH_VAPID='BFap_5g8a8rfsA7gFO04DWgQCe6vpFb9J_8oQwGIGpdL5DdebGruwDpK-y7iQuP7m1Zp0TVuUWFzKkds_ZDu3gk';
+const PUSH_DEF={pub:true,swap:true,acct:true,lvOpen:false,lvRemind:false,draw:false,solo:true};
+const PUSH_LEADS=[1,2,3,5,8,12,24];
+const PUSH_MSG_MOD='https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging.js';
+let pushBusy=false,pushSyncT=null,pushMsg=null;
+function pushLocal(){try{return JSON.parse(localStorage.getItem('paiban-push')||'null')||{}}catch(e){return {}}}
+function pushSaveLocal(o){try{localStorage.setItem('paiban-push',JSON.stringify(o))}catch(e){}}
+function pushNewDev(){const a='abcdefghijkmnpqrstuvwxyz23456789';let r='';const c=(window.crypto&&crypto.getRandomValues)?crypto.getRandomValues(new Uint8Array(24)):null;for(let i=0;i<24;i++)r+=a[(c?c[i]:Math.floor(Math.random()*256))%a.length];return r}
+function pushDev(){const o=pushLocal();if(!o.dev){o.dev=pushNewDev();pushSaveLocal(o)}return o.dev}
+function pushPrefs(){return Object.assign({},PUSH_DEF,pushLocal().prefs||{})}
+function pushLead(){const h=+pushLocal().leadH;return PUSH_LEADS.includes(h)?h:5}
+function pushStandalone(){try{return !!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches))}catch(e){return false}}
+function pushEnv(){ // ok／ios-browser（iPhone 用 Safari 開）／ios-old／unsupported／denied
+  const ios=devicePlatform()==='ios';
+  if(ios&&!pushStandalone())return 'ios-browser';
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return ios?'ios-old':'unsupported';
+  if(Notification.permission==='denied')return 'denied';
+  return 'ok';
+}
+function pushWho(){ // 這支手機的通知要送給誰；need：還不能開的原因
+  if(FB&&authUser&&acctMember&&acctMember.status==='pending'&&acctVc())return {vc:acctVc(),role:'staff',uid:authUser.uid,sid:'',name:acctMember.sname||'',code:'',pend:1}; // 等待審核：只收審核結果
+  if(!FB||!storeCode)return {need:'code'};
+  const ver=acctVerify();
+  if(viewerMode){
+    const vc=storeCode;
+    if(!ver)return {vc,role:'staff',uid:'',sid:'',name:'',code:'',anon:1};
+    const sid=acctSelfSid();
+    if(!sid||!authUser)return {vc,need:'login'};
+    const st=state.staff.find(x=>x.id===sid);
+    return {vc,role:'staff',uid:authUser.uid,sid,name:st?st.name:'',code:''};
+  }
+  const vc=state.viewCode;
+  if(!vc)return {need:'code'};
+  if(!ver)return {vc,need:'mgr-noverify'};
+  if(!authUser||!(acctIsMgrSelf()||adminUser))return {vc,need:'login'};
+  return {vc,role:'mgr',uid:authUser.uid,sid:(acctMember&&acctMember.sid)||'',name:(acctMember&&acctMember.sname)||(adminUser?'後台人員':''),code:storeCode};
+}
+function pushTypes(w){ // 這個身分看得到的種類
+  if(w.role==='mgr')return [['pub','班表發布或更新','其他主管發布班表（含預約時間到）後通知；自己發布的不通知。'],['swap','換班待核准','有換班申請等你核准時通知。'],['acct','帳號申請待核准','有夥伴申請帳號時通知。']];
+  if(w.pend)return [['acct','帳號審核結果','主管通過或退回你的申請時通知。']];
+  const all=[['pub','班表發布或更新','主管發布班表（含預約時間到）後通知。'],['swap','換班','有人找你換班；對方同意或婉拒；主管核准或退回。'],
+    ['lvOpen','劃假開放','開放劃假時通知。'],['solo','個別開放劃假','主管單獨為你開放劃假時通知。'],['lvRemind','劃假截止提醒','還沒劃假時，截止前提醒。'],['draw','補位抽籤結果','抽到你補位，或補位撤銷時通知。']];
+  return w.anon?all.filter(x=>x[0]==='pub'||x[0]==='lvOpen'):all;
+}
+function pushIsOn(w){const lo=pushLocal();return !!(lo.on&&lo.token&&w&&!w.need&&lo.vc===w.vc&&(lo.uid||'')===(w.uid||'')&&lo.role===w.role)}
+function pushPendHtml(){ // 等待審核畫面：審核結果通知
+  const w=pushWho();if(!w.pend)return '';
+  const env=pushEnv();
+  if(pushIsOn(w))return '<div class="af-note" style="margin:10px 0">審核結果會通知這支手機 ✓</div>';
+  if(env==='ios-browser')return '<div class="af-note">想收到審核結果通知：iPhone 要從主畫面的圖示打開班表。</div>';
+  if(env!=='ok')return '';
+  return '<button class="btn" data-acct="pushon" style="width:100%;margin:10px 0"'+(pushBusy?' disabled':'')+'>'+(pushBusy?'開啟中…':'審核結果通知我')+'</button>';
+}
+async function pushMessaging(){
+  if(pushMsg)return pushMsg;
+  const mm=await import(PUSH_MSG_MOD);
+  if(mm.isSupported&&!(await mm.isSupported()))return null;
+  pushMsg={mm,msg:mm.getMessaging(FB.app)};
+  return pushMsg;
+}
+async function pushToken(){ // 取得這支手機的推播代號（已允許通知時不會再跳詢問）
+  const m=await pushMessaging();if(!m)return '';
+  const reg=await Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(new Error('sw')),10000))]);
+  return await m.mm.getToken(m.msg,{vapidKey:PUSH_VAPID,serviceWorkerRegistration:reg});
+}
+async function pushWrite(token,w){
+  const lo=pushLocal();
+  const d={token,uid:w.uid||'',vc:w.vc,code:w.code||'',role:w.role,sid:w.sid||'',name:w.name||'',prefs:pushPrefs(),leadH:pushLead(),plat:devicePlatform()||'pc',at:FB.serverTimestamp(),ver:APP_VERSION};
+  try{await FB.setDoc(FB.doc(FB.db,'pushTokens',pushDev()),d,{merge:true})}
+  catch(e){ // 這個編號是別的帳號留下的：換一個新的
+    if(!e||e.code!=='permission-denied')throw e;
+    lo.dev=pushNewDev();pushSaveLocal(lo);
+    await FB.setDoc(FB.doc(FB.db,'pushTokens',lo.dev),d,{merge:true});
+  }
+  const o=pushLocal();Object.assign(o,{on:1,token,vc:w.vc,uid:w.uid||'',role:w.role,sid:w.sid||'',day:todayStr()});pushSaveLocal(o);
+}
+async function pushEnable(){
+  if(pushBusy)return;
+  const w=pushWho();if(w.need)return ntRender();
+  pushBusy=true;ntRender();
+  try{
+    let perm=Notification.permission;
+    if(perm!=='granted')perm=await Notification.requestPermission();
+    if(perm!=='granted'){showToast(perm==='denied'?'通知被封鎖了，請到手機設定開啟。':'沒有允許通知。');return}
+    const tok=await pushToken();
+    if(!tok){showToast('這支手機目前無法開啟通知。');return}
+    await pushWrite(tok,w);
+    showToast('已開啟通知 ✓');
+  }catch(e){showToast('開啟失敗，請檢查網路後再試一次。')}
+  finally{pushBusy=false;ntRender();if(ovShown('ovAcct'))acctRender()}
+}
+async function pushDisable(silent){
+  const lo=pushLocal();
+  try{if(FB&&lo.dev)await FB.deleteDoc(FB.doc(FB.db,'pushTokens',lo.dev))}catch(e){}
+  try{if(lo.token){const m=await pushMessaging();if(m)await m.mm.deleteToken(m.msg)}}catch(e){}
+  Object.assign(lo,{on:0,token:'',vc:'',uid:'',role:''});pushSaveLocal(lo);
+  if(!silent){showToast('已關閉這支手機的通知');ntRender()}
+}
+async function pushForget(){ // 登出前：這個帳號的通知不再送到這支手機
+  const lo=pushLocal();if(!lo.on||!lo.uid)return;
+  await pushDisable(true);
+}
+/* 點推播通知：go＝sheet 班表（ym 月份）／swap 換班／leave 劃假／remind 劃假截止提醒（已送出就只開班表，不另外提示）／acct 帳號頁／acctAdmin 帳號審核
+   App 沒開：sw.js 用 ?go=…&ym=… 打開；App 開著：sw.js 傳訊息過來。 */
+let pushGo=null,pushGoT=null,pushGoAt=0;
+(function(){
+  try{
+    const q=new URLSearchParams(location.search),g=q.get('go');
+    if(g){pushGo={go:g,ym:q.get('ym')||''};pushGoAt=Date.now();q.delete('go');q.delete('ym');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash)}
+  }catch(e){}
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.addEventListener)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.paibanGo){pushGo={go:d.paibanGo,ym:d.ym||''};pushGoAt=Date.now();pushGoTry()}})}catch(e){}
+})();
+function pushGoTry(){
+  clearTimeout(pushGoT);
+  if(!pushGo)return;
+  const wait=Date.now()-pushGoAt;
+  if(wait>30000){pushGo=null;return}
+  const gated=document.getElementById('ovAcct').classList.contains('gate')||!!document.getElementById('splash');
+  const ready=FB&&storeCode&&!gated&&(leaveReady||wait>8000);
+  if(!ready){pushGoT=setTimeout(pushGoTry,500);return}
+  const g=pushGo;pushGo=null;
+  document.querySelectorAll('.overlay.show').forEach(o=>{if(!o.classList.contains('gate'))o.classList.remove('show')});
+  const toSheet=()=>{const p=parseYm(g.ym);if(p.y&&p.m&&(state.y!==p.y||state.m!==p.m)){state.y=p.y;state.m=p.m;renderAll()}};
+  try{
+    if(g.go==='swap')openSwap();
+    else if(g.go==='leave')openLeave();
+    else if(g.go==='remind'){const me=viewerMode?acctSelfSid():null;if(me&&g.ym&&leaveOf(g.ym,me))toSheet();else openLeave()}
+    else if(g.go==='acct')acctShow(false);
+    else if(g.go==='acctAdmin'){if(!viewerMode)openAcctAdmin()}
+    else toSheet();
+  }catch(e){}
+}
+function pushSyncLater(){clearTimeout(pushSyncT);pushSyncT=setTimeout(pushSync,2500)}
+async function pushSync(){ // 打開 App、換代碼、帳號讀到時：已開啟通知的手機更新代號與對象（一天最多一次，有變才寫）
+  const lo=pushLocal();if(!lo.on||pushBusy||!FB)return;
+  if(pushEnv()!=='ok'||Notification.permission!=='granted')return;
+  const w=pushWho();if(w.need)return;
+  try{
+    const tok=await pushToken();if(!tok)return;
+    const same=tok===lo.token&&lo.vc===w.vc&&(lo.uid||'')===(w.uid||'')&&lo.role===w.role&&(lo.sid||'')===(w.sid||'')&&lo.day===todayStr();
+    if(!same)await pushWrite(tok,w);
+  }catch(e){}
+  if(ovShown('ovNotify'))ntRender();
+}
+async function pushSavePrefs(){
+  const w=pushWho();if(!pushIsOn(w))return;
+  try{await FB.setDoc(FB.doc(FB.db,'pushTokens',pushDev()),{prefs:pushPrefs(),leadH:pushLead(),at:FB.serverTimestamp()},{merge:true})}
+  catch(e){showToast('設定沒有存到雲端，請檢查網路。')}
+}
+function openNotify(){document.getElementById('ovMore').classList.remove('show');ntRender();document.getElementById('ovNotify').classList.add('show')}
+function ntRender(){
+  const card=document.getElementById('ntCard'),list=document.getElementById('ntList');if(!card)return;
+  const env=pushEnv(),w=pushWho(),on=pushIsOn(w);
+  const C=(st,note,btn,ok)=>'<div class="nt-st'+(ok?' ok':'')+'">'+st+'</div><div class="nt-note">'+note+'</div>'+(btn||'');
+  let h,canList=false;
+  if(w.need==='code')h=C('還沒連上班表','先輸入代碼、打開班表，才能設定通知。');
+  else if(env==='ios-browser')h=C('這支 iPhone 還不能收通知','iPhone 要從<b>主畫面的圖示</b>打開班表，才能收到通知；用 Safari 開網址收不到。','<button class="btn primary" id="btnNtInstall">怎麼加入主畫面</button>');
+  else if(env==='ios-old')h=C('這支 iPhone 不能收通知','iPhone 需要更新到 iOS 16.4 以上，並從主畫面的圖示打開班表。');
+  else if(env==='unsupported')h=C('這個瀏覽器不能收通知','Android 請用 Chrome 打開；電腦請用 Chrome 或 Edge。');
+  else if(env==='denied')h=C('通知被封鎖了','請到手機的「設定 → 通知」，找到「我的班表」（或瀏覽器的網站設定）開啟通知，再回來這裡。');
+  else if(w.need==='login')h=C('要先登入帳號','這組代碼有開帳號驗證，要用已啟用的帳號登入，才知道通知要送給誰。',viewerMode?'<button class="btn primary" id="btnNtLogin">登入帳號</button>':'');
+  else if(w.need==='mgr-noverify')h=C('主管端沒有可收的通知','這組代碼沒開帳號驗證，認不出誰是誰，只有夥伴端能收全體通知（班表發布、劃假開放）。');
+  else if(on){canList=true;h=C('這支手機已開啟通知 ✓','通知會送到：'+esc(w.name||(w.role==='mgr'?'主管':'這支手機'))+'（'+(w.role==='mgr'?'主管代碼 '+esc(w.code):'夥伴代碼 '+esc(w.vc))+'）'+(w.anon?'<br>這組代碼沒開帳號驗證，只收全體通知。':''),'<button class="btn" id="btnNtOff">關閉這支手機的通知</button>',true)}
+  else h=C('這支手機還沒開啟通知','按下後，手機會詢問是否允許通知，請選「允許」。','<button class="btn primary" id="btnNtOn"'+(pushBusy?' disabled':'')+'>'+(pushBusy?'開啟中…':'開啟通知')+'</button>');
+  card.innerHTML=h;
+  const types=w.need?[]:pushTypes(w),p=pushPrefs(),lead=pushLead();
+  document.getElementById('ntListLabel').style.display=types.length?'':'none';
+  list.style.display=types.length?'':'none';
+  list.innerHTML=types.map(([k,t,d])=>'<label class="nt-item"><input type="checkbox" data-ntk="'+k+'"'+(p[k]?' checked':'')+'><div><div class="nt-t">'+t+'</div><div class="nt-d">'+d+'</div>'+
+    (k==='lvRemind'?'<div class="nt-lead">截止前<select class="txt" id="ntLead">'+PUSH_LEADS.map(x=>'<option value="'+x+'"'+(x===lead?' selected':'')+'>'+x+' 小時</option>').join('')+'</select>提醒</div>':'')+'</div></label>').join('');
+  list.classList.toggle('off',!canList);
+  const b=id=>document.getElementById(id);
+  if(b('btnNtOn'))b('btnNtOn').onclick=pushEnable;
+  if(b('btnNtOff'))b('btnNtOff').onclick=()=>pushDisable(false);
+  if(b('btnNtInstall'))b('btnNtInstall').onclick=()=>{document.getElementById('ovNotify').classList.remove('show');openInstall()};
+  if(b('btnNtLogin'))b('btnNtLogin').onclick=()=>{document.getElementById('ovNotify').classList.remove('show');acctShow(false)};
+  list.querySelectorAll('[data-ntk]').forEach(el=>el.onchange=()=>{const o=pushLocal();o.prefs=Object.assign(pushPrefs(),{[el.dataset.ntk]:el.checked});pushSaveLocal(o);pushSavePrefs()});
+  if(b('ntLead'))b('ntLead').onchange=()=>{const o=pushLocal();o.leadH=+b('ntLead').value;pushSaveLocal(o);pushSavePrefs()};
+}
+document.getElementById('btnNotify').addEventListener('click',openNotify);
+document.getElementById('btnNtDone').addEventListener('click',()=>document.getElementById('ovNotify').classList.remove('show'));
 function adminBoundHere(){return !!(adminUser&&acctVerify()&&acctMember&&acctMember.status==='active')} // 後台人員已和這間店的名字綁定
 function acctShow(gate){
   const ov=document.getElementById('ovAcct');
@@ -10003,7 +10238,7 @@ function acctRenderFull(st){
   }else if(st==='pending'){
     h=page(top(closeB),
       hero('clock','等待主管啟用','申請已送出'+(m.roleReq==='mgr'?'（主管）':'')+'。<br>'+(gate?'主管啟用後，此頁會自動進入班表。':'主管啟用前，夥伴代碼照常可用。'))+
-      acctInfo([['帳號',em],['門市',store],['名字',m.sname],['送出時間',acctTime(m.at)]])+codeBox+msg,
+      acctInfo([['帳號',em],['門市',store],['名字',m.sname],['送出時間',acctTime(m.at)]])+pushPendHtml()+codeBox+msg,
       (gate?(view?view+lockNote('主管啟用後，才能劃假與申請換班。'):lockNote('主管啟用後，才能檢視班表、劃假與申請換班。')):'')+
       links('<button class="acct-link" data-acct="repick">更改名字</button>',outL));
   }else if(st==='rejected'){
@@ -10119,6 +10354,7 @@ document.getElementById('acctBody').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-acct]');if(!b||b.disabled)return;
   const a=b.dataset.acct;acctMsg='';
   if(a==='close'){document.getElementById('ovAcct').classList.remove('show');return}
+  if(a==='pushon'){pushEnable();return}
   if(a==='email'){acctMode='email';acctRender();setTimeout(()=>{const e=document.getElementById('acctEmail');if(e)e.focus()},50);return}
   if(a==='back'){acctMode='pick';acctRender();return}
   if(a==='google'){acctGoogle();return}
@@ -10198,11 +10434,13 @@ async function acctSignOutForSwitch(code){ // 切換到其他代碼：先登出�
   if(code!==undefined&&String(code||'').trim()===cur)return;
   if(code!==undefined&&!(await acctCodeExists(String(code).trim())))return; // 代碼打錯：不登出
   acctMode='pick';acctPick=null;acctRepick=false;adminSession=null;acctPeekCode=null;acctPeekMgr=null;
+  await pushForget();
   try{await FB.signOutFn(FB.auth)}catch(e){}
   await acctOnAuth(null);
 }
 async function acctLogout(){ // 登出帳號：回到一開始的畫面
   acctMode='pick';acctPick=null;acctRepick=false;
+  await pushForget();
   try{await FB.signOutFn(FB.auth)}catch(e){}
   acctResetToStart();
 }

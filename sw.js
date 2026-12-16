@@ -4,8 +4,10 @@
    沒網路時才從快取開啟，Firestore 自己的離線快取會接手顯示資料。
    v2（2026-12-12）：預先快取補上 maskable 與 apple-touch-icon（含網頁實際用的 ?v=2 網址）；
    離線時只有「打開頁面」才退回 index.html，圖示等其他檔案不再拿到 HTML；
-   更新時只刪班表自己的舊快取（paiban-），同一個網站（markakann.github.io）其他 App 的快取不動。 */
-const CACHE = 'paiban-v2';
+   更新時只刪班表自己的舊快取（paiban-），同一個網站（markakann.github.io）其他 App 的快取不動。
+   v3（2026-12-17）：接收推播通知（伺服器送 FCM 資料訊息，這裡顯示）；點通知打開或切回班表，
+   並帶 go（班表／換班／劃假…）與 ym（月份）讓 App 直接打開對應的畫面。 */
+const CACHE = 'paiban-v3';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
@@ -52,5 +54,37 @@ self.addEventListener('fetch', e => {
           return caches.match(req, { ignoreSearch: true });                   // 其他檔案：同一個檔案的其他版本
         }).then(r => r || Response.error())
       )
+  );
+});
+
+// ── 推播通知：伺服器送來 {data:{title, body, type, tag, go, ym}}，一律馬上顯示（iPhone 規定收到就要顯示）──
+self.addEventListener('push', e => {
+  let p = {};
+  try { p = e.data ? e.data.json() : {}; } catch (err) { try { p = { data: { body: e.data.text() } }; } catch (x) { p = {}; } }
+  const d = (p && (p.data || p.notification)) || p || {};
+  const title = d.title || '我的班表';
+  e.waitUntil(self.registration.showNotification(title, {
+    body: d.body || '',
+    icon: './icon-192.png?v=2',
+    badge: './icon-192.png?v=2',
+    tag: d.tag || undefined,
+    data: { type: d.type || '', go: d.go || 'sheet', ym: d.ym || '' }
+  }));
+});
+
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const d = e.notification.data || {}, scope = self.registration.scope;
+  const q = '?go=' + encodeURIComponent(d.go || 'sheet') + (d.ym ? '&ym=' + encodeURIComponent(d.ym) : '');
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+      for (const c of cs) {
+        if (c.url.startsWith(scope) && 'focus' in c) {   // App 開著：叫它切過去，再切到前面
+          c.postMessage({ paibanGo: d.go || 'sheet', ym: d.ym || '' });
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow ? self.clients.openWindow(scope + q) : null;
+    })
   );
 });
