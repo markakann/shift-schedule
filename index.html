@@ -2979,7 +2979,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li>「⋯ 更多 → 通知」可開啟這支手機的通知，App 沒打開時也收得到。每支手機各自開啟、各自設定要收哪幾種。</li>
       <li>iPhone 要 iOS 16.4 以上，並從主畫面的圖示打開班表才能開啟；用 Safari 開網址收不到。Android 用 Chrome 即可。</li>
       <li class="view-only">可收：班表發布或更新、換班、劃假開放、個別開放劃假、劃假截止提醒（截止前 1～24 小時，還沒劃假才提醒）、補位抽籤結果。預設開啟班表發布、換班、個別開放劃假。</li>
-      <li class="view-only">申請帳號後、等待主管啟用時，可在等待畫面按「審核結果通知我」，通過或退回時會通知。</li>
+      <li class="view-only">申請帳號後、等待主管啟用時，可在等待畫面按「審核結果通知我」，通過或退回時會通知。iPhone 用 Safari 開的，等待畫面會有「怎麼加入主畫面」；加入後從圖示打開要再登入一次。</li>
       <li>點通知會直接打開相關的畫面：班表發布、補位抽籤、帳號通過 → 班表；換班 → 換班；劃假開放 → 劃假；截止提醒 → 還沒劃假就開劃假，已經送出就只開班表。</li>
       <li class="edit-only">主管代碼可收：班表發布或更新（其他主管發布的；自己發布的不通知）、換班待核准、帳號申請待核准。</li>
       <li>代碼有開帳號驗證時，要先用已啟用的帳號登入；沒開帳號驗證的代碼只能收全體通知（班表發布、劃假開放）。登出時，這支手機的通知會一起關閉。</li>
@@ -8150,7 +8150,7 @@ const CHANGELOG=[
   {v:'2026.12.17',ver:'4.1151217.034',add:[
     ['新增推播通知：「⋯ 更多 → 通知」開啟後，App 沒打開也收得到。可各自選擇要收班表發布、換班、劃假開放、個別開放劃假、劃假截止提醒（截止前幾小時可自己選）、補位抽籤結果。iPhone 要從主畫面的圖示打開才能開啟。'],
     ['點通知會直接打開相關的畫面（班表、換班、劃假）；劃假截止提醒如果已經送出劃假，就只打開班表。'],
-    ['申請帳號後，等待審核畫面可按「審核結果通知我」，主管通過或退回時會收到通知。'],
+    ['申請帳號後，等待審核畫面可按「審核結果通知我」，主管通過或退回時會收到通知；iPhone 用 Safari 開的會出現「怎麼加入主畫面」。'],
     ['主管代碼可開啟通知：其他主管發布班表、有換班待核准、有夥伴申請帳號時通知；自己發布的班表不會通知自己。',1],
   ]},
   {v:'2026.12.15',ver:'4.1151215.033',add:[
@@ -10013,7 +10013,7 @@ function pushPendHtml(){ // 等待審核畫面：審核結果通知
   const w=pushWho();if(!w.pend)return '';
   const env=pushEnv();
   if(pushIsOn(w))return '<div class="af-note" style="margin:10px 0">審核結果會通知這支手機 ✓</div>';
-  if(env==='ios-browser')return '<div class="af-note">想收到審核結果通知：iPhone 要從主畫面的圖示打開班表。</div>';
+  if(env==='ios-browser')return '<div class="af-note" style="margin-top:10px">想收到審核結果通知：iPhone 要從主畫面的圖示打開班表。<br>加入主畫面後，從圖示打開要再登入一次。</div><button class="btn" data-acct="pushinstall" style="width:100%;margin:8px 0 10px">怎麼加入主畫面</button>';
   if(env!=='ok')return '';
   return '<button class="btn" data-acct="pushon" style="width:100%;margin:10px 0"'+(pushBusy?' disabled':'')+'>'+(pushBusy?'開啟中…':'審核結果通知我')+'</button>';
 }
@@ -10355,6 +10355,7 @@ document.getElementById('acctBody').addEventListener('click',ev=>{
   const a=b.dataset.acct;acctMsg='';
   if(a==='close'){document.getElementById('ovAcct').classList.remove('show');return}
   if(a==='pushon'){pushEnable();return}
+  if(a==='pushinstall'){openInstall();return}
   if(a==='email'){acctMode='email';acctRender();setTimeout(()=>{const e=document.getElementById('acctEmail');if(e)e.focus()},50);return}
   if(a==='back'){acctMode='pick';acctRender();return}
   if(a==='google'){acctGoogle();return}
