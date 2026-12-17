@@ -593,7 +593,7 @@ html.ov-open,html.ov-open body{overflow:hidden;overscroll-behavior:none}
 .lv-warn .lv-pre{font-weight:500;font-size:12.5px;margin-top:3px;opacity:.9}
 /* 班表上的劃假提示（排班用，夥伴代碼看不到別人劃了哪天） */
 .viewer-boot .day-cell.lv-all:not(.lv-me),.viewer-boot .day-cell.lv-only:not(.lv-me),
-.viewer-boot .day-cell.lv-part:not(.lv-me),.viewer-boot .day-cell.lv-late:not(.lv-me),.viewer-boot .day-cell.lv-draw:not(.lv-me){background-color:var(--cbg,transparent)!important}
+.viewer-boot .day-cell.lv-part:not(.lv-me),.viewer-boot .day-cell.lv-tk:not(.lv-me),.viewer-boot .day-cell.lv-late:not(.lv-me),.viewer-boot .day-cell.lv-draw:not(.lv-me){background-color:var(--cbg,transparent)!important}
 .viewer-boot .day-cell:not(.lv-me) .lv-cell-tag,.viewer-boot .lv-cell-tag.bad{display:none!important} /* 帳號綁定的本人：看得到自己那一列的劃假 */
 .viewer-boot .day-cell.lv-clash{box-shadow:none!important}
 .day-cell.lv-all {background-color:#dceffa;--lvink:#245f80}
@@ -605,6 +605,8 @@ html.ov-open,html.ov-open body{overflow:hidden;overscroll-behavior:none}
 .lv-warn.hol{border-color:#c9a77c;background:#f7efe3;color:#6b4a26}
 .day-cell.lv-only{background-color:#dcf3da;--lvink:#2b6b30}
 .day-cell.lv-part{background-color:#f7e3f7;--lvink:#7d3f7d}
+.day-cell.lv-tk{background-color:#e6e3fa;--lvink:#463c97} /* 劃假的特休、事假 */
+.day-cell .lv-cell-tag.tk-r small{display:block;font-size:9px;font-weight:600;letter-spacing:-.3px;line-height:1.1}
 .day-cell.lv-late{background-color:#ffe3c2;--lvink:#a85c07}
 .day-cell.lv-draw{background-color:#fbeaa6;--lvink:#6e5200} /* 截止後補位抽籤排班 */
 .lv-cell-tag.drw-s{top:auto;bottom:0;left:2px;font-size:9px;color:#8a6200} /* 抽中後排上班：標在左下（不算衝突） */
@@ -1104,6 +1106,9 @@ html.dark .acct-name small,html.dark .acct-info dt,html.dark .acct-reason small,
 .lv-d.m-all {background:#dceffa;border-color:#8fc0d8;--lvink:#245f80}
 .lv-d.m-only{background:#dcf3da;border-color:#8cc487;--lvink:#2b6b30}
 .lv-d.m-part{background:#f7e3f7;border-color:#c79bc7;--lvink:#7d3f7d}
+.lv-d.m-tk{background:#e6e3fa;border-color:#a49de0;--lvink:#463c97}
+.lv-kpart{display:flex;gap:5px;margin-bottom:6px}
+.lv-kpart .lv-bt{flex:1 1 0;text-align:center}
 .lv-d.m-late{background:#ffe3c2;border-color:#e0a05a;--lvink:#a85c07}
 .lv-d .lv-tag{font-size:9px;font-weight:700;color:var(--lvink,#555);margin-top:auto}
 .lv-d.late::after{content:'臨';position:absolute;top:1px;right:2px;font-size:8px;color:var(--lvink,#555);font-weight:700}
@@ -1227,6 +1232,9 @@ html.dark .lvset-l,html.dark .lvset-chk .lvset-min{color:var(--fade2)}
 #ovAnnShow .ann-item .ann-b{font-size:16px}
 .ann-empty{font-size:13px;color:#888;padding:4px 0}
 .nt-ann{margin-bottom:12px}
+.help-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.help-btns .btn{flex:1 1 40%}
+.help-sub{font-weight:400;font-size:12px;color:#999}
 .lc-chk-note b{font-weight:600;color:inherit}
 .lc-solo-add{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:center}
 .lc-solo-add .late-to{margin-top:0}
@@ -1425,6 +1433,7 @@ html.no-anim .day-cell{transition:none}
 .lgc.sw-hol {background:#efe1cc}
 .lgc.sw-only{background:#dcf3da}
 .lgc.sw-part{background:#f7e3f7}
+.lgc.sw-tk{background:#e6e3fa}
 .lgc.sw-late{background:#ffe3c2}
 .lgc.sw-draw{background:#fbeaa6}
 .lgc.sw-mark{border:2px dashed #0d94a6;background:#d9f2f7}
@@ -1547,18 +1556,21 @@ html.dark .day-cell.lv-hol {background-color:#3a2f22;--lvink:#dcb98a}
 html.dark .lv-warn.hol{background:#33291d;border-color:#7d6342;color:#e6c79c}
 html.dark .day-cell.lv-only{background-color:#1f3a24;--lvink:#96d69b}
 html.dark .day-cell.lv-part{background-color:#3a2439;--lvink:#e0a6e0}
+html.dark .day-cell.lv-tk{background-color:#2b2846;--lvink:#b9b2f0}
 html.dark .day-cell.lv-late{background-color:#42301a;--lvink:#f0b978}
 html.dark .day-cell.lv-draw{background-color:#3b3316;--lvink:#ecd27e}
 html.dark .lv-cell-tag.drw-s{color:#ecd27e}
 html.dark .lv-d.m-all {background:#1e3646;border-color:#3d6c88;--lvink:#8fc8e8}
 html.dark .lv-d.m-only{background:#1f3a24;border-color:#3f7448;--lvink:#96d69b}
 html.dark .lv-d.m-part{background:#3a2439;border-color:#7a4d7a;--lvink:#e0a6e0}
+html.dark .lv-d.m-tk{background:#2b2846;border-color:#5a5294;--lvink:#b9b2f0}
 html.dark .lv-d.m-late{background:#42301a;border-color:#8a6633;--lvink:#f0b978}
 html.dark .c-purple{color:#c79bd8}
 html.dark .c-green{color:#5fc47f}
 html.dark .c-amber{color:#f0c14b}
 html.dark .c-orange{color:#f0b978}
 html.dark .lgc.sw-all {background:#1e3646}
+html.dark .lgc.sw-tk{background:#2b2846}
 html.dark .lgc.sw-only{background:#1f3a24}
 html.dark .lgc.sw-part{background:#3a2439}
 html.dark .lgc.sw-late{background:#42301a}
@@ -1586,7 +1598,7 @@ body.print-sizing .day-cell.marked,body.print-sizing .day-cell.flash{box-shadow:
 body.print-sizing .toolbar,body.print-sizing .legend,body.print-sizing .overlay,body.print-sizing .save-hint,body.print-sizing #btnAddNote,body.print-sizing .pub-bar,body.print-sizing #lineBanner{display:none!important}
 body.print-sizing .lv-cell-tag{display:none!important}
 body.print-sizing .day-cell.lv-all,body.print-sizing .day-cell.lv-only,
-body.print-sizing .day-cell.lv-part,body.print-sizing .day-cell.lv-late,body.print-sizing .day-cell.lv-hol,body.print-sizing .day-cell.lv-draw{background-color:var(--cbg,transparent)!important}
+body.print-sizing .day-cell.lv-part,body.print-sizing .day-cell.lv-tk,body.print-sizing .day-cell.lv-late,body.print-sizing .day-cell.lv-hol,body.print-sizing .day-cell.lv-draw{background-color:var(--cbg,transparent)!important}
 body.print-sizing .rest-count .lv-over{display:none!important}
 body.print-sizing .day-cell.lv-clash{box-shadow:none!important}
 body.print-sizing .topbar{position:static;box-shadow:none;border-bottom:2px solid var(--grid);padding:4px 0 6px}
@@ -2887,15 +2899,24 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 <div class="overlay" id="ovHelp">
   <div class="modal">
     <div class="m-title">如何使用</div>
-    <div style="display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px">
-      <button class="btn" id="btnTourReplay" style="flex:1 1 40%">▶ 完整新手教學</button>
-      <button class="btn" id="btnTourMain" style="flex:1 1 40%">📋 功能介紹</button>
-      <button class="btn edit-only" id="btnTourSched" style="flex:1 1 40%">📝 排班教學</button>
-      <button class="btn edit-only" id="btnTourLcfg" style="flex:1 1 40%">⚙ 開放劃假教學</button>
-      <button class="btn" id="btnTourLeave" style="flex:1 1 40%">🏖 劃假教學</button>
-      <button class="btn" id="btnTourSwap" style="flex:1 1 40%">🔁 換班教學</button>
-      <button class="btn" id="btnTourNotify" style="flex:1 1 40%">🔔 通知教學</button>
-      <button class="btn" id="btnInstallGuide" style="flex:1 1 40%">📲 安裝到手機</button>
+    <div class="help-btns">
+      <button class="btn" id="btnTourReplay">▶ 完整新手教學</button>
+      <button class="btn" id="btnTourMain">📋 功能介紹</button>
+      <button class="btn" id="btnTourSwap">🔁 換班教學</button>
+      <button class="btn" id="btnTourNotify">🔔 通知教學</button>
+      <button class="btn" id="btnInstallGuide">📲 安裝到手機</button>
+    </div>
+    <div class="sec-label" style="margin-top:6px">練習操作<span class="help-sub">　練習中不會儲存或送出</span></div>
+    <div class="help-btns">
+      <button class="btn edit-only" id="btnTourSched">📝 排班練習</button>
+      <button class="btn edit-only" id="btnTourLcfg">⚙ 開放劃假練習</button>
+      <button class="btn" id="btnTourLeave">🏖 劃假練習</button>
+      <button class="btn" id="btnPracSwap">🔁 換班／代班練習</button>
+      <button class="btn edit-only" id="btnPracStaff">＋ 人員練習</button>
+      <button class="btn" id="btnPracOt">⏱ 加班時數練習</button>
+      <button class="btn edit-only" id="btnPracPub">📤 發布練習</button>
+      <button class="btn edit-only" id="btnPracAcct">👤 帳號審核練習</button>
+      <button class="btn edit-only" id="btnPracDraw">🎲 補位抽籤練習</button>
     </div>
     <div class="sec-label">表格符號</div>
     <div class="legend">
@@ -2940,11 +2961,12 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="hr"></div>
     <div class="sec-label">打開 App</div>
     <ul class="hul">
-      <li>第一次以夥伴代碼或主管代碼開啟時，播放對應的完整新手教學，每支裝置各播放一次：主管版包含排班、開放劃假設定與劃假的實際操作，夥伴版包含劃假練習。</li>
-      <li>本頁最上方可重看完整新手教學，或直接查看其中一部分：「📋 功能介紹」僅介紹畫面與各項功能，不含實際操作。</li>
-      <li>本頁最上方的「🏖 劃假教學」開啟<b>練習畫面</b>，依序操作一次劃假（選擇姓名、劃假方式、日期、送出）：名單為示範用的 Rich、Amanda，劃假未開放時亦可練習，內容不會送出或儲存。</li>
-      <li class="edit-only">「📝 排班教學」實際點選一格，依序操作班別、自訂時間、排休、特休等假別與特定時段；教學中排入的內容不會儲存，結束後自動還原。班表尚無人員時以示範班表練習。未看過時，第一次按「🔒 排班」解鎖會自動開始。</li>
-      <li class="edit-only">「⚙ 開放劃假教學」逐項介紹開放劃假的設定（月份、期間、候補、個別開放、紀錄保留），最後可實際按一次「儲存」查看結果，設定不會變更。未看過時，第一次開啟劃假的「⚙ 開放設定」會自動開始。</li>
+      <li>第一次以夥伴代碼或主管代碼開啟時，播放對應的完整新手教學，每支裝置各播放一次：依序介紹各項功能，並打開排班、發布、人員、劃假、換班、通知的畫面預覽，只看不用操作。</li>
+      <li>本頁最上方可重看完整新手教學，或直接查看其中一部分：「📋 功能介紹」僅介紹畫面與各項功能，不含預覽。</li>
+      <li>「練習操作」實際點一次：主管有排班、開放劃假、＋人員、發布、帳號審核、補位抽籤；夥伴與主管都有劃假、換班／代班、加班時數。練習中雲端不寫入、不存檔、不會送出或發布；用到示範資料的（加班時數、帳號審核、補位抽籤）結束後換回原本的畫面。</li>
+      <li>本頁最上方的「🏖 劃假練習」開啟<b>練習畫面</b>，依序操作一次劃假（選擇姓名、劃假方式、日期、送出）：名單為示範用的 Rich、Amanda，劃假未開放時亦可練習，內容不會送出或儲存。</li>
+      <li class="edit-only">「📝 排班練習」實際點選一格，依序操作班別、自訂時間、排休、特休等假別與特定時段；教學中排入的內容不會儲存，結束後自動還原。班表尚無人員時以示範班表練習。未看過時，第一次按「🔒 排班」解鎖會自動開始。</li>
+      <li class="edit-only">「⚙ 開放劃假練習」逐項介紹開放劃假的設定（月份、期間、候補、個別開放、紀錄保留），最後可實際按一次「儲存」查看結果，設定不會變更。未看過時，第一次開啟劃假的「⚙ 開放設定」會自動開始。</li>
       <li class="view-only">主管發布或更新班表時，工具列的 🔔 出現紅點，開啟 App 時也會跳出通知；點 🔔 可查看發布的日期，更新時分兩種列出：<b>新排</b>＝原本未排的格子排上了；<b>異動</b>＝原本已有標示的格子有更改（包含改回未排）。點選即切換到該月份。尚未發布的月份顯示「尚未發布」。已封存的年份也可以選擇查看。</li>
       <li>有新版本時，打開 App 或切回 App 會自動更新；排班中或視窗開著時，等鎖定、關閉後才更新。</li>
       <li>本頁最上方的「📲 安裝到手機」：Android 與 iPhone／iPad 的安裝步驟示意圖；Android 的 Chrome 可直接按「直接安裝」。安裝後由主畫面的「我的班表」圖示開啟。</li>
@@ -3044,7 +3066,12 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <dt>幾點後才能上</dt><dd>指定時間之後方可排班，之前不可排班。</dd>
       <dt>只能上這段</dt><dd>僅該時段可排班，例如 10:30～17:00。</dd>
       <dt>整天不能上</dt><dd>該日完全不可排班。</dd>
+      <dt>特休</dt><dd>請特休：整天，或選時段（例如 13:00～17:00）。正職、計時可選。</dd>
+      <dt>事假</dt><dd>請事假：整天，或選時段。只有正職可選。</dd>
     </dl>
+    <ul class="hul">
+      <li>特休、事假不算進月休天數；整天的特休、事假當天不排班。主管排班時看得到（班表上紫色的「特」「事」），由主管排進班表。</li>
+    </ul>
     <div class="hsub">日曆上的標示</div>
     <ul class="hul">
       <li>日曆上方顯示該月的月休額度（正職）、國定假日與已劃的天數。正職「整天不能上」的天數（國定假日當天不算）超過月休時，送出前提醒，仍可送出。</li>
@@ -3097,7 +3124,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="sec-label">劃假　·　補位抽籤</div>
       <ul class="hul">
         <li>位置：「⚙ 開放設定」勾選「截止後補位抽籤」，設定平日、假日的最少可上班人數。假日＝週六、週日與國定假日（班表上的紅字日）。</li>
-        <li>只算當月班表上的正職、計時：支援人員不算人數，也不會被抽；當天不是「整天不能上」就算可上班（劃「只能上這段／只能上到／之後才能上」的都算）；未在職（紅線）的日子不算。</li>
+        <li>只算當月班表上的正職、計時：支援人員不算人數，也不會被抽；當天不是「整天不能上」就算可上班（劃「只能上這段／只能上到／之後才能上」、特休或事假時段的都算）；整天特休、事假不算可上班，也不會被抽；未在職（紅線）的日子不算。</li>
         <li>截止後，劃假「全員總覽」列出可上班人數低於門檻的日子，例如「12/6（六）可上班 2 人，門檻 4 人，差 2 人」；今天以前的日子不列。開啟 App 時提醒一次（同一支手機每天最多一次，不足的天數變了才再提醒），🔔 也列出一行。不抽也不影響，不會自動執行。</li>
         <li>按「🎲 補位抽籤」才會抽：從當天劃「整天不能上」的人中抽出差的人數。先抽截止後才劃的（<b class="c-orange">臨時</b>），不夠再抽準時劃的；同月已抽中過的人盡量不再抽到，次數平均分散。</li>
         <li>先看預覽：可整體「全部重抽」或單日「重抽」，每一天個別勾選是否採用。人數剛好或不夠時，重抽結果相同。</li>
@@ -3427,6 +3454,7 @@ async function loadRaw(){
   try{return localStorage.getItem(KEY)}catch(e){return null}
 }
 async function saveRaw(v){
+  if(practice)return true; // 練習中不存本機
   if(typeof window.storage!=='undefined'&&window.storage){
     try{await window.storage.set(KEY,v);return true}catch(e){return false}
   }
@@ -4041,7 +4069,8 @@ function pubBlankAsk(list,sched){ // 仍要發布 → true；返回 → false
     ov.classList.add('show');
   });
 }
-async function publishMonths(items,planAt,opt){ // items：月份 'YYYY-M'，或 {k,days,notes} 只發布選擇的日期；planAt：預約時間（不給＝立即發布）；opt.quiet：不傳送通知給夥伴
+async function publishMonths(items,planAt,opt){
+  if(practice){document.getElementById('ovPublish').classList.remove('show');pracDone('pub',planAt?'已預約發布':'已發布，夥伴看得到了');return} // items：月份 'YYYY-M'，或 {k,days,notes} 只發布選擇的日期；planAt：預約時間（不給＝立即發布）；opt.quiet：不傳送通知給夥伴
   const at=nowMs(),names=[],qt=Object.assign(opt&&opt.quiet?{quiet:1}:{},authUser&&authUser.uid?{by:authUser.uid}:{}); // by：發布者的帳號（推播通知不送給發布者自己）
   const bl=opt&&opt.auto?pubBlankDays(items):[]; // 直接發布不另外詢問，在通知裡註明（發布前先算，清空的日子才比得到夥伴端原本的內容）
   window.__saveAt=Date.now();
@@ -4210,6 +4239,10 @@ async function initFirebase(){
     try{db=fsMod.initializeFirestore(app,{localCache:fsMod.persistentLocalCache()})}
     catch(e){db=fsMod.getFirestore(app)}
     FB={app,db,doc:fsMod.doc,getDoc:fsMod.getDoc,setDoc:fsMod.setDoc,deleteDoc:fsMod.deleteDoc,onSnapshot:fsMod.onSnapshot,serverTimestamp:fsMod.serverTimestamp,deleteField:fsMod.deleteField,collection:fsMod.collection,getDocs:fsMod.getDocs,runTransaction:fsMod.runTransaction,arrayUnion:fsMod.arrayUnion,collectionGroup:fsMod.collectionGroup,query:fsMod.query,where:fsMod.where};
+    {const sd=FB.setDoc,dd=FB.deleteDoc,rt=FB.runTransaction; // 「？」的練習中：雲端一律不寫（畫面照樣更新，結束時換回來）
+      FB.setDoc=function(){return practice?Promise.resolve():sd.apply(this,arguments)};
+      FB.deleteDoc=function(){return practice?Promise.resolve():dd.apply(this,arguments)};
+      FB.runTransaction=function(d,fn){return practice?Promise.resolve(fn({get:r=>FB.getDoc(r),set(){},update(){},delete(){}})):rt.apply(this,arguments)}}
     try{ // 後台登入（Firebase Auth）：失敗不影響排班表本身的運作
       FB.auth=authMod.getAuth(app);
       FB.signIn=authMod.signInWithEmailAndPassword;
@@ -4993,10 +5026,11 @@ function fmtHM(min){const h=Math.floor(min/60),m=min%60;return h+':'+String(m).p
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 let tourHoldSave=false,tourSnapCells=null; // 排班教學中：不存檔；動到的格子先記原本的樣子，教學結束還原
 let tourSchedDemo=null,tourPickKey=null; // 空白班表的排班教學：{real:真正的 state}；教學中操作的那一格 {sid,d}
-function tourRealDo(fn){ // 示範中收到雲端更新：寫進真正的資料，不寫進示範班表
-  if(!tourSchedDemo)return fn();
-  const d=state;state=tourSchedDemo.real;
-  try{return fn()}finally{tourSchedDemo.real=state;state=d}
+function tourRealDo(fn){ // 示範、練習中收到雲端更新：寫進真正的資料，不寫進示範班表
+  const hold=tourSchedDemo||(practice&&practice.real?practice:null);
+  if(!hold)return fn();
+  const d=state;state=hold.real;
+  try{return fn()}finally{hold.real=state;state=d}
 }
 function tourTouch(sid,a,b){
   if(!tourHoldSave||!tourSnapCells)return;
@@ -5395,9 +5429,10 @@ function renderSheet(){
         const bad=leaveConflict(st.id,d,e);
         if(bad){cls+=' lv-clash';inner+='<span class="lv-cell-tag bad" title="撞到劃假：'+esc(bad)+'">!</span>';}
         else if(!e){
-          cls+=' '+(lvx.late?'lv-late':(lvx.m==='all'?'lv-all':lvx.m==='only'?'lv-only':'lv-part'));
-          inner+='<span class="lv-cell-tag" title="'+esc(leaveDayText(lvx))+'">'+
-            (lvx.m==='all'?'假':lvx.m==='only'?'限':lvx.m==='after'?('~'+fmtDec(lvx.t)):(fmtDec(lvx.t)+'~'))+'</span>';
+          cls+=' '+(lvx.late?'lv-late':lvx.k?'lv-tk':(lvx.m==='all'?'lv-all':lvx.m==='only'?'lv-only':'lv-part'));
+          inner+='<span class="lv-cell-tag'+(lvx.k&&lvx.m==='lv'?' tk-r':'')+'" title="'+esc(leaveDayText(lvx))+'">'+
+            (lvx.k?(LV_KS[lvx.k]||'假')+(lvx.m==='lv'?'<small>'+fmtDec(lvx.t)+'-'+fmtDec(lvx.t2)+'</small>':''):
+             lvx.m==='all'?'假':lvx.m==='only'?'限':lvx.m==='after'?('~'+fmtDec(lvx.t)):(fmtDec(lvx.t)+'~'))+'</span>';
         }
       }
       h+='<td class="'+cls+'" data-sid="'+st.id+'" data-day="'+d+'">'+inner+'</td>';
@@ -5446,8 +5481,12 @@ let drawData={};           // 截止後補位抽籤（leaves 文件的 draw）
 let unsubLeave=null;
 /* 夥伴習慣講「我可以上到幾點」，所以一律用能上班的角度描述，不要寫成「幾點之後不能上」 */
 const LEAVE_MODE_LABEL={all:'整天不能上',after:'只能上到這個時間',before:'這個時間後才能上',only:'只能上這段'};
+const LV_KN={annual:'特休',personal:'事假'},LV_KS={annual:'特',personal:'事'}; // 劃假的假別（k）：整天 {m:'all',k}、時段 {m:'lv',k,t,t2}
+function lvKinds(st){return !st?[]:st.type==='full'?['annual','personal']:st.type==='part'?['annual']:[]} // 特休：正職、計時；事假：只有正職；支援都沒有
 const LEAVE_MODE_HINT={
   all:   '這天完全不能排班。',
+  annual:'請特休：可選整天，或只請一個時段（例如 13:00～17:00）。不算進月休天數；主管排班時看得到，由主管排進班表。',
+  personal:'請事假：可選整天，或只請一個時段。不算進月休天數；主管排班時看得到，由主管排進班表。',
   only:  '只有這個時段裡面可以排班，前後都不行。',
   after: '可以上到這個時間為止，之後不能排。例如選 15:00，代表 15:00 前的班都行。',
   before:'這個時間之後才能上，之前不能排。例如選 15:00，代表 15:00 起的班才行。',
@@ -5597,6 +5636,7 @@ function leaveDayOf(sid,y,m,d){ // 該日是否被劃假（只看目前開放的
 }
 function leaveDayText(x){ // 單格劃假的短說明
   if(!x)return '';
+  if(x.k)return (LV_KN[x.k]||'請假')+(x.m==='lv'?' '+fmtHM(x.t)+'～'+fmtHM(x.t2):'（整天）');
   if(x.m==='all')return '整天不能上';
   if(x.m==='only')return '只能上 '+fmtHM(x.t)+'～'+fmtHM(x.t2);
   return x.m==='after'?('只能上到 '+fmtHM(x.t)):(fmtHM(x.t)+' 之後才能上');
@@ -5604,8 +5644,9 @@ function leaveDayText(x){ // 單格劃假的短說明
 function lvRule(x){ // 只留規則本身（去掉臨時標記），null 代表沒劃
   if(!x)return null;
   const r={m:x.m};
+  if(x.k)r.k=x.k;
   if(x.m!=='all')r.t=x.t;
-  if(x.m==='only')r.t2=x.t2;
+  if(x.m==='only'||x.m==='lv')r.t2=x.t2;
   return r;
 }
 function lvSame(x,y){return (!x&&!y)||(!!x&&!!y&&sameDayRule(x,y))}
@@ -5676,7 +5717,8 @@ function leaveConflict(sid,d,e){ // 排這一班會不會撞到劃假；回傳�
   if(e.t==='shift')e=workView(e); // 部分特休：以實際上班時段判斷
   const x=leaveDayOf(sid,state.y,state.m,d);
   if(!x)return null;
-  if(x.m==='all')return '整天不能上';
+  if(x.m==='lv')return (e.pieces||[[e.s,e.e]]).some(p=>p[0]<x.t2&&p[1]>x.t)?leaveDayText(x):null; // 請假的時段裡排了上班
+  if(x.m==='all')return x.k?leaveDayText(x):'整天不能上';
   if(x.m==='only'&&(e.s<x.t||e.e>x.t2))return '只能上 '+fmtHM(x.t)+'～'+fmtHM(x.t2);
   if(x.m==='after'&&e.e>x.t)return '只能上到 '+fmtHM(x.t);
   if(x.m==='before'&&e.s<x.t)return fmtHM(x.t)+' 之後才能上';
@@ -5698,6 +5740,7 @@ function watchLeave(){ // 監聽劃假文件，夥伴一送出店長那邊就會
   const code=leaveDocCode();
   if(!FB||!code)return;
   unsubLeave=FB.onSnapshot(FB.doc(FB.db,'leaves',code),snap=>{
+    if(practice&&practice.lvHold)return; // 補位抽籤練習用示範的劃假：結束時重新監聽
     const d=snap.exists()?(snap.data()||{}):{};
     const clk=d.clock,nonce=d.clockNonce;
     delete d.updatedAt;delete d.clock;delete d.clockNonce;
@@ -5731,15 +5774,16 @@ function summarizeLeave(ym,obj){
   const groups={};
   Object.keys(obj.days).forEach(k=>{
     const x=obj.days[k];
-    const key=(x.late?'L':'')+'|'+x.m+(x.m==='all'?'':'@'+x.t+(x.m==='only'?'-'+x.t2:'')); // 臨時與準時分開成不同行
+    const key=(x.late?'L':'')+'|'+x.m+(x.k?'#'+x.k:'')+(x.m==='all'?'':'@'+x.t+((x.m==='only'||x.m==='lv')?'-'+x.t2:'')); // 臨時與準時分開成不同行
     (groups[key]=groups[key]||[]).push(+k);
   });
   const out=[];
   Object.keys(groups).forEach(key=>{
     let days=groups[key].sort((a,b)=>a-b);
-    const [mode,tRaw]=key.split('|')[1].split('@');
+    const [mk,tRaw]=key.split('|')[1].split('@'),[mode,kk]=mk.split('#');
     let label;
-    if(mode==='all')label='整天不能上';
+    if(kk){const tt=(tRaw||'').split('-');label=(LV_KN[kk]||'請假')+(mode==='lv'?' '+fmtHM(+tt[0])+'～'+fmtHM(+tt[1]):'（整天）')}
+    else if(mode==='all')label='整天不能上';
     else if(mode==='only'){const tt=tRaw.split('-');label='只能上 '+fmtHM(+tt[0])+'～'+fmtHM(+tt[1])}
     else label=mode==='after'?('只能上到 '+fmtHM(+tRaw)):(fmtHM(+tRaw)+' 之後才能上');
     const late=days.some(d=>obj.days[d].late);
@@ -5780,7 +5824,7 @@ function compressDays(days){ // 3,4,5,18,20 → 3～5、18、20
    排班人員看得到誰在什麼時候改了什麼、是不是臨時時段改的、有沒有撞到已排的班。 */
 function sameDayRule(x,y){ // late 旗標不算差異
   if(!x||!y)return false;
-  return x.m===y.m&&(x.t||0)===(y.t||0)&&(x.t2||0)===(y.t2||0);
+  return x.m===y.m&&(x.k||'')===(y.k||'')&&(x.t||0)===(y.t||0)&&(x.t2||0)===(y.t2||0);
 }
 function diffDays(a,b){
   a=a||{};b=b||{};
@@ -5879,6 +5923,7 @@ function dayClash(sid,ym,d,rule){ // 這筆異動會不會跟已排的班衝突
     if(!e||(e.t!=='shift'&&e.t!=='injury'))return false;
     if(rule.m==='all')return true;
     const w=e.t==='shift'?workView(e):e; // 部分特休：以實際上班時段判斷
+    if(rule.m==='lv')return (w.pieces||[[w.s,w.e]]).some(p=>p[0]<rule.t2&&p[1]>rule.t);
     if(rule.m==='only')return w.s<rule.t||w.e>rule.t2;
     if(rule.m==='after')return w.e>rule.t;
     if(rule.m==='before')return w.s<rule.t;
@@ -6110,11 +6155,18 @@ function lvMineHtml(ym,ce){
     '</select>';
   if(!lvWho)return h+'<div class="lv-none">先選名字，再點日曆劃假。</div>';
   if(!ce.ok)return h+'<div class="lv-none">'+esc(ce.msg)+'</div>'+lvOneHtml(ym,lvWho,true);
+  const kinds=lvKinds(lvStaffOf(lvWho));
+  if(LV_KN[lvBrush.m]&&!kinds.includes(lvBrush.m))lvBrush.m='all'; // 換成沒有這種假的人：筆刷回到整天不能上
+  const isK=!!LV_KN[lvBrush.m];
   h+='<div style="margin-top:10px"><div class="sec-label" style="margin-top:0">點日曆要填什麼</div>'+
      '<div class="lv-brush">'+
-       lvBtn('all','整天不能上')+lvBtn('only','只能上這段')+lvBtn('after','只能上到')+lvBtn('before','幾點後才能上')+lvBtn('clear','清除')+
+       lvBtn('all','整天不能上')+lvBtn('only','只能上這段')+lvBtn('after','只能上到')+lvBtn('before','幾點後才能上')+
+       kinds.map(k=>lvBtn(k,LV_KN[k])).join('')+lvBtn('clear','清除')+
      '</div>'+
      '<div class="lv-hint">'+esc(LEAVE_MODE_HINT[lvBrush.m]||'')+'</div>'+
+     (isK?'<div class="lv-kpart"><button type="button" class="lv-bt'+(lvBrush.p?'':' on')+'" data-lvkp="0">整天</button><button type="button" class="lv-bt'+(lvBrush.p?' on':'')+'" data-lvkp="1">時段</button></div>'+
+       (lvBrush.p?'<div class="lv-range"><select class="txt" id="lvBrushTime">'+timeOptions(lvBrush.t)+'</select><span>～</span>'+
+         '<select class="txt" id="lvBrushTime2">'+timeOptions(lvBrush.t2)+'</select></div>':''):'')+
      (lvBrush.m==='after'||lvBrush.m==='before'
        ? '<select class="txt" id="lvBrushTime" style="margin-bottom:6px">'+timeOptions(lvBrush.t)+'</select>'
        : '')+
@@ -6176,13 +6228,13 @@ function lvCalHtml(ym,obj,locked,sid){ // 目標月份的日曆（sid：標出�
     if(nat)cls+=' red-day';
     if(x){
       // 夥伴代碼照各自的模式配色；主管代碼把臨時劃假統一成橘色，一眼看出哪些是後來才加的
-      cls+=(x.late&&!viewerMode)?' m-late':(x.m==='all'?' m-all':x.m==='only'?' m-only':' m-part');
+      cls+=(x.late&&!viewerMode)?' m-late':x.k?' m-tk':(x.m==='all'?' m-all':x.m==='only'?' m-only':' m-part');
     }
     if(x&&x.late)cls+=' late';
     if(locked)cls+=' locked';
     h+='<div class="'+cls+'" data-lvday="'+d+'" title="'+esc(nat?nat.n:'')+'">'+d+
        (nat?'<span class="lv-nat'+(nat.mk?' mk':'')+'">'+(nat.mk?'補':'國')+'</span>':'')+
-       (x?'<span class="lv-tag">'+(x.m==='all'?'整天':x.m==='only'?(fmtDec(x.t)+'~'+fmtDec(x.t2)):(x.m==='after'?('~'+fmtHM(x.t)):(fmtHM(x.t)+'~')))+'</span>'
+       (x?'<span class="lv-tag">'+(x.k?(x.m==='lv'?(LV_KS[x.k]||'')+fmtDec(x.t)+'~'+fmtDec(x.t2):(LV_KN[x.k]||'請假')):x.m==='all'?'整天':x.m==='only'?(fmtDec(x.t)+'~'+fmtDec(x.t2)):(x.m==='after'?('~'+fmtHM(x.t)):(fmtHM(x.t)+'~')))+'</span>'
          :reds[d]?'<span class="lv-tag lv-red-tag">未在職</span>':'')+
        '</div>';
   }
@@ -6568,6 +6620,8 @@ document.getElementById('lvBody').addEventListener('input',ev=>{
 document.getElementById('lvBody').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-lvbrush]');
   if(b){lvBrush.m=b.dataset.lvbrush;renderLeaveBody();return}
+  const kp=ev.target.closest('[data-lvkp]');
+  if(kp){lvBrush.p=kp.dataset.lvkp==='1';renderLeaveBody();return}
   const wd=ev.target.closest('[data-lvwd]');
   if(wd){wd.classList.toggle('on');return}
   if(ev.target.closest('#btnLvApplyWd')){applyBrushToWeekdays();return}
@@ -6596,15 +6650,18 @@ function paintDay(d){
   if(lvRedDays(ym,lvWho)[d])return false; // 紅線日（到職前／離職後）不能劃
   if(lvBrush.m==='clear'){delete lvDraft.days[d];return}
   const late=!!lvCanEdit(lvWho).late;
-  const x={m:lvBrush.m};
-  if(lvBrush.m!=='all')x.t=lvBrush.t;
-  if(lvBrush.m==='only')x.t2=lvBrush.t2;
+  const x=LV_KN[lvBrush.m]?(lvBrush.p?{m:'lv',k:lvBrush.m,t:lvBrush.t,t2:lvBrush.t2}:{m:'all',k:lvBrush.m}):{m:lvBrush.m};
+  if(!LV_KN[lvBrush.m]){
+    if(lvBrush.m!=='all')x.t=lvBrush.t;
+    if(lvBrush.m==='only')x.t2=lvBrush.t2;
+  }
   if(late){const b=lvBaseOf(lvOriginal,d);if(!(b!==undefined&&lvSame(b,x)))x.late=1}
   lvDraft.days[d]=x;
 }
-function lvBrushValid(){ // only 模式的起訖要合理，否則等於整天不能上
-  if(lvBrush.m!=='only')return true;
-  if(lvBrush.t>=lvBrush.t2){showToast('「只能上這段」的結束時間需晚於開始時間');return false}
+function lvBrushValid(){ // only 模式的起訖要合理，否則等於整天不能上；特休、事假的時段也是
+  const k=LV_KN[lvBrush.m]&&lvBrush.p;
+  if(lvBrush.m!=='only'&&!k)return true;
+  if(lvBrush.t>=lvBrush.t2){showToast('「'+(k?LV_KN[lvBrush.m]:'只能上這段')+'」的結束時間需晚於開始時間');return false}
   return true;
 }
 function applyBrushToWeekdays(){
@@ -6632,7 +6689,7 @@ function lvWindowIssues(sid,ym,draft,orig){ // 送出前檢查可上班時段：
   const minH=L.minH==null?240:+L.minH||0,{y,m}=parseYm(ym),od=(orig&&orig.days)||{},out=[];
   Object.keys(draft.days||{}).map(Number).sort((a,b)=>a-b).forEach(d=>{
     const x=draft.days[d];
-    if(!x||x.m==='all'||lvSame(lvRule(od[d]),lvRule(x)))return; // 整天不能上、沒改的日子不檢查
+    if(!x||x.m==='all'||x.k||lvSame(lvRule(od[d]),lvRule(x)))return; // 整天不能上、特休事假、沒改的日子不檢查
     const wd=new Date(y,m-1,d).getDay();
     const ok=pres.filter(p=>!cfg().warnRules.some(r=>r.on&&(r.days||[]).includes(wd)&&(r.times||[]).includes(r.field==='end'?p[1]:p[0]))); // 這天被「時段提醒」標示的班段不算
     const P=ok.length?ok:pres;
@@ -6653,7 +6710,7 @@ function lvRestOver(sid,ym,days){ // 正職：整天不能上的天數（國定�
   const st=state.staff.find(x=>x.id===sid);if(!st||st.type!=='full')return null;
   if(!days){const o=leaveOf(ym,sid);if(!o)return null;days=o.days||{}}
   const info=monthInfo(ym),nat=(info.nat||[]).map(Number);
-  const isAll=d=>days[d]&&days[d].m==='all';
+  const isAll=d=>days[d]&&days[d].m==='all'&&!days[d].k; // 特休、事假不算月休
   const A=Object.keys(days).map(Number).filter(d=>isAll(d)&&!nat.includes(d)).length;
   const cand=nat.filter(d=>!isAll(d)); // 可抵用的國定假日：當天沒有劃整天不能上
   const E=A-info.quota;
@@ -6747,7 +6804,7 @@ function drawShort(ym){ // 人數低於門檻、或已採用抽籤的日子（�
       staff.forEach(st=>{
         const e=entryOf(st.id,d);if(e&&e.t==='redline')return; // 未在職的日子不算
         const x=leaveDayOf(st.id,y,m,d);
-        if(x&&x.m==='all')cands.push({id:st.id,late:!!x.late});else avail++; // 不是「整天不能上」就算可上班
+        if(x&&x.m==='all'){if(!x.k)cands.push({id:st.id,late:!!x.late})}else avail++; // 不是「整天不能上」就算可上班；整天特休、事假不能上，也不抽
       });
       if(rec||(th&&avail<th))out.push({d,th,avail,lack:Math.max(0,th-avail),cands,rec});
     }
@@ -6783,6 +6840,7 @@ async function drawWrite(ym,days,logAdd){ // days：{日: 紀錄 或 null（移�
   Object.keys(days).forEach(k=>{pd[k]=days[k]===null?FB.deleteField():days[k]});
   const lw=!logAdd.length?{}:(FB.arrayUnion&&old.length+logAdd.length<=100)?{log:FB.arrayUnion(...logAdd)}:{log}; // 平常加在後面（兩台同時採用不會蓋掉）；超過 100 筆才整串改寫成最近 80 筆
   try{await FB.setDoc(FB.doc(FB.db,'leaves',code),{draw:{[ym]:Object.assign({days:pd},lw)}},{merge:true})}catch(e){return false}
+  if(practice)pracDone('draw');
   const r=drawData[ym]=Object.assign({},drawData[ym]||{}),nd=Object.assign({},r.days||{}); // 雲端回來之前先更新畫面
   Object.keys(days).forEach(k=>{if(days[k]===null)delete nd[k];else nd[k]=days[k]});
   r.days=nd;r.log=log;
@@ -7371,6 +7429,7 @@ document.getElementById('btnPubGo').addEventListener('click',async()=>{
     keys.push(!sched&&allDays&&allWho&&(st.notes||!pubNotesChanged(k))?k:{k,days:[...st.days],notes:st.notes,who});
   }
   if(!keys.length){alert('請勾選要發布的月份。');return}
+  if(practice){document.getElementById('ovPublish').classList.remove('show');pracDone('pub',sched?'已預約發布':'已發布，夥伴看得到了');return} // 發布練習：不檢查未排、不發布
   if(document.querySelector('input[name="pubWhen"]:checked').value==='at'){
     const v=document.getElementById('pubAtD').value,mi=+document.getElementById('pubAtT').value,dp=v.split('-').map(Number);
     const t=v&&dp.length===3?new Date(dp[0],dp[1]-1,dp[2],0,mi).getTime():NaN;
@@ -7907,7 +7966,7 @@ function buildCaptureNode(from,to){
   const N=daysInMonth();
   tb.querySelectorAll('td[colspan]').forEach(el=>{if(+el.getAttribute('colspan')===N)el.setAttribute('colspan',to-from+1)});
   // 拿掉排班人員自己看的標記
-  ['lv-all','lv-only','lv-part','lv-late','lv-clash','lv-hol','lv-draw','lv-drawn','marked','flash','changed-mark'].forEach(c=>
+  ['lv-all','lv-only','lv-part','lv-tk','lv-late','lv-clash','lv-hol','lv-draw','lv-drawn','marked','flash','changed-mark'].forEach(c=>
     tb.querySelectorAll('.'+c).forEach(el=>el.classList.remove(c)));
   tb.querySelectorAll('.lv-cell-tag,.prev-value,.warn-row,.cov-warn,.ot-btn,.unpub-tri').forEach(el=>el.remove());
   // 左上角的輸入框換成純文字
@@ -8003,6 +8062,7 @@ document.getElementById('smName').addEventListener('keydown',ev=>{
 document.getElementById('btnSaveStaff').addEventListener('click',()=>{
   const name=document.getElementById('smName').value.trim();
   if(!name){alert('請輸入姓名');return}
+  if(practice){document.getElementById('ovStaff').classList.remove('show');pracDone(curStaffId?'staffEdit':'staffSave',curStaffId?'已儲存「'+esc(name)+'」':'已新增「'+esc(name)+'」');curStaffId=null;return}
   const type=document.querySelector('input[name=smType]:checked').value;
   const join=readJoinSelects();
   if(curStaffId){
@@ -8035,6 +8095,7 @@ document.getElementById('rsDate').addEventListener('input',syncResignHint);
 document.getElementById('rsDate').addEventListener('change',syncResignHint);
 document.getElementById('btnRemoveMonth').addEventListener('click',()=>{
   const st=state.staff.find(s=>s.id===curStaffId);if(!st)return;
+  if(practice){pracDone('staffLeave','「'+esc(st.name)+'」離職（可先填最後上班日，之後自動畫紅線）');return}
   document.getElementById('rsTitle').textContent='離職：'+st.name;
   document.getElementById('rsDate').value=st.leaveDate||'';
   document.getElementById('btnRsCancelPlan').style.display=st.leaveDate?'':'none';
@@ -8097,6 +8158,7 @@ function resignNow(st){ // 沒填日期：從目前這個月起直接離職（�
   return true;
 }
 document.getElementById('btnDelStaff').addEventListener('click',()=>{
+  if(practice){pracDone('staffDel','刪除（只用於輸入錯誤，所有月份的班一併刪除）');return}
   const st=state.staff.find(s=>s.id===curStaffId);
   if(!confirm('刪除 '+st.name+'？\n所有月份的排班紀錄將一併刪除，無法復原。\n若為離職，請改用「離職」以保留歷史班表。'))return;
   permanentlyDeleteStaff(curStaffId);renderSheet();
@@ -8211,9 +8273,9 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151217.035';
+const APP_VERSION='4.1151217.036';
 const CHANGELOG=[
-  {v:'2026.12.17',ver:'4.1151217.035',add:[
+  {v:'2026.12.17',ver:'4.1151217.036',add:[
     ['新增推播通知：「⋯ 更多 → 通知」開啟後，App 沒打開也收得到。可各自選擇要收班表發布、換班、劃假開放、個別開放劃假、劃假截止提醒（截止前幾小時可自己選）、補位抽籤結果。iPhone 要從主畫面的圖示打開才能開啟。'],
     ['點通知會直接打開相關的畫面（班表、換班、劃假）；劃假截止提醒如果已經送出劃假，就只打開班表。'],
     ['申請帳號後，等待審核畫面可按「審核結果通知我」，主管通過或退回時會收到通知；iPhone 用 Safari 開的會出現「怎麼加入主畫面」。'],
@@ -8222,6 +8284,13 @@ const CHANGELOG=[
     ['主管代碼的「⋯ 更多 → 📣 公告」可推播一句話給全員；沒開通知的人打開 App 時跳出一次，夥伴的 🔔 也列出。',1],
     ['主管通知新增「夥伴劃假」「主管劃假」（有人新增、修改或取消劃假時，寫出改了哪幾天）與「劃假截止摘要」（送出人數、未送出的人、可上班人數不足的天數）。',1],
     ['新增「🔔 通知教學」：更新後正在使用的裝置播放一次，新裝置包含在完整新手教學裡；也可從「？」重看。'],
+    ['劃假多了「特休」「事假」（特休：正職、計時；事假：正職），可選整天或時段，不算進月休天數；主管在班表上看得到，由主管排進班表。'],
+    ['完整新手教學改成打開各畫面預覽，只看不用操作；想實際操作，可於「？」的「練習操作」。'],
+    ['「？」新增練習操作：換班／代班、加班時數；練習中不會送出或儲存。'],
+    ['主管的練習操作另有＋人員、發布、帳號審核、補位抽籤（用示範資料，結束後換回原本的畫面）。',1],
+  ],fix:[
+    ['新手教學的說明文字較長時，手機上可以往下滑動查看（原本一滑就跳回最上面）。'],
+    ['換班教學與新手教學的「🔔 通知」說明，補上推播通知。'],
   ]},
   {v:'2026.12.15',ver:'4.1151215.033',add:[
     ['劃假的開始、截止、候補截止，以及個別開放的截止，可以設定到幾點幾分（每 30 分鐘一格）；沒設時間的照舊（截止包含當天）。App 開著時，時間到了自動開放或截止，不用重新開啟。',1],
@@ -8743,7 +8812,7 @@ function tourCell(){ // 挑一格有排班的來講解：優先今天那一欄�
 function tourLvCell(){ // 畫面上看得到的一格劃假（優先撞到的、再來候補）
   const wrap=document.querySelector('.sheet-wrap');if(!wrap)return null;
   const ok=td=>tourInView(td);
-  for(const c of ['lv-clash','lv-late','lv-all','lv-only','lv-part']){
+  for(const c of ['lv-clash','lv-late','lv-all','lv-only','lv-part','lv-tk']){
     const td=[...document.querySelectorAll('#sheet td.day-cell.'+c)].find(ok);if(td)return td;
   }
   return null;
@@ -8754,6 +8823,8 @@ const LV_DEMO_KINDS=[ // 班表上的劃假（主管才看得到）
   {c:'lv-all', h:'<span class="lv-cell-tag">假</span>',ic:'<i class="lgc sw-all">假</i>',nm:'整天不能上'},
   {c:'lv-only',h:'<span class="lv-cell-tag">限</span>',ic:'<i class="lgc sw-only">限</i>',nm:'只能上這段'},
   {c:'lv-part',h:'<span class="lv-cell-tag">~18</span>',ic:'<i class="lgc sw-part">~18</i>',nm:'只能上到 18:00'},
+  {c:'lv-tk',h:'<span class="lv-cell-tag">特</span>',ic:'<i class="lgc sw-tk">特</i>',nm:'特休（整天）'},
+  {c:'lv-tk',h:'<span class="lv-cell-tag tk-r">事<small>13-17</small></span>',ic:'<i class="lgc sw-tk">事</i>',nm:'事假 13:00～17:00'},
   {c:'lv-late',h:'<span class="lv-cell-tag">假</span>',ic:'<i class="lgc sw-late">假</i>',nm:'臨時（候補）'},
   {c:'lv-late',h:'<span class="lv-cell-tag">取消</span>',ic:'<i class="lgc sw-late">取消</i>',nm:'截止後取消'},
   {c:'filled lv-clash',h:'<span class="t-s">9</span><span class="t-e">18</span><span class="lv-cell-tag bad">!</span>',ic:'<i class="lgc sw-clash" '+R+'>!</i>',nm:'班與劃假衝突'},
@@ -8830,6 +8901,134 @@ function tourStaffWith(fn){ // 示範時只在畫出視窗的當下換成示範�
   const real=state;state=blankDemoState();
   try{return fn()}finally{state=real}
 }
+/* ────────── 「？」的練習操作 ──────────
+   practice：{role, done:{}, real:真正的 state（練習時換成複本）, lvHold:用示範的劃假資料, acct:{list,ready} 真正的帳號清單}
+   練習中：雲端一律不寫（FB 的 setDoc／deleteDoc／runTransaction 不送出）、不存本機、不自動存檔；
+   送出類的按鈕只模擬（pracDone），結束時把資料與畫面換回來，重新監聽雲端。 */
+var practice=null; // var：存檔等函式在宣告之前就可能被呼叫
+const PRAC_ROLES=['pStaff','pSwap','pOt','pPub','pAcct','pDraw'];
+const PRAC_OV=['ovSwap','ovStaff','ovStaffList','ovResign','ovOT','ovPublish','ovAcctAdmin','ovDraw','ovLeave','ovNotice','ovSwNt','ovCell'];
+function pracDone(key,msg){
+  if(!practice)return false;
+  practice.done[key]=1;
+  if(msg)showToast('<div class="ts-h">練習：'+msg+'</div><div class="ts-n">練習中不會真的送出或儲存。</div>',2600,true);
+  setTimeout(tourSchedule,60);
+  return true;
+}
+function pracHas(...ks){return !!practice&&ks.some(k=>practice.done[k])}
+function pracStart(role,o){
+  if(practice)pracEnd();
+  o=o||{};
+  practice={role,done:{}};
+  tourHoldSave=true;clearTimeout(saveTimer);
+  if(o.sand){practice.real=state;state=JSON.parse(JSON.stringify(state))}
+  if(o.lvHold)practice.lvHold=1;
+  if(o.acct)practice.acct={list:acctList,ready:acctListReady};
+}
+function pracEnd(){
+  if(!practice)return;
+  const p=practice;practice=null;
+  tourHoldSave=!!tourSchedDemo;
+  PRAC_OV.forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('show','in-tour')});
+  if(p.real)state=p.real;
+  if(p.ot&&otDemo)otDemoOff();
+  if(p.acct){acctList=p.acct.list;acctListReady=p.acct.ready;if(p.acct.dirty){acctListVc='';acctWatchList()}}
+  swForm={a:null,pick:null,kind:'cover',b:null,opt:null,msg:''};swTab='new';swFocus=null;drawPv=null;curStaffId=null;
+  if(p.lvHold||p.done.swSend)watchLeave(); // 換回真正的劃假、換班資料（練習送出的紀錄只在畫面上）
+  renderAll();updateLeaveBadge();
+}
+function pracDemoState(){ // 補位抽籤練習：示範的人員、下個月的劃假已截止
+  const d=new Date(),y0=d.getFullYear(),m0=d.getMonth()+1,y=m0===12?y0+1:y0,m=m0===12?1:m0+1,ym=ymOf(y,m);
+  const ids=['p1','p2','p3','p4','p5'],nm=['Rich','Amanda','Jason','Simon','Kelly'],ty=['full','full','full','part','part'];
+  const st=JSON.parse(JSON.stringify(state));
+  st.staff=ids.map((id,i)=>({id,name:nm[i],type:ty[i]}));
+  st.months=Object.assign({},st.months,{[y+'-'+m]:{sched:{},notes:[],dayOv:{},roster:ids,dayNames:{}}});
+  const yd=new Date(Date.now()-864e5),ymd=yd.getFullYear()+'-'+String(yd.getMonth()+1).padStart(2,'0')+'-'+String(yd.getDate()).padStart(2,'0');
+  st.config=Object.assign({},st.config,{leave:Object.assign({},(st.config||{}).leave||{},{on:true,ym,from:ymd,to:ymd,toT:1439,lateOn:false,solo:[],draw:true,drawWk:3,drawHd:4})});
+  st.y=y;st.m=m;
+  const N=new Date(y,m,0).getDate(),days=i=>{const o={};for(let dd=1;dd<=N;dd++){const w=new Date(y,m-1,dd).getDay();if((i===0&&(w===6||w===0))||(i===1&&(w===6||w===2))||(i===2&&w===0&&dd<15)||(i===3&&w===6&&dd>10))o[dd]={m:'all'}}return o};
+  const lv={[ym]:{}};
+  ids.forEach((id,i)=>{if(i<4)lv[ym][id]={name:nm[i],json:JSON.stringify({days:days(i),note:'',log:[]}),at:Date.now()}});
+  return {st,lv,ym};
+}
+function pracAcct(a,m){ // 帳號審核練習：示範帳號在畫面上變化
+  if(a==='invite'){pracDone('acctInv','已複製邀請連結（練習）');return}
+  if(!m)return;
+  const L=acctList;
+  if(a==='ok'){m.status='active';if(m.roleReq==='mgr')m.role='mgr';delete m.roleReq;pracDone('acctOk','已啟用「'+esc(m.sname)+'」'+(m.role==='mgr'?'，身分是主管':''))}
+  else if(a==='no'){acctList=L.filter(x=>x!==m);pracDone('acctNo','已退回「'+esc(m.sname)+'」（實際可填退回理由）')}
+  else if(a==='mgrok'){m.role='mgr';delete m.roleReq;pracDone('acctRole','「'+esc(m.sname)+'」成為主管')}
+  else if(a==='mgrno'){delete m.roleReq;pracDone('acctRole','已婉拒')}
+  else if(a==='role'){m.role=m.role==='mgr'?'staff':'mgr';pracDone('acctRole','「'+esc(m.sname)+'」設為'+(m.role==='mgr'?'主管':'夥伴'))}
+  else if(a==='off'){m.status='disabled';m.reason='主管停用';pracDone('acctOff','已停用「'+esc(m.sname)+'」')}
+  else if(a==='on'){m.status='active';pracDone('acctOff','已重新啟用')}
+  else if(a==='del'){acctList=L.filter(x=>x!==m);pracDone('acctOff','已刪除')}
+  renderAcctAdmin();
+}
+function pracBegin(r){ // 「？」的練習：準備好畫面再開始教學
+  const has=()=>!!document.getElementById('tour'),go=()=>setTimeout(()=>{if(!has())startTour(r)},350);
+  document.querySelectorAll('.overlay.show').forEach(o=>{if(!o.classList.contains('gate'))o.classList.remove('show')});
+  if(r==='pStaff'){if(editMode)document.getElementById('btnEdit').click();pracStart(r,{sand:true});renderAll();go();return}
+  if(r==='pSwap'){pracStart(r);go();return}
+  if(r==='pOt'){pracStart(r);practice.ot=1;otDemoOn('ot');go();return}
+  if(r==='pPub'){
+    if(editMode)document.getElementById('btnEdit').click();
+    pracStart(r,{sand:true});
+    if(!pvPubOk()){ // 沒有要發布的內容：在複本改一格，讓發布有東西可選
+      const k=ymOf(state.y,state.m),md=monthData(),ros=md.roster||state.staff.map(x=>x.id),sid=ros[0];
+      if(sid){if(!md.sched[sid])md.sched[sid]={};const d=Math.min(new Date().getDate()+1,daysInMonth()),e=md.sched[sid][d];
+        md.sched[sid][d]=(e&&e.t==='shift'&&e.s===600)?{t:'shift',s:660,e:1140}:{t:'shift',s:600,e:1080}}
+      renderAll();
+    }
+    go();return;
+  }
+  if(r==='pAcct'){
+    pracStart(r,{acct:true});
+    const t=Date.now();
+    acctList=[{uid:'pd1',sname:'Kelly',email:'kelly@example.com',status:'pending',role:'staff',at:t-36e5},
+      {uid:'pd2',sname:'Jason',email:'jason@example.com',status:'pending',role:'staff',roleReq:'mgr',at:t-72e5},
+      {uid:'pd3',sname:'Amanda',email:'amanda@example.com',status:'active',role:'staff',seen:t-864e5},
+      {uid:'pd4',sname:'Simon',email:'simon@example.com',status:'active',role:'staff',seen:t-3*864e5}];
+    acctListReady=true;renderAcctAdmin();document.getElementById('ovAcctAdmin').classList.add('show');go();return;
+  }
+  if(r==='pDraw'){
+    if(editMode)document.getElementById('btnEdit').click();
+    pracStart(r,{sand:true,lvHold:true});
+    const D=pracDemoState();state=D.st;leaveData=D.lv;drawData={};drawPv=null;
+    renderAll();go();return;
+  }
+}
+/* 完整新手教學的預覽：打開真的畫面，只看不操作（暗幕擋住，點不到）；離開那一步就關掉。實際操作改到「？」的練習 */
+function pvShut(...ids){ids.forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('show')})}
+function pvCell(){ // 排班視窗：挑畫面上看得到的一格；沒有人員時用示範班表
+  if(document.getElementById('ovCell').classList.contains('show'))return;
+  const c=[...document.querySelectorAll('#sheet td.day-cell[data-sid]')].find(td=>tourInView(td));
+  if(c){openCell(c.dataset.sid,+c.dataset.day);return}
+  tourStaffWith(()=>{const st=monthStaff()[0];if(st)openCell(st.id,1)});
+}
+function pvPubOk(){return pubEnabled()&&(pubPending().length>0||Object.values(state.months).some(m=>m&&m.pubPlan))}
+function pvLeaveDemo(){ // 夥伴的劃假畫面：練習用的名字，先畫好幾種劃法
+  if(lvIsDemo()&&lvWho)return;
+  openLeave(true);
+  const ym=leaveWindow().L.ym,{y,m}=parseYm(ym),N=new Date(y,m,0).getDate();
+  const wds=(w,n)=>{const a=[];for(let d=1;d<=N&&a.length<n;d++)if(new Date(y,m-1,d).getDay()===w)a.push(d);return a};
+  const days={};
+  wds(2,2).forEach(d=>days[d]={m:'all'});
+  wds(4,1).forEach(d=>days[d]={m:'only',t:600,t2:1020});
+  wds(5,1).forEach(d=>days[d]={m:'after',t:1080});
+  wds(1,1).forEach(d=>days[d]={m:'all',k:'annual'});
+  wds(3,1).forEach(d=>days[d]={m:'lv',k:'personal',t:780,t2:1020});
+  lvWho=LV_DEMO_STAFF[1].id;lvDraft={days,note:''};lvOriginal={days:{},note:''};
+  renderLeaveBody();
+}
+function pvLeaveShut(){pvShut('ovLeave');lvDemo=false;lvWho=null;lvDraft=null;lvOriginal=null}
+function pvSwap(tab){ // 換班畫面：夥伴「申請」「申請紀錄」，主管「幫夥伴登記」
+  swTab=tab||'new';
+  if(!document.getElementById('ovSwap').classList.contains('show'))openSwap();
+  else renderSwap();
+  if(swTab!==(tab||'new')){swTab=tab||'new';renderSwap()}
+}
+function pvSwapOk(){return !!(FB&&storeCode&&normSwapCfg((state.config||{}).swap).on&&(viewerMode||!editMode))}
 function tourHM(t){const v=parseFloat(t);if(isNaN(v))return t;const h=Math.floor(v),m=Math.round((v-h)*60);return h+':'+String(m).padStart(2,'0')}
 /* 加班時數的示範：10 月、正職滿班（月休剛好休滿），兩個國定假日都出勤、兩天上到 20:00、連續出勤 7 天。
    只在畫面上換成示範班表，資料（state）不動：每次要用示範資料計算或畫表時，才暫時換過去、算完立刻換回來 */
@@ -8919,7 +9118,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     const lab=id=>{const e=$('#'+id);return e?e.closest('label'):null};
     const shown=a=>a.map(tourShown).filter(Boolean);
     return [
-      {el:()=>tourShown($('#ovLeaveCfg .m-title')),h:'開放劃假教學',
+      {el:()=>tourShown($('#ovLeaveCfg .m-title')),h:'開放劃假練習',
         b:'每月開放劃假前於此設定。以下逐項介紹，約 1 分鐘。<br>教學中按「儲存」不會實際變更設定。'},
       {el:()=>tourShown(lab('lcOn')),act:1,need:on,auto:1,h:'① 開放夥伴劃假',
         b:()=>on()?'已勾選，下方顯示各項設定。':'<b>勾選</b>後，下方才會顯示設定項目；勾選後自動進入下一步。'},
@@ -8963,7 +9162,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     const dayTh=()=>$('#sheet thead tr:nth-child(2) th[data-day="'+today+'"]')||$('#sheet thead tr:nth-child(2) th[data-day]');
     const demoNote=()=>tourSchedDemo?'目前班表尚無人員，以下以<b>示範班表</b>（Rich、Amanda）練習；':'';
     return [
-      {enter:()=>{closeCell();tourPickKey=null},el:()=>tourShown($('#btnEdit')),h:'排班教學',b:()=>'目前為<b>排班中</b>（已解鎖），點選格子即可排班。<br>'+demoNote()+
+      {enter:()=>{closeCell();tourPickKey=null},el:()=>tourShown($('#btnEdit')),h:'排班練習',b:()=>'目前為<b>排班中</b>（已解鎖），點選格子即可排班。<br>'+demoNote()+
         '以下實際操作一次：一般班別、排休、特休等假別，約 2 分鐘。<br>教學中排入的內容不會儲存，結束後自動還原。'},
       {enter:closeCell,el:()=>cellOpen()?null:tourShown(pick()),act:1,need:cellOpen,auto:1,h:'① 點選格子',
         b:'點選格子即開啟該員當日的排班視窗。<br>請點選圈起處的格子。'},
@@ -9009,7 +9208,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     const who=()=>{const st=lvStaffOf(lvWho);return st?esc(st.name):''};
     const demo=()=>lvIsDemo();
     return [
-      {el:()=>tourShown($('#lvSub')),h:'劃假教學',b:()=>demo()
+      {el:()=>tourShown($('#lvSub')),h:'劃假練習',b:()=>demo()
         ?(viewerMode?'此為<b>練習畫面</b>':'此為夥伴劃假畫面的<b>練習版</b>')+'，劃假內容不會送出或儲存。以下依序操作一次，約 1 分鐘。'
         :'以下依序操作一次，約 1 分鐘。<br>上方顯示開放劃假的月份與截止時間。'},
       {el:()=>tourShown($('#lvWhoSel')),act:1,need:()=>!!lvWho,auto:1,h:'① 選擇姓名',
@@ -9018,10 +9217,10 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
           :(lvWho?'已選擇：<b>'+who()+'</b>。<br>請確認為本人姓名，劃假內容會記在此人名下。':'選擇本人姓名，選擇後自動進入下一步。')},
       {el:()=>tourShown(brush()),act:1,h:'② 選擇劃假方式',
         b:'<b>整天不能上</b>：當天不排班。<br><b>只能上這段</b>：僅指定時段可排，例如 10:00～17:00。<br><b>只能上到</b>：指定時間以前可排，例如 15:00 前。<br>'+
-          '<b>幾點後才能上</b>：指定時間以後可排，例如 15:00 後。<br><b>清除</b>：取消已劃的日期。<br>需要時間的方式，下方會出現時間選單。此區可直接點選試用。'},
+          '<b>幾點後才能上</b>：指定時間以後可排，例如 15:00 後。<br>'+(lvKinds(lvStaffOf(lvWho)).length?'<b>'+lvKinds(lvStaffOf(lvWho)).map(k=>LV_KN[k]).join('、')+'</b>：請假，可選整天或時段；不算進月休天數。<br>':'')+'<b>清除</b>：取消已劃的日期。<br>需要時間的方式，下方會出現時間選單。此區可直接點選試用。'},
       {el:()=>tourShown($('#lvBody .lv-cal')),act:1,h:'③ 點選日期',
         b:()=>'點選日期即套用②選擇的方式，可直接點選試用。<br>'+
-          '<i class="lgc sw-all"></i>整天不能上　<i class="lgc sw-only"></i>只能上這段　<i class="lgc sw-part"></i>之前／之後<br>'+
+          '<i class="lgc sw-all"></i>整天不能上　<i class="lgc sw-only"></i>只能上這段　<i class="lgc sw-part"></i>之前／之後　<i class="lgc sw-tk"></i>特休、事假<br>'+
           '劃錯時選「清除」後再點該日。日期上的「國」為國定假日。<br>標示「未在職」的日子（到職前／離職後）無法劃假。<br>正職：日曆上方顯示月休與已劃天數；超過月休時，多出的天數以國定假日抵用，當天需排班。'+
           (lvCanEdit().late?'<br>目前已過截止時間，劃的日期標示「臨」並列為候補。':'')},
       {el:()=>tourShown($('#lvWdRow')),act:1,h:'④ 依星期套用',
@@ -9036,22 +9235,109 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     const S=normSwapCfg((state.config||{}).swap),ver=acctVerify();
     if(viewerMode)return [
       {h:'換班、代班',b:(tourSwapAuto?'此次更新換班、代班功能：':'')+'可於 App 申請由其他夥伴代班，或與其他夥伴互換班別。以下簡單介紹，約 30 秒。'+(S.on?'':'<br><b>目前此班表尚未開放換班。</b>')},
-      {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'於此申請：<br>① 選擇自己要換出的班<br>② 選擇<b>代班</b>（由對方上這一班，自己改為排休）或<b>換班</b>（雙方互換彼此的班）<br>③ 選擇對象<br>④ 確認內容，可留言，按「送出」。<br>'+
+      {enter:()=>{if(pvSwapOk())pvSwap('new')},leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap.show .modal'))||tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'於此申請：<br>① 選擇自己要換出的班<br>② 選擇<b>代班</b>（由對方上這一班，自己改為排休）或<b>換班</b>（雙方互換彼此的班）<br>③ 選擇對象<br>④ 確認內容，可留言，按「送出」。<br>'+
         swFlowText(S)+(ver?'':'<br>申請時選擇自己的名字。')+'<br>也可以直接在班表上<b>長按自己的班</b>，帶到申請並選好這一班。'},
-      {el:()=>tourShown($('#btnSwap')),h:'申請紀錄',b:()=>'「🔁 換班」的<b>「申請紀錄」</b>列出跟自己有關的申請與進度，可撤回自己的申請。'+
-        (S.peer?'<br>有人申請由你代班、或與你換班時，於此<b>同意或婉拒</b>。':'')+'<br>申請中的班，班表上標示「換」。<br>送出、同意等動作後，可用 <b>LINE</b> 傳送通知給對方與主管。'},
+      {enter:()=>{if(pvSwapOk())pvSwap('list')},leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap.show .modal'))||tourShown($('#btnSwap')),h:'申請紀錄',b:()=>'「🔁 換班」的<b>「申請紀錄」</b>列出跟自己有關的申請與進度，可撤回自己的申請。'+
+        (S.peer?'<br>有人申請由你代班、或與你換班時，於此<b>同意或婉拒</b>。':'')+'<br>申請中的班，班表上標示「換」。<br>對方與主管開了推播通知的話，送出、同意等動作後會自動收到；也可用 <b>LINE</b> 傳送通知。'},
       ...(ver?[{el:()=>tourShown($('#btnMore')),h:'帳號登入',b:()=>'此班表使用帳號：換班需先於「⋯」→<b>「帳號登入」</b>登入，選擇自己的名字，經主管啟用後即可申請，名字自動帶入。'+(acctState()==='active'?'<br>這台裝置已登入。':'')}]:[]),
-      {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:'跟自己有關的換班申請也列於 🔔'+(S.peer?'；需要你回覆時出現'+RED('紅點'):'')+'。'},
+      {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:'跟自己有關的換班申請也列於 🔔'+(S.peer?'；需要你回覆時出現'+RED('紅點'):'')+'。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'有人找你換班、對方回覆、主管核准或退回的通知。'},
       {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」，也可從「🔁 換班教學」重看。<br>換班教學到此結束。'}
     ];
     return [
       {h:'換班、代班',b:(tourSwapAuto?'此次更新換班、代班功能：':'')+'夥伴可於 App 申請由其他夥伴代班，或與其他夥伴互換班別；依設定經對方同意、主管核准後，寫入班表並發布。以下簡單介紹，約 30 秒。'},
       {el:()=>tourShown($('#btnMore')),h:'後台設定「換班」',b:()=>'於「⋯」→「後台設定」→<b>「換班」</b>設定：開放換班、需要對方同意、需要主管核准，可分別勾選。<br>'+
         (S.on?'目前：已開放。'+swFlowText(S):'目前：尚未開放。開放後，夥伴代碼的工具列出現「🔁 換班」。')},
-      {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'主管也可使用：<br><b>幫夥伴登記</b>：夥伴已談好的換班，選擇人員與班，確認規則提醒後直接寫入班表並發布，雙方的 🔔 收到通知。'+(S.on?'<br><b>我要換班</b>：以自己綁定的名字申請，不需主管核准。':'')},
-      {el:()=>tourShown($('#btnNotice')),h:'🔔 審核',b:'需要主管核准的換班申請列於 🔔，點選後查看規則提醒，再<b>核准</b>或<b>退回</b>（可填理由）。<br>核准後只更新並發布換班的那幾格，其他未發布的修改不受影響。<br>核准或退回後，可用 <b>LINE</b> 傳送通知給雙方。'},
+      {enter:()=>{if(pvSwapOk())pvSwap('new')},leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap.show .modal'))||tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'主管也可使用：<br><b>幫夥伴登記</b>：夥伴已談好的換班，選擇人員與班，確認規則提醒後直接寫入班表並發布，雙方的 🔔 收到通知。'+(S.on?'<br><b>我要換班</b>：以自己綁定的名字申請，不需主管核准。':'')},
+      {enter:()=>{if(!viewerMode&&storeCode)openNotice()},leave:()=>pvShut('ovNotice'),el:()=>tourShown($('#ovNotice.show .modal'))||tourShown($('#btnNotice')),h:'🔔 審核',b:'需要主管核准的換班申請列於 🔔，點選後查看規則提醒，再<b>核准</b>或<b>退回</b>（可填理由）。<br>核准後只更新並發布換班的那幾格，其他未發布的修改不受影響。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'待核准的通知；核准或退回後，雙方有開推播的會自動收到，也可用 <b>LINE</b> 傳送。'},
       {el:()=>tourShown($('.sheet-wrap')),h:'班表上的標示',b:'申請中的班，班表上標示「換」。<br>不需主管核准的換班，成立後於主管的 App 開啟時自動寫入班表並發布。<br>申請後那幾格的班表有異動，申請即失效，不會寫入。'},
       {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」，也可從「🔁 換班教學」重看。<br>換班教學到此結束。'}
+    ];
+  }
+  if(role==='pStaff'){ // ＋人員練習
+    const ov=id=>document.getElementById(id).classList.contains('show');
+    const list=()=>{if(!ov('ovStaffList')){renderStaffList();document.getElementById('ovStaffList').classList.add('show')}};
+    return [
+      {h:'＋ 人員練習',b:'以下實際操作一次：新增人員、編輯、離職。<br>練習中<b>不會儲存</b>，結束後自動還原。'},
+      {enter:()=>{pvShut('ovStaff');list()},el:()=>tourShown($('#btnAddNewStaff')),act:1,need:()=>ov('ovStaff'),auto:1,h:'① 新增人員',b:'「＋ 人員」開啟人員清單。<br>請按<b>「＋ 新增人員」</b>。'},
+      {enter:()=>{if(!ov('ovStaff')){list();openStaff(null)}},el:()=>tourShown($('#ovStaff .modal')),act:1,need:()=>pracHas('staffSave'),auto:1,h:'② 填寫並儲存',
+        b:'輸入<b>姓名</b>，選擇<b>正職／計時／支援</b>（影響可選的班別與月休）；到職年月為選填。<br>填好後按<b>「儲存」</b>。'},
+      {enter:()=>{pvShut('ovStaff');list()},el:()=>{const r=$('#staffListBody [data-sid],#staffListBody .staff-item,#staffListBody button');return r?tourShown(r):null},opt:1,act:1,need:()=>ov('ovStaff')&&!!curStaffId,auto:1,h:'③ 編輯人員',
+        b:'點選清單中的<b>姓名</b>開啟編輯。<br>右側開關決定該員<b>本月是否排班</b>（請長假、留停時關閉）。'},
+      {enter:()=>{if(!ov('ovStaff')){list();const st=monthStaff()[0];if(st)openStaff(st.id)}},el:()=>[tourShown($('#btnMoveUp')),tourShown($('#btnMoveDown')),tourShown($('#btnRemoveMonth')),tourShown($('#btnDelStaff'))].filter(Boolean),act:1,
+        need:()=>pracHas('staffLeave','staffDel'),auto:1,h:'④ 離職、刪除',
+        b:'<b>上移／下移</b>：調整班表上的順序。<br><b>離職</b>：可先填最後上班日，之後自動畫紅線，次月起移出，可於「離職人員」復原。<br><b>刪除</b>：只用於輸入錯誤，所有月份的班一併刪除。<br>請按「離職」或「刪除」試試。'},
+      {enter:()=>pvShut('ovStaff','ovStaffList'),h:'練習結束',b:'剛才的新增、離職都<b>沒有儲存</b>。<br>實際新增人員後，記得解鎖排班把他排進班表。'}
+    ];
+  }
+  if(role==='pSwap'){ // 換班／代班練習
+    const S=normSwapCfg((state.config||{}).swap),ok=!!(FB&&storeCode),ov=()=>document.getElementById('ovSwap').classList.contains('show');
+    const open=t=>{if(editMode&&!viewerMode)return;if(!ov()){swTab=t;openSwap();if(swTab!==t){swTab=t;renderSwap()}}else if(swTab!==t){swTab=t;renderSwap()}};
+    const box=sel=>{const e=$('#ovSwap '+sel);return e?tourShown(e.closest('.swp-sec')||e.parentElement):null};
+    if(!ok||(viewerMode&&!S.on))return [{h:'換班／代班練習',b:!ok?'連上雲端（有代碼）後才能練習換班。':'目前此班表<b>尚未開放換班</b>，開放後才能練習。'}];
+    if(viewerMode&&!swMe())return [{h:'換班／代班練習',b:acctVerify()?'換班要先於「⋯」→「帳號登入」登入、經主管啟用，才能練習。':'先在「🔁 換班」選擇自己的名字，再回來練習。'}];
+    const mgr=!viewerMode;
+    return [
+      {h:'換班／代班練習',b:(mgr?'以「幫夥伴登記」實際操作一次：選人員、要換出的班、代班或換班、對象，再登記。':'實際操作一次申請：選擇要換出的班、代班或換班、對象，再送出。')+'<br>練習中<b>不會送出</b>，也不會改到班表。'},
+      ...(mgr?[{enter:()=>{swMode='proxy';open('new');renderSwap()},el:()=>box('[data-swa]'),act:1,need:()=>!!swForm.a,auto:1,h:'① 換出班的人員',b:'選擇要把班換出去的人。'}]:[]),
+      {enter:()=>open('new'),el:()=>box('[data-swpick]'),act:1,need:()=>!!swForm.pick,auto:1,h:(mgr?'②':'①')+' 要換出的班',b:'選擇要換出的那一班。只列已發布、還沒開始的班。'},
+      {enter:()=>open('new'),el:()=>{const a=box('[data-swkind]'),b=box('[data-swb]');return [a,b].filter(Boolean)},act:1,need:()=>swComplete(),auto:1,h:(mgr?'③':'②')+' 代班或換班、對象',
+        b:'<b>代班</b>：對方上這一班，自己改為排休。<br><b>換班</b>：雙方互換彼此的班，還要選對方的哪一班。<br>選擇對象；灰色的是當天已有班、不能代班的人。'},
+      {enter:()=>open('new'),el:()=>tourShown($('#btnSwapSend')),act:1,need:()=>pracHas('swSend'),auto:1,h:(mgr?'④ 登記':'③ 送出'),
+        b:mgr?'確認規則提醒後按<b>「寫入並發布」</b>（我要換班時是「送出」）：實際會直接寫入班表並發布，雙方收到通知。':'可留言給對方，按<b>「送出申請」</b>。'+(S.peer?'對方在 App 中同意':'')+(S.mgr?(S.peer?'、':'')+'主管核准':'')+'後寫入班表。'},
+      ...(mgr?[]:[{enter:()=>open('list'),el:()=>ov()?tourShown($('#ovSwap .modal')):null,act:1,h:'④ 申請紀錄',b:'剛送出的申請列在「申請紀錄」（練習的只在這個畫面上）。<br>可撤回自己的申請；有人找你換班時，在這裡<b>同意或婉拒</b>。'}]),
+      {enter:()=>pvShut('ovSwap','ovSwNt'),h:'練習結束',b:'剛才的'+(mgr?'登記':'申請')+'<b>沒有送出</b>。<br>實際送出後，也可以用 LINE 傳送通知給對方與主管。'}
+    ];
+  }
+  if(role==='pOt'){ // 加班時數練習：示範班表（10 月一人）
+    const ov=()=>document.getElementById('ovOT').classList.contains('show');
+    const grp=i=>{const g=document.querySelectorAll('#otBody .ot-group')[i];return g?tourShown(g):null};
+    return [
+      {h:'加班時數練習',b:'以<b>示範班表</b>（10 月）練習查看加班時數。<br>練習結束後換回原本的班表。'},
+      {enter:()=>{if(!otDemo)otDemoOn('ot');document.getElementById('ovOT').classList.remove('show')},el:()=>{const b=[...document.querySelectorAll('#sheet .ot-btn')].map(tourShown).filter(Boolean);return b[0]||null},act:1,need:ov,auto:1,
+        h:'① 點選 ⋯',b:'點選姓名旁的 <b>⋯</b>，開啟這個人本月的加班時數。'},
+      {enter:()=>{if(!ov()){const b=$('#sheet .ot-btn');if(b)b.click()}},el:()=>grp(0),act:1,h:'② 月總工時制',b:'正職：<b>實際總工時 － 應上時數</b>；特休、公差、職災算進已上時數。<br>不足時以黃色顯示。'},
+      {enter:()=>{if(!ov()){const b=$('#sheet .ot-btn');if(b)b.click()}},el:()=>grp(1),act:1,h:'③ 逐日級距',b:'依國定假日出勤、月休不足、單日超過 8 小時、連續出勤，逐日計算加班。'},
+      {enter:()=>{if(!ov()){const b=$('#sheet .ot-btn');if(b)b.click()}},el:()=>{const t=$('#otBody [data-ots="detail"]');return t?tourShown(t):grp(1)},act:1,need:()=>!ov(),auto:1,h:'④ 逐日明細',
+        b:'每天的時長、扣休、實際工時，方便跟人資系統對帳。<br>點選<b>日期</b>跳到班表上那一天，請點一個試試。'},
+      {el:()=>tourShown($('.sheet-wrap')),h:'練習結束',b:'剛才跳到的日子在班表上標示出來。<br>實際的加班時數，點自己班表上姓名旁的 ⋯ 查看；結束後換回原本的班表。'}
+    ];
+  }
+  if(role==='pPub'){ // 發布練習：在班表複本上
+    const ov=()=>document.getElementById('ovPublish').classList.contains('show');
+    return [
+      {h:'發布練習',b:'以目前班表的<b>複本</b>練習發布：選擇範圍、立即或預約。<br>練習中<b>不會真的發布</b>，夥伴看不到。'},
+      {enter:()=>pvShut('ovPublish'),el:()=>tourShown($('#pubBar [data-pubgo]'))||tourShown($('#pubBar')),act:1,need:ov,auto:1,h:'① 發布',b:'班表上方顯示目前狀態；有修改還沒發布時出現<b>「發布」</b>按鈕。<br>請按「發布」。'},
+      {enter:()=>{if(!ov()&&pvPubOk())openPublish()},el:()=>tourShown($('#pubList')),act:1,h:'② 選擇範圍',b:'勾選月份；<b>全部發布</b>，或<b>選擇日期與人員</b>只發布一部分（例如只發布新人的班）。<br>此區可直接點選試用。'},
+      {enter:()=>{if(!ov()&&pvPubOk())openPublish()},el:()=>tourShown($('#ovPublish .pub-when')),act:1,h:'③ 立即或預約',b:'<b>立即發布</b>，或選<b>指定時間</b>預約；預約到點自動發布當時最新的內容。<br>下方「傳送通知到夥伴代碼」決定夥伴是否收到通知。'},
+      {enter:()=>{if(!ov()&&pvPubOk())openPublish()},el:()=>tourShown($('#btnPubGo')),act:1,need:()=>pracHas('pub'),auto:1,h:'④ 發布',b:'按<b>「發布」</b>（預約時是「預約發布」）。'},
+      {h:'練習結束',b:'剛才的發布<b>沒有送出</b>，班表也換回原本的樣子。<br>實際發布後，夥伴的 🔔 與推播會收到通知。'}
+    ];
+  }
+  if(role==='pAcct'){ // 帳號審核練習：示範帳號
+    const ov=()=>document.getElementById('ovAcctAdmin').classList.contains('show');
+    const open=()=>{if(!ov()){renderAcctAdmin();document.getElementById('ovAcctAdmin').classList.add('show')}};
+    const rows=sel=>[...document.querySelectorAll('#aaBody '+sel)].map(b=>tourShown(b.closest('.acct-row'))).filter(Boolean);
+    return [
+      {h:'帳號審核練習',b:'以<b>示範帳號</b>（Kelly、Jason、Amanda、Simon）練習審核。<br>練習中<b>不會改到真的帳號</b>。'},
+      {enter:open,el:()=>{const r=rows('[data-aa="ok"],[data-aa="mgrok"]');return r.length?r:null},act:1,need:()=>pracHas('acctOk','acctNo'),auto:1,h:'① 待審核',
+        b:'夥伴用邀請連結登入、選好名字後，列在<b>待審核</b>。確認是本人後按<b>啟用</b>；不是的話按<b>退回</b>（可填理由）。<br>標「申請主管」的，啟用就成為主管。請按一個試試。'},
+      {enter:open,el:()=>{const r=rows('[data-aa="role"]');return r.length?r:null},act:1,need:()=>pracHas('acctRole','acctOff'),auto:1,h:'② 主管或夥伴',
+        b:'已啟用的帳號可<b>設為主管／設為夥伴</b>（身分調整後，對方的 App 自動換代碼），或<b>停用</b>。<br>請按一個試試。'},
+      {enter:open,el:()=>tourShown($('#aaBody .acct-chips'))||tourShown($('#aaBody')),h:'③ 尚未建立帳號',b:'人員名單中還沒申請帳號的人列在下方，可複製邀請連結傳給他們。'},
+      {enter:()=>pvShut('ovAcctAdmin'),h:'練習結束',b:'剛才的操作<b>沒有儲存</b>。<br>實際審核在「⋯」→「帳號」。'}
+    ];
+  }
+  if(role==='pDraw'){ // 補位抽籤練習：示範的人員與劃假
+    const ovD=()=>document.getElementById('ovDraw').classList.contains('show'),ovL=()=>document.getElementById('ovLeave').classList.contains('show');
+    return [
+      {h:'補位抽籤練習',b:'以<b>示範資料</b>（下個月、劃假已截止，平日最少 3 人、假日 4 人）練習補位抽籤。<br>練習中<b>不會送出</b>，結束後換回原本的班表。'},
+      {enter:()=>{pvShut('ovDraw');if(!ovL())openLeave()},el:()=>{const b=$('#lvBody [data-drawopen]');return b?tourShown(b.closest('.draw-box')||b.parentElement):null},act:1,need:ovD,auto:1,h:'① 人數不足的日子',
+        b:'截止後，劃假的「全員總覽」上方列出可上班人數低於門檻的日子。<br>請按<b>「🎲 補位抽籤」</b>。'},
+      {enter:()=>{if(!ovD()){pvShut('ovLeave');openDraw()}},el:()=>tourShown($('#drBody')),act:1,h:'② 抽籤結果',
+        b:'每天從劃「整天不能上」的人中抽出差的人數：先抽截止後才劃的（臨時），同月抽中次數少的優先。<br>可單日<b>重抽</b>、取消<b>採用</b>的勾選。此區可直接點選試用。'},
+      {enter:()=>{if(!ovD()){pvShut('ovLeave');openDraw()}},el:()=>tourShown($('#btnDrawUse')),act:1,need:()=>pracHas('draw'),auto:1,h:'③ 採用',b:'按<b>「採用」</b>：被抽中的人收到通知，班表格子標「抽」。'},
+      {enter:()=>pvShut('ovDraw','ovLeave'),el:()=>{const c=$('#sheet td.lv-drawn');return c?tourShown(c):tourShown($('.sheet-wrap'))},h:'④ 班表上的「抽」',b:'被抽中、建議排班的格子標<b>「抽」</b>；排不排由主管決定，照建議排上班時不算衝突。'},
+      {h:'練習結束',b:'剛才的抽籤<b>沒有送出</b>，結束後換回原本的班表。<br>實際的補位抽籤在劃假截止、人數不足時才會出現。'}
     ];
   }
   if(role==='notify'){ // 通知教學：每台裝置播放一次（更新後正在使用的裝置；新裝置在完整新手教學裡）
@@ -9105,8 +9391,8 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       '<b>逐日級距</b>：國定假日、月休不足、單日超過 8 小時、連續出勤。<br>下方附逐日明細，日期可點選跳到班表。'}); // 12/13：原本 7 步的示範改成一個畫面
   if(role==='edit')return [
     {h:full?'歡迎使用我的班表':'功能介紹',b:full
-      ?'主管版新手教學，依序介紹班表、排班、人員、劃假管理與換班，並實際操作一次排班、開放劃假設定與劃假，約 5 分鐘。<br>各部分可於工具列的「？」個別重看。'
-      :'依序介紹班表與各項功能，約 2 分鐘。<br>排班、開放劃假、劃假的實際操作，可於「？」個別查看。'},
+      ?'主管版新手教學，依序介紹班表、排班、發布、人員、劃假管理、換班與通知，並打開各畫面預覽，只看不用操作，約 3 分鐘。<br>想實際操作，可於工具列「？」的<b>「練習操作」</b>，練習中不會儲存或送出。'
+      :'依序介紹班表與各項功能，約 2 分鐘。<br>想實際操作，可於「？」的<b>「練習操作」</b>。'},
     blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+SHEET()+'<br>表頭「！」：'+RED('紅色')+'為當日人力不符規則，<b class="c-amber">黃色</b>為出勤天數超標，點選可查看原因。'}),
     blank(SYM),
     blank({enter:()=>tourDemoApply([LV_DEMO_KINDS]),leave:()=>tourDemoRestore(),
@@ -9117,14 +9403,19 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
           shown.map((ks,i)=>(label?'<div class="tt-gh">'+(shown.length>1?TOUR_ROWN[i]:'圈起處')+'</div>':'')+tourGrid(ks)).join('')+
           (rest.length?'<div class="tt-gh">其他</div>'+tourGrid(rest):'')
           :'夥伴的劃假直接顯示在班表上：'+tourGrid(LV_DEMO_KINDS))+
-        '<div class="tt-fn">「15~」為 15:00 後才能上；「臨時」為截止後劃的候補；「取消」為截止後取消的劃假。<br>截止後改過的日子，截止前的劃法列於排班視窗與劃假的「全員總覽」。<br>已排班且未衝突的格子不顯示底色。僅主管可見，夥伴無法看到他人的劃假。<br>「需上」：正職劃假超過月休，以國定假日抵用，該國定假日當天需排班。抵完仍超過時，「休」後方以紅字標「劃N」。點一下顯示說明。<br>「抽」：截止後人數不足時，補位抽籤抽中、建議排班的人（原本劃整天不能上）；排不排由主管決定，照建議排上班時不算衝突。</div>'}}),
+        '<div class="tt-fn">「特」「事」為夥伴劃的特休、事假（整天，或寫出時段），不算進月休，由主管排進班表。<br>「15~」為 15:00 後才能上；「臨時」為截止後劃的候補；「取消」為截止後取消的劃假。<br>截止後改過的日子，截止前的劃法列於排班視窗與劃假的「全員總覽」。<br>已排班且未衝突的格子不顯示底色。僅主管可見，夥伴無法看到他人的劃假。<br>「需上」：正職劃假超過月休，以國定假日抵用，該國定假日當天需排班。抵完仍超過時，「休」後方以紅字標「劃N」。點一下顯示說明。<br>「抽」：截止後人數不足時，補位抽籤抽中、建議排班的人（原本劃整天不能上）；排不排由主管決定，照建議排上班時不算衝突。</div>'}}),
     SUMROW(true),
     {el:()=>tourShown($('#btnEdit')),h:'開始排班',b:()=>'按此<b>解鎖</b>後，點選格子即可排入班別、自訂時間或假別；完成後再按一次<b>鎖定</b>。<br>鎖定後才進行人力檢查，紅色「！」於此時顯示。'+
-      (!full?'':monthStaff().length?'<br>下一步起實際操作一次排班。':'<br>本月尚無人員，下一步起以示範班表實際操作一次排班。')},
-    {seg:'sched',when:()=>full},
+      (full?'<br>下一步預覽排班視窗。':'')+'<br>想實際操作一次，可於「？」的<b>「📝 排班練習」</b>，練習內容不會儲存。'},
+    ...(full?[{enter:pvCell,leave:()=>pvShut('ovCell'),el:()=>tourShown($('#ovCell .modal')),h:'排班視窗（預覽）',
+      b:'點選格子開啟。<b>班別</b>點一下直接排入；其他時間用<b>自訂時間</b>輸入，例如 1315；<b>假別</b>有排休、指定休息、特休、事假、公差等，選好時間後按「套用」。<br>'+
+        '排班中長按格子可複製、貼上、清除。'}]:[]),
     {el:()=>tourShown($('#pubBar'))||tourShown($('#btnEdit')),h:'發布',b:'班表經<b>「發布」</b>後開放夥伴查看；新的月份預設為草稿，班表上方顯示目前狀態。<br>'+
       '已發布的月份再修改時，夥伴端維持上次發布的版本；修改過的格子右上角標示<b>小三角形</b>，按「發布更新」後更新。<br>'+
       '發布時可選「全部發布」或「選擇日期與人員」，也可選「指定時間」預約發布；鎖定排班時是否詢問發布，於後台設定「發布」調整。發布後夥伴會收到通知。'},
+    ...(full&&pvPubOk()?[{enter:()=>{if(pvPubOk()&&!document.getElementById('ovPublish').classList.contains('show'))openPublish()},leave:()=>pvShut('ovPublish'),
+      el:()=>tourShown($('#ovPublish .modal')),h:'發布視窗（預覽）',
+      b:'選擇要發布的月份；可「全部發布」，或「選擇日期與人員」只發布一部分；也可選「指定時間」預約發布。<br>想實際操作一次，可於「？」的<b>「📤 發布練習」</b>，練習不會真的發布。'}]:[]),
     {el:()=>tourShown($('#btnStaff')),h:'＋ 人員',b:'人員的新增、編輯與離職皆於此處理。以下依序預覽各畫面，僅供查看，不會變更資料。'},
     {enter:()=>{tourStaffWith(renderStaffList);document.getElementById('ovStaffList').classList.add('show')},
      leave:()=>{document.getElementById('ovStaffList').classList.remove('show');if(tourStaffDemo())renderStaffList()},
@@ -9145,13 +9436,21 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
        '<b>離職</b>：可先填<b>最後上班日</b>，該日之後自動畫紅線，次月起自動移出；未填則自當月起直接移出，之後可於「＋ 人員」下方的「離職人員」復原。<br>'+
        '<b>刪除</b>：僅用於輸入錯誤，該員所有月份的班表一併刪除。<br>月中到職者，以排班格子的「紅線」標出到職前的日子。'},
     {el:()=>tourShown($('#btnLeave')),h:'劃假管理',b:()=>'查看夥伴的劃假內容，並可<b>代為修改</b>；截止後的修改另列出截止前的劃法。<br>下方「⚙ 開放設定」可設定開放月份、開始與截止時間、截止後的候補，以及為新進夥伴<b>個別開放</b>。'+
-      (full?'<br>下一步起依序介紹開放設定，以及夥伴的劃假畫面。':'<br>夥伴的劃假方式可於「？」的「🏖 劃假教學」以練習畫面查看；開放設定另有「⚙ 開放劃假教學」。')},
-    {seg:'lcfg',when:()=>full},
-    {seg:'leave',when:()=>full},
-    {el:()=>full&&normSwapCfg((state.config||{}).swap).on?null:tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'<b>幫夥伴登記</b>：夥伴已談好的換班，直接寫入班表並發布，雙方的 🔔 收到通知。'+(normSwapCfg((state.config||{}).swap).on?'<br><b>我要換班</b>：以自己綁定的名字申請。':'')+'<br>夥伴的換班申請與開放設定，可於「？」的「🔁 換班教學」查看。'},
-    {seg:'swap',when:()=>full&&normSwapCfg((state.config||{}).swap).on}, // 完整教學：接上換班教學（上面那一步這時拿掉）
+      (full?'<br>下一步起預覽劃假的畫面。':'')+'<br>想實際操作，可於「？」的<b>「🏖 劃假練習」</b>、<b>「⚙ 開放劃假練習」</b>，練習內容不會送出。'},
+    ...(full?[
+      {enter:()=>{if(!document.getElementById('ovLeave').classList.contains('show'))openLeave()},leave:()=>pvShut('ovLeave'),el:()=>tourShown($('#ovLeave .modal')),h:'全員總覽（預覽）',
+        b:'列出每位夥伴劃的假，點「代為修改」可幫夥伴改；截止後的修改另列出截止前的劃法。<br>截止後人數不足時，上方列出不足的日子與<b>「🎲 補位抽籤」</b>。<br>「我要劃假」分頁可幫自己劃假。'},
+      {enter:()=>{if(!document.getElementById('ovLeaveCfg').classList.contains('show')){openLeave();openLeaveCfg()}},leave:()=>pvShut('ovLeaveCfg','ovLeave'),el:()=>tourShown($('#ovLeaveCfg .modal')),h:'⚙ 開放設定（預覽）',
+        b:'設定開放的月份、開始與截止時間（到幾點幾分）、截止後的候補，以及截止後補位抽籤的門檻；新進夥伴可<b>個別開放</b>。<br>「送出前檢查時段」在後台「劃假」設定，每次開放都適用。'},
+      {enter:pvLeaveDemo,leave:pvLeaveShut,el:()=>tourShown($('#ovLeave .modal')),h:'夥伴的劃假畫面（預覽）',
+        b:'夥伴選好自己的名字，先選<b>方式</b>：整天不能上、只能上這段、只能上到、幾點後才能上；正職、計時另有<b>特休</b>，正職另有<b>事假</b>（整天或時段，不算月休）。<br>再點日期套用，完成後按「送出」。以上為示範，不會送出。'}
+    ]:[]),
+    {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'<b>幫夥伴登記</b>：夥伴已談好的換班，直接寫入班表並發布，雙方的 🔔 收到通知。'+(normSwapCfg((state.config||{}).swap).on?'<br><b>我要換班</b>：以自己綁定的名字申請。<br>夥伴的申請需要核准時列於 🔔。':'')+
+      '<br>開放換班、需要對方同意、需要主管核准，於後台設定「換班」。想實際操作，可於「？」的<b>「🔁 換班練習」</b>。'},
+    ...(full&&pvSwapOk()?[{enter:()=>pvSwap('new'),leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap .modal')),h:'換班（預覽）',
+      b:'選擇「幫夥伴登記」或「我要換班」，接著選人員與要換出的班、代班或換班、對象，確認規則提醒後送出。<br>以上為預覽，不會送出。'}]:[]),
     {el:()=>tourShown($('#btnFilter')),h:'篩選日期',b:'僅顯示指定的日期範圍，例如 1～15 號；也可將該範圍存成<b>圖片</b>。'},
-    {el:()=>tourShown($('#btnNotice')),h:'通知',b:()=>'有夥伴劃假或修改時，🔔 顯示'+RED('紅點')+'；點開可查看最近異動與各夥伴的備註。<br>換班申請'+(acctVerify()?'、帳號申請':'')+'也列於此，點選即可審核。'},
+    {el:()=>tourShown($('#btnNotice')),h:'通知',b:()=>'有夥伴劃假或修改時，🔔 顯示'+RED('紅點')+'；點開可查看最近異動與各夥伴的備註。<br>換班申請'+(acctVerify()?'、帳號申請':'')+'也列於此，點選即可審核。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'劃假異動、換班待核准、帳號申請等通知。'},
     {seg:'notify',when:()=>full&&!!storeCode&&!!FB}, // 完整教學：接上通知教學
     {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'<b>代碼</b>：查看與複製代碼——<b>夥伴代碼</b>提供給夥伴查看班表與劃假，主管代碼僅提供給共同排班的人；也可加入現有代碼或建立新店家；登入帳號時，列出帳號加入的班表，可切換或退出。<br>'+
       '<b>匯出或備份</b>：匯出 PDF／列印，或存成備份檔（由後台設定「載入備份」還原）。<br>'+
@@ -9163,13 +9462,13 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       '每月<b>倒數第二天至下月 3 號</b>，工具列出現金色「🏆 ○月戰績」按鈕，主管與夥伴皆可查看，其餘時間不顯示。<br>'+
       '內容皆由班表與劃假紀錄計算，例如開店與收班次數、最常同班的組合、人數最多的一天；當月離職的夥伴會附上道別卡。'},
     ...INSTALL,
-    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號、顏色與規則皆列於此。<br>頁面最上方可重看完整新手教學，或個別查看功能介紹、排班、開放劃假、劃假教學與安裝到手機。<br>'+
+    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號、顏色與規則皆列於此。<br>頁面最上方可重看完整新手教學、功能介紹、換班與通知教學；下方「練習操作」可實際操作排班、劃假、換班、發布等，練習中不會儲存或送出。<br>'+
       NAME+'到此結束，按「開始使用」即可開始。'}
   ];
   return [
     {h:full?'歡迎使用我的班表':'功能介紹',b:full
-      ?'依序介紹班表的看法與各項功能，以練習畫面操作一次劃假，並介紹換班，約 2 分鐘。<br>各部分可於工具列的「？」個別重看。'
-      :'依序介紹班表的看法與各項功能，約 1 分鐘。<br>劃假的實際操作，可於「？」的「🏖 劃假教學」查看。'},
+      ?'依序介紹班表的看法與各項功能，並打開劃假、換班的畫面預覽，只看不用操作，約 2 分鐘。<br>想實際操作，可於工具列「？」的<b>「練習操作」</b>，練習中不會送出。'
+      :'依序介紹班表的看法與各項功能，約 1 分鐘。<br>想實際操作，可於「？」的<b>「練習操作」</b>。'},
     blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+SHEET()+'<br>表頭紅字為週末與國定假日。'}),
     blank({el:()=>tourShown(tourCell()),h:'看懂一格班',b:td=>{
       const s=td.querySelector('.t-s').textContent,e=td.querySelector('.t-e').textContent;
@@ -9186,19 +9485,31 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       '<br>正職劃「整天不能上」超過月休時，送出前提醒；多出的天數以國定假日抵用，當天需排班。'+
       (acctVerify()?'班表上自己那一列以'+'<i class="lgc sw-hol"></i>'+'淡咖啡色標「需上」，抵完仍超過時「休」後方以紅字標「劃N」，其他夥伴看不到。'+
         '<br>截止後人手不足時，主管可用「補位抽籤」從劃「整天不能上」的人中抽人建議排班；被抽中時 🔔 收到通知，自己那一列標<i class="lgc sw-draw"></i>「抽」。':'')+
-      (full?'<br>下一步起以練習畫面實際操作一次，練習內容不會送出。':'<br>操作方式可於「？」的<b>「🏖 劃假教學」</b>以練習畫面試做，練習內容不會送出。')},
-    {seg:'leave',when:()=>full},
-    {el:()=>full&&normSwapCfg((state.config||{}).swap).on?null:tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'申請由其他夥伴代班，或與其他夥伴互換班別。'+swFlowText(normSwapCfg((state.config||{}).swap))+'<br>也可以在班表上長按自己的班直接申請。<br>操作方式可於「？」的「🔁 換班教學」查看。'},
-    {seg:'swap',when:()=>full&&normSwapCfg((state.config||{}).swap).on}, // 完整教學：接上換班教學（上面那一步這時拿掉）
+      (full?'<br>下一步預覽劃假的畫面。':'')+'<br>想實際操作一次，可於「？」的<b>「🏖 劃假練習」</b>，練習內容不會送出。'},
+    ...(full?[
+      {enter:pvLeaveDemo,leave:pvLeaveShut,el:()=>{const b=$('#lvBody .lv-brush');return b?tourShown(b.parentElement):null},h:'劃假畫面（預覽）',
+        b:()=>'先選本人的名字，再選<b>方式</b>：整天不能上、只能上這段、只能上到、幾點後才能上。'+
+          (viewerMode&&acctSelfSid()?'':'')+'<br>正職、計時另有<b>特休</b>，正職另有<b>事假</b>：可選整天或時段，不算月休。<br>需要時間的方式，下方出現時間選單。'},
+      {enter:pvLeaveDemo,leave:pvLeaveShut,el:()=>tourShown($('#lvBody .lv-cal')),h:'日曆（預覽）',
+        b:'點日期套用選好的方式，不同方式以顏色區分：<br><i class="lgc sw-all"></i>整天不能上　<i class="lgc sw-only"></i>只能上這段　<i class="lgc sw-part"></i>之前／之後　<i class="lgc sw-tk"></i>特休、事假<br>'+
+          '完成後按下方「送出」。以上為示範，不會送出。'}
+    ]:[]),
+    {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'申請由其他夥伴代班，或與其他夥伴互換班別。'+swFlowText(normSwapCfg((state.config||{}).swap))+'<br>也可以在班表上長按自己的班直接申請。<br>想實際操作，可於「？」的<b>「🔁 換班練習」</b>，練習內容不會送出。'},
+    ...(full&&pvSwapOk()?[
+      {enter:()=>pvSwap('new'),leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap .modal')),h:'申請換班（預覽）',
+        b:'① 選擇自己要換出的班　② <b>代班</b>（對方上這一班，自己改排休）或<b>換班</b>（雙方互換）　③ 選擇對象　④ 確認內容，可留言，按「送出」。<br>以上為預覽，不會送出。'},
+      {enter:()=>pvSwap('list'),leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap .modal')),h:'申請紀錄（預覽）',
+        b:'列出跟自己有關的申請與進度，可撤回自己的申請；有人找你代班或換班時，於此<b>同意或婉拒</b>。'}
+    ]:[]),
     {el:()=>tourShown($('#btnLook')),h:'外觀設定',b:'可調整字級、顏色與深色模式，僅影響本裝置。'},
-    {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:()=>'主管發布或更新班表時，這裡出現紅點，開啟 App 時也會跳出通知。<br>點開可查看發布的日期，更新時分「新排」（原本未排的格子排上了）與「異動」（已排的格子有更改）列出，點選即切換到該月份。'+(normSwapCfg((state.config||{}).swap).on?'<br>跟自己有關的換班申請也列於此。':'')},
+    {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:()=>'主管發布或更新班表時，這裡出現紅點，開啟 App 時也會跳出通知。<br>點開可查看發布的日期，更新時分「新排」（原本未排的格子排上了）與「異動」（已排的格子有更改）列出，點選即切換到該月份。'+(normSwapCfg((state.config||{}).swap).on?'<br>跟自己有關的換班申請也列於此。':'')+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'班表發布、主管公告、上班提醒等通知。'},
     {seg:'notify',when:()=>full&&!!storeCode&&!!FB}, // 完整教學：接上通知教學
     {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:()=>(acctVerify()?'<b>帳號登入</b>：登入並綁定自己的名字，劃假、換班自動帶入；登出也在這裡。<br>':'')+'<b>匯出或備份</b>：將班表存成 PDF 或列印。<br><b>代碼</b>：複製夥伴代碼提供給新進同事，或加入其他代碼，例如支援其他門市；登入帳號時，列出帳號加入的班表，可切換或退出。<br><b>後台設定</b>：限管理者帳號。<br>最下方顯示目前版本號。'},
     {opt:1,el:()=>tourShown($('#btnReportTop')),h:'🏆 每月戰績',b:t=>(t?'<b>目前正在顯示。</b>':'')+
       '每月<b>倒數第二天至下月 3 號</b>，工具列出現金色「🏆 ○月戰績」按鈕，其餘時間不顯示。<br>'+
       '內容為當月的小統計，例如開店與收班次數、最常同班的組合、人數最多的一天；期間首次開啟 App 時會詢問是否查看。'},
     ...INSTALL,
-    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號與顏色的意義皆列於此。<br>頁面最上方可重看完整新手教學，或個別查看功能介紹、劃假教學與安裝到手機。<br>'+
+    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號與顏色的意義皆列於此。<br>頁面最上方可重看完整新手教學、功能介紹、換班與通知教學；下方「練習操作」可實際操作劃假、換班、加班時數，練習中不會送出。<br>'+
       NAME+'到此結束，按「開始使用」即可開始。'}
   ];
 }
@@ -9227,6 +9538,7 @@ function tourResume(){ // 一段結束（含「略過此段」）：回到主教
 }
 function runTour(r,o){ // 開始某一段教學（「？」的按鈕、完整新手教學中的段落共用）
   const has=()=>!!document.getElementById('tour');
+  if(PRAC_ROLES.includes(r)){pracBegin(r);return}
   if(r==='leave'){openLeave(true);setTimeout(()=>{if(!has())startTour('leave')},400)} // 練習畫面：不管劃假有沒有開放都能練，名單也是假的
   else if(r==='sched'){if(!editMode)document.getElementById('btnEdit').click();setTimeout(()=>{if(editMode&&!has())startTour('sched')},400)} // 第一次的話，解鎖時就會自己開始
   else if(r==='lcfg'){openLeave();openLeaveCfg();setTimeout(()=>{if(!has())startTour('lcfg')},400)} // 第一次的話，打開設定時就會自己開始
@@ -9278,7 +9590,7 @@ function startTour(role,o){ // o.full：完整新手教學；o.resume：段落�
   root.addEventListener('wheel',stop,{passive:false});
   root.addEventListener('touchmove',stop,{passive:false});
   window.addEventListener('resize',tourSchedule);
-  document.addEventListener('scroll',tourSchedule,true); // 視窗裡面捲動時，洞要跟著移
+  document.addEventListener('scroll',tourOnScroll,true); // 視窗裡面捲動時，洞要跟著移
   document.addEventListener('keydown',tourKey);
   document.addEventListener('focusin',tourFocusGuard,true);
   tourMO=new MutationObserver(ms=>{if(ms.every(m=>root.contains(m.target)))return;tourSchedule()}); // 畫面重畫（選了名字、點了日期）就重新對位
@@ -9288,6 +9600,7 @@ function startTour(role,o){ // o.full：完整新手教學；o.resume：段落�
 }
 function tourKey(e){if(e.key==='Escape')endTour(!(tourList&&tourList[tourIdx]&&tourList[tourIdx].fin));else if(e.key==='ArrowRight')document.querySelector('#tour [data-t="next"]').click();else if(e.key==='ArrowLeft')tourGo(tourIdx-1,-1)}
 function tourSchedule(){cancelAnimationFrame(tourRaf);tourRaf=requestAnimationFrame(tourRefresh)}
+function tourOnScroll(e){const t=e&&e.target;if(t&&t.closest&&t.closest('#tour'))return;tourSchedule()} // 捲動說明文字本身不用重新對位（重新對位會把說明捲回最上面）
 function tourGo(i,dir){
   const root=document.getElementById('tour');if(!root)return;
   const was=tourList[tourIdx];
@@ -9320,20 +9633,20 @@ function tourEnding(){ // 劃假練習、開放設定：視窗關掉時，依按
   if(tourRole==='sched'){
     const touched=!!(tourSnapCells&&tourSnapCells.size);
     tourFinish('排班教學結束','鎖定後，淡藍色的已修改格子逐漸淡去；人力不符規則的日期，表頭顯示「！」。<br>'+
-      (tourSchedDemo?'示範班表的內容<b>不會儲存</b>，結束後換回原本的班表。<br>':touched?'教學中排入的內容<b>不會儲存</b>，稍後自動還原。<br>':'')+'可於「？」的「📝 排班教學」重看。');
+      (tourSchedDemo?'示範班表的內容<b>不會儲存</b>，結束後換回原本的班表。<br>':touched?'教學中排入的內容<b>不會儲存</b>，稍後自動還原。<br>':'')+'可於「？」的「📝 排班練習」重看。');
     setTimeout(()=>{if(tourSnapCells)tourRestoreCells()},2300); // 等淡掉的動畫跑完再還原
     return;
   }
   if(tourRole==='leave'){
     if(o.sent)tourFinish('送出完成','實際送出時，畫面顯示「<b>已送出劃假 ✓</b>」並關閉視窗，主管的 🔔 出現紅點。<br>'+
-      '本次為練習，<b>未實際送出</b>。<br>'+(viewerMode?'劃假教學到此結束；開放期間由「劃假」進入即可正式劃假。':'劃假教學到此結束；夥伴送出的劃假會顯示在班表上，並列於「劃假」中。'));
-    else tourFinish('劃假教學結束','最後一步為按<b>「送出」</b>；未送出的劃假不會儲存，主管也無法看到。<br>'+
-      '練習內容<b>未儲存</b>。可於「？」的「🏖 劃假教學」再次練習。');
+      '本次為練習，<b>未實際送出</b>。<br>'+(viewerMode?'劃假練習到此結束；開放期間由「劃假」進入即可正式劃假。':'劃假練習到此結束；夥伴送出的劃假會顯示在班表上，並列於「劃假」中。'));
+    else tourFinish('劃假練習結束','最後一步為按<b>「送出」</b>；未送出的劃假不會儲存，主管也無法看到。<br>'+
+      '練習內容<b>未儲存</b>。可於「？」的「🏖 劃假練習」再次練習。');
   }else{
     if(o.saved)tourFinish('儲存完成','實際儲存時，畫面顯示「<b>'+(o.msg||(o.on?'已開放劃假 ✓':'已關閉劃假'))+'</b>」並關閉設定視窗'+
       (o.on?'，開放期間內夥伴即可劃假。':'。')+'<br>本次為教學示範，<b>設定未變更</b>。'+
-      (o.missing?'<br>（實際儲存時，開始或截止日期未填寫會先提示補上。）':'')+'<br>開放劃假教學到此結束。');
-    else tourFinish('開放劃假教學結束','最後一步為按<b>「儲存」</b>，設定才會生效。<br>教學中的變更<b>皆未儲存</b>，設定維持原樣。<br>可於「？」的「⚙ 開放劃假教學」重看。');
+      (o.missing?'<br>（實際儲存時，開始或截止日期未填寫會先提示補上。）':'')+'<br>開放劃假練習到此結束。');
+    else tourFinish('開放劃假練習結束','最後一步為按<b>「儲存」</b>，設定才會生效。<br>教學中的變更<b>皆未儲存</b>，設定維持原樣。<br>可於「？」的「⚙ 開放劃假練習」重看。');
   }
 }
 /* 教學中的焦點：圈起處以外的欄位暫時移出 Tab 順序（tabindex=-1），並擋下聚焦。
@@ -9433,6 +9746,7 @@ function tourPlace(){
     hole.classList.add('none');
     hole.style.left=(vw/2)+'px';hole.style.top=(vh/2)+'px';hole.style.width='0px';hole.style.height='0px';
   }
+  const bx=tip.querySelector('.tt-b'),sTop=bx?bx.scrollTop:0; // 量高度時說明會暫時展開：記住捲到哪裡，量完放回去
   tip.style.maxHeight='';
   let tw=tip.offsetWidth,th=tip.offsetHeight;
   let top,left;
@@ -9453,6 +9767,7 @@ function tourPlace(){
     left=Math.min(Math.max(12,(r.left+r.right)/2-tw/2),vw-tw-12);
   }
   tip.style.top=Math.round(top)+'px';tip.style.left=Math.round(left)+'px';
+  if(bx&&sTop)bx.scrollTop=sTop;
 }
 function tourTeardown(){ // 收掉暗幕與監聽（不記錄、不還原）
   const cur=tourList&&tourList[tourIdx];
@@ -9462,13 +9777,14 @@ function tourTeardown(){ // 收掉暗幕與監聽（不記錄、不還原）
   if(tourMO){tourMO.disconnect();tourMO=null}
   cancelAnimationFrame(tourRaf);
   window.removeEventListener('resize',tourSchedule);
-  document.removeEventListener('scroll',tourSchedule,true);
+  document.removeEventListener('scroll',tourOnScroll,true);
   document.removeEventListener('keydown',tourKey);
   document.removeEventListener('focusin',tourFocusGuard,true);
   tourUnlockFocus();
 }
 function endTour(skipped){
   tourTeardown();
+  if(practice)pracEnd(); // 練習：換回真正的資料
   if(tourRole==='sched'){
     document.getElementById('ovCell').classList.remove('show');
     tourRestoreCells();
@@ -9520,7 +9836,8 @@ function maybeStartTour(){ // 等開啟動畫結束、其他視窗（例如剛�
   tick();
 }
 // 「？」裡的教學：完整新手教學，或直接看其中一段
-[['btnTourReplay','main',{full:true}],['btnTourMain','main',{}],['btnTourSched','sched'],['btnTourLcfg','lcfg'],['btnTourLeave','leave'],['btnTourSwap','swap'],['btnTourNotify','notify']].forEach(([id,r,o])=>
+[['btnTourReplay','main',{full:true}],['btnTourMain','main',{}],['btnTourSched','sched'],['btnTourLcfg','lcfg'],['btnTourLeave','leave'],['btnTourSwap','swap'],['btnTourNotify','notify'],
+ ['btnPracSwap','pSwap'],['btnPracStaff','pStaff'],['btnPracOt','pOt'],['btnPracPub','pPub'],['btnPracAcct','pAcct'],['btnPracDraw','pDraw']].forEach(([id,r,o])=>
   document.getElementById(id).addEventListener('click',()=>{
     if(document.getElementById('tour'))return;
     tourStack=[];
@@ -10694,6 +11011,7 @@ function acctWatchList(){ // 管理者：監聽這間店的帳號
   if(!vc){acctRefresh();return}
   unsubAcctList=FB.onSnapshot(FB.collection(FB.db,'views',vc,'members'),qs=>{
     if(acctListVc!==vc)return;
+    if(practice&&practice.acct){practice.acct.dirty=1;return} // 帳號審核練習用示範的帳號：結束時重新監聽
     const arr=[];qs.forEach(d=>arr.push(Object.assign({},d.data(),{uid:d.id})));
     acctList=arr;acctListReady=true;acctListChanged();
   },()=>{acctListReady=false;acctRefresh()});
@@ -10769,7 +11087,7 @@ function openAcctAdmin(){
   document.getElementById('ovAcctAdmin').classList.add('show');
 }
 function acctIsMgrSelf(){return !!(acctMember&&acctMember.status==='active'&&acctMember.role==='mgr')} // 這間店的主管（用主管代碼登入綁定、經核准）
-function acctCanManage(){return !!(adminUser||acctIsMgrSelf())} // 能看帳號、審核、設定主管或夥伴
+function acctCanManage(){return !!(adminUser||acctIsMgrSelf()||(practice&&practice.role==='pAcct'))} // 能看帳號、審核、設定主管或夥伴
 function acctPendList(){return acctList.filter(m=>m.status==='pending'||(m.status==='active'&&m.roleReq==='mgr'&&m.role!=='mgr'))}
 function acctMineCard(){ // 帳號頁最上方：自己的帳號
   const em=authUser?(authUser.email||''):'';
@@ -10826,6 +11144,7 @@ function renderAcctAdmin(){
 document.getElementById('aaBody').addEventListener('click',async ev=>{
   const b=ev.target.closest('[data-aa]');if(!b)return;
   const a=b.dataset.aa,vc=state.viewCode,m=acctList.find(x=>x.uid===b.dataset.uid),me=authUser;
+  if(practice&&practice.role==='pAcct'){pracAcct(a,m);return}
   if(a==='invite'){copyAcctInvite();return}
   if(a==='logout'){if(confirm('登出帳號？\n登出後回到一開始的畫面，需要重新輸入代碼。'))acctLogout();return}
   if(a==='login'){document.getElementById('ovAcctAdmin').classList.remove('show');acctReopenAdmin=true;acctMsg='';acctShow(false);return} // 登入後回到帳號頁
@@ -11440,6 +11759,7 @@ async function swSendMgr(){ // 主管：幫夥伴登記（直接寫入並發布�
   const ck=swChecks(o);
   if(!confirm((proxy?'登記這筆':'送出這筆')+swKind(o)+'？\n（'+swPair(o)+'　'+swDates(o)+'）\n'+(ck.warn.length?'有 '+ck.warn.length+' 項規則提醒：\n'+ck.warn.slice(0,5).join('\n')+'\n':'')+
     (peer?'對方同意後直接更新班表並發布。':'寫入後直接更新班表並發布。')))return;
+  if(practice){swForm={a:proxy?null:f.a,pick:null,kind:f.kind,b:null,opt:null,msg:''};renderSwap();pracDone('swSend',proxy?'已登記，班表更新並發布':'已送出申請');return}
   const id='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const st=peer?'wb':'ok',rec={j:JSON.stringify(o),st,at:nowMs()};
   swSending=true;swAutoBusy=true;document.getElementById('btnSwapSend').disabled=true;
@@ -11472,12 +11792,14 @@ async function swSend(){
   const ok=await swapWrite(id,rec);
   swSending=false;
   if(!ok){alert('送出失敗，請檢查網路連線。');renderSwap();return}
+  if(practice){swLocal(id,rec);swForm={a:null,pick:null,kind:f.kind,b:null,opt:null,msg:''};swTab='list';swFocus=id;renderSwap();pracDone('swSend','已送出申請');return} // 練習：紀錄只留在畫面上
   swLocal(id,rec);swAddMine(id+':'+st);
   swForm={a:null,pick:null,kind:f.kind,b:null,opt:null,msg:''};
   swTab='list';swFocus=id;renderSwap();swPendSet=swPendCompute();renderSheet();
   swNtOpen(id,true);
 }
 async function swAct(id,act){
+  if(practice){pracDone('swAct',{ok:'已同意',no:'已婉拒',cancel:'已撤回'}[act]||'已完成');return}
   const r=swapList().find(x=>x.id===id);if(!r)return;
   const s=swState(r),me=swMe();
   let obj=null;
