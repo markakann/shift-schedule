@@ -620,6 +620,8 @@ html.ov-open,html.ov-open body{overflow:hidden;overscroll-behavior:none}
 .lv-tab.on{background:var(--blue);border-color:var(--blue);color:var(--onBlue)}
 .lv-brush{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:6px}
 .lv-brush .lv-bt{flex:1 1 auto;min-width:0} /* 每一行都撐滿，左右跟星期列、日曆切齊 */
+.lv-brush-k .lv-bt{flex:1 1 0}
+@media (max-width:400px){.lv-brush-m .lv-bt{flex:1 1 calc(50% - 3px)}} /* 窄螢幕放不下四個：排成兩行兩個 */
 .lv-bt{border:1.5px solid var(--grid);background:var(--paper);border-radius:6px;padding:5px 9px;font-size:13px;font-weight:600;cursor:pointer}
 /* 星期列撐滿整行，左右跟上面的筆刷列切齊 */
 .lv-wdrow{display:grid;grid-template-columns:repeat(7,1fr) auto;gap:5px;margin-bottom:6px}
@@ -1232,6 +1234,8 @@ html.dark .lvset-l,html.dark .lvset-chk .lvset-min{color:var(--fade2)}
 #ovAnnShow .ann-item .ann-b{font-size:16px}
 .ann-empty{font-size:13px;color:#888;padding:4px 0}
 .nt-ann{margin-bottom:12px}
+.nt-ann .nt-head{align-items:center}
+.nt-ann .nt-annbtn{margin-left:auto;padding:4px 14px;font-size:13px;min-height:0}
 .help-btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 .help-btns .btn{flex:1 1 40%}
 .help-sub{font-weight:400;font-size:12px;color:#999}
@@ -2722,7 +2726,6 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="m-actions" style="flex-direction:column">
       <button class="btn" id="btnAcct" style="display:none">帳號</button>
       <button class="btn" id="btnNotify">通知</button>
-      <button class="btn" id="btnAnn" style="display:none">📣 公告</button>
       <button class="btn" id="btnCodes">代碼</button>
       <button class="btn" id="btnExportMenu">匯出或備份</button>
       <button class="btn" id="btnOpenAdmin">後台設定</button>
@@ -3049,7 +3052,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li class="edit-only">主管代碼可收：班表發布或更新、主管公告（其他主管發的；自己發的不通知）、換班待核准、帳號申請待核准、夥伴劃假、主管劃假、劃假截止摘要；綁定名字的主管也可收上班提醒。</li>
       <li class="edit-only"><b>夥伴劃假／主管劃假</b>：依劃假的人在帳號裡的身分分開勾選。有人新增、修改或取消劃假時通知，寫法同 🔔 最近異動，例如「小明：新增 12/20、12/21・取消 12/25」，截止後的修改加「（候補）」；同一個人同一個月連續修改，通知只留最新一則。自己的劃假、自己幫別人改的不通知自己。點了打開 🔔。</li>
       <li class="edit-only"><b>劃假截止摘要</b>：截止時通知一次，例如「1 月劃假已截止：送出 12 人；未送出：小明、小華；可上班人數不足 3 天」。未送出不列支援人員；有開「截止後補位抽籤」才寫人數不足的天數（算法同全員總覽）。點了打開劃假的全員總覽。</li>
-      <li class="edit-only"><b>📣 公告</b>：「⋯ 更多 → 📣 公告」輸入一句話（最多 100 字）推播給全員，夥伴與其他主管都會收到；沒開通知的人打開 App 時跳出一次。公告保留 30 天、最多 10 則，可刪除（已送出的推播不會收回）。帳號驗證開時要用主管帳號登入才能發送。</li>
+      <li class="edit-only"><b>📣 公告</b>：🔔 最上方「發公告」，輸入一句話（最多 100 字）推播給全員，夥伴與其他主管都會收到；沒開通知的人打開 App 時跳出一次。公告保留 30 天、最多 10 則，可刪除（已送出的推播不會收回）。帳號驗證開時要用主管帳號登入才能發送。</li>
       <li>代碼有開帳號驗證時，要先用已啟用的帳號登入；沒開帳號驗證的代碼只能收全體通知（班表發布、劃假開放、主管公告）。登出時，這支手機的通知會一起關閉。</li>
       <li>本頁最上方的「🔔 通知教學」可重看通知的介紹。</li>
     </ul>
@@ -5896,7 +5899,7 @@ function updateLeaveBadge(){ // 工具列 🔔 的紅點：有幾筆還沒看過
   if(!btn)return;
   if(viewerMode){updatePubBadge();return} // 夥伴的 🔔 是班表發布通知
   const oldB=document.querySelector('#btnLeave .lv-badge');if(oldB)oldB.remove();
-  const n=unseenLeaveChanges().length,nb=n+acctPendingCount()+swapPendingCount(); // 紅點：未讀的劃假異動＋待審核的帳號
+  const n=unseenLeaveChanges().length,nb=n+acctPendingCount()+swapPendingCount()+(annCanUse()?annUnseen().length:0); // 紅點：未讀的劃假異動＋待審核的帳號、換班＋其他主管的新公告
   let b=btn.querySelector('.lv-badge');
   if(nb>0){
     if(!b){b=document.createElement('span');b.className='lv-badge';btn.appendChild(b)}
@@ -6037,7 +6040,7 @@ function renderNotice(fresh){ // fresh＝剛打開或換排序：清單從最上
        (Object.keys(o.days||{}).length?'':'<span class="nt-nodays">沒有劃日期</span>')+'</div>'+
        '<div class="nt-text">'+esc(o.note)+'</div></div>').join('')+'</div>'
     :'<div class="nt-empty">'+p.m+' 月還沒有人寫備註。</div>';
-  document.getElementById('ntBody').innerHTML=drawNoticeMgrHtml()+acctNoticeHtml()+swNoticeHtml()+h;
+  document.getElementById('ntBody').innerHTML=annMgrHtml()+drawNoticeMgrHtml()+acctNoticeHtml()+swNoticeHtml()+h;
   const nl=document.querySelector('#ntBody .nt-list');if(nl&&keepTop)nl.scrollTop=keepTop;
 }
 function ntReveal(el){ // 展開後讓這則（含明細）留在清單可見範圍內，標題優先
@@ -6061,8 +6064,10 @@ function openNotice(){
   if(needServerClock())syncServerClock();
   renderNotice(true);
   document.getElementById('ovNotice').classList.add('show');
+  annMarkSeen(); // 打開 🔔 算看過公告（這次畫面上的「新」保留）
 }
 document.getElementById('btnNotice').addEventListener('click',openNotice);
+document.getElementById('ntBody').addEventListener('click',ev=>{if(ev.target.closest('[data-annnew]'))openAnn()});
 document.getElementById('btnCloseNotice').addEventListener('click',()=>document.getElementById('ovNotice').classList.remove('show'));
 document.getElementById('btnNoticeLeave').addEventListener('click',()=>{document.getElementById('ovNotice').classList.remove('show');openLeave()});
 document.getElementById('ntBody').addEventListener('click',ev=>{
@@ -6159,10 +6164,11 @@ function lvMineHtml(ym,ce){
   if(LV_KN[lvBrush.m]&&!kinds.includes(lvBrush.m))lvBrush.m='all'; // 換成沒有這種假的人：筆刷回到整天不能上
   const isK=!!LV_KN[lvBrush.m];
   h+='<div style="margin-top:10px"><div class="sec-label" style="margin-top:0">點日曆要填什麼</div>'+
-     '<div class="lv-brush">'+
+     '<div class="lv-brush lv-brush-m">'+
        lvBtn('all','整天不能上')+lvBtn('only','只能上這段')+lvBtn('after','只能上到')+lvBtn('before','幾點後才能上')+
-       kinds.map(k=>lvBtn(k,LV_KN[k])).join('')+lvBtn('clear','清除')+
      '</div>'+
+     (kinds.length?'<div class="lv-brush lv-brush-k">'+kinds.map(k=>lvBtn(k,LV_KN[k])).join('')+'</div>':'')+ // 特休、事假一行
+     '<div class="lv-brush">'+lvBtn('clear','清除')+'</div>'+ // 清除一行
      '<div class="lv-hint">'+esc(LEAVE_MODE_HINT[lvBrush.m]||'')+'</div>'+
      (isK?'<div class="lv-kpart"><button type="button" class="lv-bt'+(lvBrush.p?'':' on')+'" data-lvkp="0">整天</button><button type="button" class="lv-bt'+(lvBrush.p?' on':'')+'" data-lvkp="1">時段</button></div>'+
        (lvBrush.p?'<div class="lv-range"><select class="txt" id="lvBrushTime">'+timeOptions(lvBrush.t)+'</select><span>～</span>'+
@@ -8273,15 +8279,15 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151217.036';
+const APP_VERSION='4.1151217.037';
 const CHANGELOG=[
-  {v:'2026.12.17',ver:'4.1151217.036',add:[
+  {v:'2026.12.17',ver:'4.1151217.037',add:[
     ['新增推播通知：「⋯ 更多 → 通知」開啟後，App 沒打開也收得到。可各自選擇要收班表發布、換班、劃假開放、個別開放劃假、劃假截止提醒（截止前幾小時可自己選）、補位抽籤結果。iPhone 要從主畫面的圖示打開才能開啟。'],
     ['點通知會直接打開相關的畫面（班表、換班、劃假）；劃假截止提醒如果已經送出劃假，就只打開班表。'],
     ['申請帳號後，等待審核畫面可按「審核結果通知我」，主管通過或退回時會收到通知；iPhone 用 Safari 開的會出現「怎麼加入主畫面」。'],
     ['主管代碼可開啟通知：其他主管發布班表、有換班待核准、有夥伴申請帳號時通知；自己發布的班表不會通知自己。',1],
     ['新增「主管公告」通知與「上班提醒」（前一晚或上班前幾小時，可自己選）；班表更新時，動到自己的班會寫出是哪幾天，也可以選擇只在動到自己的班時通知。'],
-    ['主管代碼的「⋯ 更多 → 📣 公告」可推播一句話給全員；沒開通知的人打開 App 時跳出一次，夥伴的 🔔 也列出。',1],
+    ['主管的 🔔 最上方可「發公告」，推播一句話給全員；沒開通知的人打開 App 時跳出一次，夥伴的 🔔 也列出。',1],
     ['主管通知新增「夥伴劃假」「主管劃假」（有人新增、修改或取消劃假時，寫出改了哪幾天）與「劃假截止摘要」（送出人數、未送出的人、可上班人數不足的天數）。',1],
     ['新增「🔔 通知教學」：更新後正在使用的裝置播放一次，新裝置包含在完整新手教學裡；也可從「？」重看。'],
     ['劃假多了「特休」「事假」（特休：正職、計時；事假：正職），可選整天或時段，不算進月休天數；主管在班表上看得到，由主管排進班表。'],
@@ -8291,6 +8297,7 @@ const CHANGELOG=[
   ],fix:[
     ['新手教學的說明文字較長時，手機上可以往下滑動查看（原本一滑就跳回最上面）。'],
     ['換班教學與新手教學的「🔔 通知」說明，補上推播通知。'],
+    ['劃假的選項排列：「特休」「事假」一行、「清除」一行。'],
   ]},
   {v:'2026.12.15',ver:'4.1151215.033',add:[
     ['劃假的開始、截止、候補截止，以及個別開放的截止，可以設定到幾點幾分（每 30 分鐘一格）；沒設時間的照舊（截止包含當天）。App 開著時，時間到了自動開放或截止，不用重新開啟。',1],
@@ -8751,7 +8758,6 @@ document.getElementById('btnMore').addEventListener('click',()=>{
   document.getElementById('calStatus').textContent='行事曆來源：'+calSourceText();
   document.getElementById('cloudInfo').textContent=cloudStatus;
   document.getElementById('btnOpenAdmin').style.display=''; // 夥伴代碼也顯示：後台人員可從這裡登入後台
-  document.getElementById('btnAnn').style.display=annCanUse()?'':'none'; // 📣 公告：主管代碼、連上雲端
   acctRefresh();
   document.getElementById('ovMore').classList.add('show');
 });
@@ -9357,7 +9363,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         el:()=>tourShown($('#ovNotify .modal')),act:1,h:'⋯ → 通知',
         b:()=>'於「⋯」→<b>「通知」</b>開啟'+(pushIsOn(pushWho())?'（這支手機已開啟 ✓）':'：按<b>「開啟通知」</b>，手機詢問時選「允許」，現在就可以按')+'。<br>下方勾選要收的種類，'+
           (mgr?'例如「夥伴劃假」、「劃假截止摘要」':'例如「上班提醒」可選前一晚或上班前幾小時，「只在動到我的班時通知」')+'；設定只對這支手機有效。'}]),
-      ...(mgr?[{el:()=>tourShown($('#btnMore')),h:'📣 公告',b:'於「⋯」→<b>「📣 公告」</b>輸入一句話（最多 100 字）推播給全員，例如「明天盤點，早班提早到」。<br>沒開通知的人打開 App 時會跳出一次，夥伴也可以在 🔔 查看。'}]:[]),
+      ...(mgr?[{el:()=>tourShown($('#btnNotice')),h:'📣 公告',b:'於 🔔 最上方的<b>「發公告」</b>輸入一句話（最多 100 字）推播給全員，例如「明天盤點，早班提早到」。<br>沒開通知的人打開 App 時會跳出一次，夥伴也可以在 🔔 查看。'}]:[]),
       {el:()=>tourShown($('#btnHelp')),h:'說明',b:'通知的種類與說明列於「？」的「通知」，也可從「🔔 通知教學」重看。<br>通知教學到此結束。'}
     ];
   }
@@ -10589,7 +10595,16 @@ function annMine(x){return !!(x&&x.by&&authUser&&x.by===authUser.uid)}
 function annVisible(){const t=nowMs()-ANN_DAYS*864e5;return (state.annLog||[]).filter(x=>x&&x.id&&x.text&&(x.at||0)>=t).sort((p,q)=>(q.at||0)-(p.at||0))}
 function annSeenKey(){return 'paiban-ann-seen-'+(storeCode||'')}
 function annSeenAt(){try{const v=localStorage.getItem(annSeenKey());return v===null?null:+v||0}catch(e){return 0}}
-function annMarkSeen(){const m=(state.annLog||[]).reduce((x,e)=>Math.max(x,e.at||0),0);try{localStorage.setItem(annSeenKey(),String(Math.max(m,annSeenAt()||0)))}catch(e){}updatePubBadge()}
+function annMarkSeen(){const m=(state.annLog||[]).reduce((x,e)=>Math.max(x,e.at||0),0);try{localStorage.setItem(annSeenKey(),String(Math.max(m,annSeenAt()||0)))}catch(e){}annBadge()}
+function annBadge(){if(viewerMode)updatePubBadge();else updateLeaveBadge()} // 🔔 紅點：夥伴與主管各算各的
+function annMgrHtml(){ // 主管的 🔔 最上方：發公告＋最近的公告（其他主管發的、沒看過的標「新」）
+  if(!annCanUse())return '';
+  const all=annVisible(),list=all.slice(0,3),s=annSeenAt()||0;
+  return '<div class="nt-ann"><div class="nt-head" style="margin-top:0"><b>📣 公告</b><button class="btn primary nt-annbtn" data-annnew="1">發公告</button></div>'+
+    (list.length?'<div class="ann-list">'+list.map(x=>annItemHtml(x,{isNew:(x.at||0)>s&&!annMine(x)})).join('')+'</div>'+
+      (all.length>3?'<div class="small-note" style="margin-top:4px">更早的公告於「發公告」視窗查看、刪除。</div>':'')
+     :'<div class="small-note">推播一句話給全員，例如「明天盤點，早班提早到」；沒開通知的人打開 App 時跳出一次。</div>')+'</div>';
+}
 function annUnseen(){const s=annSeenAt();if(s===null)return [];return annVisible().filter(x=>(x.at||0)>s&&!annMine(x))}
 function annItemHtml(x,o){
   o=o||{};
@@ -10599,7 +10614,7 @@ function annItemHtml(x,o){
 function annNotify(){ // 打開 App、資料更新時：有沒看過的公告就跳出來（第一次用這個代碼：以前的不跳）
   if(!storeCode)return;
   if(annSeenAt()===null){annMarkSeen();return}
-  const fresh=annUnseen();updatePubBadge();
+  const fresh=annUnseen();annBadge();
   if(!fresh.length||ovShown('ovAnnShow'))return;
   let n=0;const go=()=>{
     if(document.getElementById('splash')||document.getElementById('tour')||document.querySelector('.overlay.show.gate')||document.querySelector('#ovAcct.show')){if(++n<120)setTimeout(go,1000);return}
@@ -10617,8 +10632,8 @@ function annShow(id){ // 點推播進來：顯示那一則（找不到就顯示�
   const all=annVisible(),x=all.find(a=>a.id===id);
   if(x||all.length)annShowList(x?[x]:all.slice(0,1));
 }
-function openAnn(){
-  document.getElementById('ovMore').classList.remove('show');
+function openAnn(){ // 主管的 🔔 最上方「發公告」
+  pvShut('ovMore','ovNotice');
   annRender();
   document.getElementById('ovAnn').classList.add('show');
 }
@@ -10659,7 +10674,6 @@ async function annDelete(id){
   const ok=await annSave();annRender();
   showToast(ok?'已刪除公告':'已刪除，但雲端寫入失敗');
 }
-document.getElementById('btnAnn').addEventListener('click',openAnn);
 document.getElementById('btnAnnClose').addEventListener('click',()=>document.getElementById('ovAnn').classList.remove('show'));
 document.getElementById('btnAnnSend').addEventListener('click',annSend);
 document.getElementById('annText').addEventListener('input',()=>{document.getElementById('annCnt').textContent=document.getElementById('annText').value.length+'/100'});

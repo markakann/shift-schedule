@@ -6,11 +6,13 @@
    離線時只有「打開頁面」才退回 index.html，圖示等其他檔案不再拿到 HTML；
    更新時只刪班表自己的舊快取（paiban-），同一個網站（markakann.github.io）其他 App 的快取不動。
    v3（2026-12-17）：接收推播通知（伺服器送 FCM 資料訊息，這裡顯示）；點通知打開或切回班表，
-   並帶 go（班表／換班／劃假…）與 ym（月份）讓 App 直接打開對應的畫面。 */
-const CACHE = 'paiban-v3';
+   並帶 go（班表／換班／劃假…）與 ym（月份）讓 App 直接打開對應的畫面。
+   v4（2026-12-17）：通知的小圖示改用 badge-96.png（白色「班」字＋透明底）。Android 通知列的小圖示只看透明度，
+   原本用彩色、不透明的 icon-192 會變成一個方塊。同一則（同 tag）再來時也會響（renotify）。 */
+const CACHE = 'paiban-v4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest',
-  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png',
+  './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './badge-96.png',
   './icon-192.png?v=2', './icon-512.png?v=2', './icon-maskable-512.png?v=2', './apple-touch-icon.png?v=2'
 ];
 
@@ -66,8 +68,9 @@ self.addEventListener('push', e => {
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || '',
     icon: './icon-192.png?v=2',
-    badge: './icon-192.png?v=2',
+    badge: './badge-96.png',
     tag: d.tag || undefined,
+    renotify: !!d.tag,
     data: { type: d.type || '', go: d.go || 'sheet', ym: d.ym || '' }
   }));
 });
