@@ -581,6 +581,21 @@ html.ov-open,html.ov-open body{overflow:hidden;overscroll-behavior:none}
   box-shadow:0 -3px 18px rgba(0,0,0,.25);
 }
 .m-title{font-size:17px;font-weight:700;margin-bottom:2px}
+/* 視窗最下面的按鈕（儲存、取消、關閉）固定在底部：內容再長也不用捲到底（039） */
+.modal>.m-actions:last-child{position:sticky;bottom:calc(-26px - env(safe-area-inset-bottom,0px));z-index:4;background:var(--paper);
+  margin:16px -16px calc(-26px - env(safe-area-inset-bottom,0px));padding:10px 16px calc(16px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--grid)}
+/* 分頁：上方標籤（捲動時固定在頂端），點標籤或左右滑換頁（039） */
+.pg-tabs{position:sticky;top:-16px;z-index:4;display:flex;margin:8px -16px 12px;padding:4px 10px 0;background:var(--paper);border-bottom:1.5px solid var(--grid);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.pg-tabs::-webkit-scrollbar{display:none}
+.pg-t{flex:1 0 auto;border:0;background:none;padding:9px 10px 8px;font:inherit;font-size:14px;font-weight:700;color:var(--fade2,#888);border-bottom:3px solid transparent;margin-bottom:-1.5px;cursor:pointer;white-space:nowrap}
+.pg-t.on{color:var(--blue);border-bottom-color:var(--blue)}
+.pg{display:none}
+.pg.on{display:block;animation:pgIn .18s ease}
+.pg.on.pg-l{animation-name:pgInL}
+@keyframes pgIn{from{opacity:.4;transform:translateX(22px)}to{opacity:1;transform:none}}
+@keyframes pgInL{from{opacity:.4;transform:translateX(-22px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pg.on{animation:none}}
+.pg-empty{font-size:13px;color:var(--fade2,#888);padding:18px 4px;text-align:center}
 /* 有輸入內容的視窗點空白處不關閉，輕輕彈一下表示「請用下方按鈕」 */
 @keyframes sheetNudge{0%,100%{transform:none}35%{transform:translateY(-8px)}70%{transform:translateY(2px)}}
 .modal.nudge{animation:sheetNudge .28s ease}
@@ -1162,17 +1177,18 @@ html.dark .split-seg .split-range{color:var(--fade2)}
 .lvset-row .txt.dr-num{flex:0 0 76px;text-align:center}
 .lvset-row .txt.lv-tm,.lc-solo-to .txt.lv-tm{flex:0 0 88px;min-width:0;text-align:center}
 .lc-solo-add .lc-solo-to{grid-column:1/-1}
-/* 開放設定：每個月一張卡片（兩個月以上才有標題列） */
+/* 開放設定：每個月一張框（只有一個月也框起來；兩個月以上才有「移除」） */
+.lv-rcard{border:1.5px solid var(--grid);border-radius:8px;padding:4px 10px 10px;margin-top:8px}
 .lv-rcard+.lv-rcard{margin-top:10px}
-.lv-rcards-multi .lv-rcard{border:1.5px solid var(--grid);border-radius:8px;padding:4px 10px 10px}
-.lv-rc-h{display:none;align-items:center;gap:8px;margin:6px 0 0}
-.lv-rcards-multi .lv-rc-h{display:flex}
+.lv-rc-h{display:flex;align-items:center;gap:8px;margin:6px 0 0}
+.lv-rc-h [data-lvrdel]{display:none}
+.lv-rcards-multi .lv-rc-h [data-lvrdel]{display:inline-block}
 .lv-rc-h b{font-size:15px}
 .lv-rc-st{font-size:12px;color:var(--fade2,#888);flex:1}
 .lv-rc-st.open{color:#2a8a4a;font-weight:700}
 .lv-rc-h .btn{padding:2px 10px;font-size:12px}
 .lv-rc-draw{margin-top:8px;padding-top:6px;border-top:1px dashed var(--grid)}
-.lv-radd{width:100%;margin-top:10px}
+.lv-radd{width:100%;margin-top:10px;border-style:dashed}
 /* 劃假、🔔：月份切換 */
 .lv-mtabs{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 .lv-mt{flex:1 0 auto;min-width:84px;border:1.5px solid var(--grid);background:var(--paper);border-radius:8px;padding:5px 8px;cursor:pointer;text-align:center;line-height:1.25;color:inherit}
@@ -2079,43 +2095,48 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 
 <!-- 劃假開放設定（主管代碼就能改，不用後台登入） -->
 <div class="overlay" id="ovLeaveCfg">
-  <div class="modal">
+  <div class="modal" data-pgroot>
     <div class="m-title">劃假開放設定</div>
     <label class="cfg-row"><input type="checkbox" id="lcOn"><span>開放夥伴劃假</span></label>
-    <div id="lcBox" style="display:none">
-      <div id="lcRounds"></div>
-      <button type="button" class="btn lv-radd" id="btnLcAddRound">＋ 新增月份</button>
-      <div class="small-note" id="lcDrawHint" style="margin-top:6px"></div>
+    <div class="pg-tabs" role="tablist">
+      <button type="button" class="pg-t on" data-pgt="0" role="tab">開放月份</button>
+      <button type="button" class="pg-t" data-pgt="1" role="tab">個別開放</button>
+      <button type="button" class="pg-t" data-pgt="2" role="tab">劃假紀錄</button>
     </div>
-
-    <div class="small-note lc-chk-note" id="lcChkNote"></div>
-    <div class="hr"></div>
-    <div id="lcSoloSec">
-      <div class="sec-label">個別開放</div>
-      <div class="small-note">單獨為某位夥伴開放某個月的劃假（例如新進夥伴）。期間內劃的假視為準時，不列為臨時；全體未開放或已截止時也可使用。</div>
-      <div id="lcSoloList"></div>
-      <div class="lc-solo-add">
-        <select class="txt" id="lcSoloWho"></select>
-        <select class="txt" id="lcSoloYm"></select>
-        <label class="late-to lc-solo-to">截止<input class="txt" type="date" id="lcSoloTo" aria-label="截止日期"><select class="txt lv-tm" id="lcSoloToT" aria-label="截止時間"></select></label>
-        <button class="btn primary" id="btnLcSoloAdd">儲存個別開放</button>
+    <section class="pg on" role="tabpanel">
+      <div id="lcBox" style="display:none">
+        <div id="lcRounds"></div>
+        <button type="button" class="btn lv-radd" id="btnLcAddRound">＋ 新增月份</button>
       </div>
-    </div>
-
-    <div class="hr"></div>
-    <div class="sec-label">劃假紀錄</div>
-    <div class="small-note" id="lcPurgeInfo"></div>
-    <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
-      <label style="font-size:13px;white-space:nowrap">保留最近</label>
-      <select class="txt" id="lcKeep" style="flex:1">
-        <option value="1">1 個月</option>
-        <option value="2" selected>2 個月</option>
-        <option value="3">3 個月</option>
-        <option value="6">6 個月</option>
-      </select>
-      <button class="btn" id="btnPurgeLeave" style="white-space:nowrap">清除其餘</button>
-    </div>
-    <div class="small-note" style="margin-top:4px">開放中的月份一律保留，不列入清除範圍。</div>
+      <div class="pg-empty" id="lcOffNote">勾選上方「開放夥伴劃假」後，設定要開放的月份與期間。</div>
+      <div class="small-note lc-chk-note" id="lcChkNote"></div>
+    </section>
+    <section class="pg" role="tabpanel">
+      <div id="lcSoloSec">
+        <div class="small-note">單獨為某位夥伴開放某個月的劃假（例如新進夥伴）。期間內劃的假視為準時，不列為臨時；全體未開放或已截止時也可使用。</div>
+        <div id="lcSoloList"></div>
+        <div class="lc-solo-add">
+          <select class="txt" id="lcSoloWho"></select>
+          <select class="txt" id="lcSoloYm"></select>
+          <label class="late-to lc-solo-to">截止<input class="txt" type="date" id="lcSoloTo" aria-label="截止日期"><select class="txt lv-tm" id="lcSoloToT" aria-label="截止時間"></select></label>
+          <button class="btn primary" id="btnLcSoloAdd">儲存個別開放</button>
+        </div>
+      </div>
+    </section>
+    <section class="pg" role="tabpanel">
+      <div class="small-note" id="lcPurgeInfo"></div>
+      <div style="display:flex;gap:8px;align-items:center;margin-top:6px">
+        <label style="font-size:13px;white-space:nowrap">保留最近</label>
+        <select class="txt" id="lcKeep" style="flex:1">
+          <option value="1">1 個月</option>
+          <option value="2" selected>2 個月</option>
+          <option value="3">3 個月</option>
+          <option value="6">6 個月</option>
+        </select>
+        <button class="btn" id="btnPurgeLeave" style="white-space:nowrap">清除其餘</button>
+      </div>
+      <div class="small-note" style="margin-top:4px">設定裡開放的月份一律保留，不列入清除範圍。</div>
+    </section>
 
     <div class="m-actions">
       <button class="btn primary" id="btnLeaveCfgSave">儲存</button>
@@ -2525,19 +2546,26 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 
 <!-- 後台：劃假 -->
 <div class="overlay" id="ovCfgLeave">
-  <div class="modal">
+  <div class="modal" data-pgroot>
     <div class="m-title">劃假</div>
     <label class="cfg-row"><input type="checkbox" id="cfgLeaveOn"><span>開放夥伴劃假</span></label>
+    <div class="pg-tabs" role="tablist">
+      <button type="button" class="pg-t on" data-pgt="0" role="tab">開放月份</button>
+      <button type="button" class="pg-t" data-pgt="1" role="tab">送出前檢查</button>
+    </div>
+    <section class="pg on" role="tabpanel">
     <div id="cfgLeaveBox" style="display:none">
       <div id="cfgLeaveRounds"></div>
       <button type="button" class="btn lv-radd" id="btnCfgLeaveAdd">＋ 新增月份</button>
       <div class="small-note" style="margin-top:6px">可同時開放好幾個月，每個月各自設定開放期間與截止後的候補。補位抽籤在劃假的「⚙ 開放設定」設定。</div>
     </div>
-    <div class="hr"></div>
-    <div class="sec-label">送出前檢查</div>
+    <div class="pg-empty" id="cfgLeaveOffNote">勾選上方「開放夥伴劃假」後，設定要開放的月份與期間。</div>
+    </section>
+    <section class="pg" role="tabpanel">
     <div class="cfg-row lvset-chk"><label style="display:inline-flex;align-items:center;gap:8px"><input type="checkbox" id="cfgLeaveChk"><span>送出前檢查時段</span></label>
       <span class="lvset-min" id="cfgLeaveChkBox">時數下限<select class="txt" id="cfgLeaveMinH"></select></span></div>
     <div class="small-note" style="margin-top:6px">每次開放劃假都適用，不管由哪位主管開放。劃「只能上這段／只能上到／幾點之後才能上」的日子，排不進任何班段或時數未滿下限時，送出前會先列出來。</div>
+    </section>
     <div class="m-actions"><button class="btn primary cfg-back">完成</button></div>
   </div>
 </div>
@@ -2749,11 +2777,12 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 </div>
 
 <!-- 推播通知：每支手機各自開啟 -->
-<div class="overlay" id="ovNotify"><div class="modal" style="max-width:440px">
+<div class="overlay" id="ovNotify"><div class="modal" style="max-width:440px" data-pgroot>
   <div class="m-title">通知</div>
   <div class="m-sub">App 沒打開時，也能在手機上收到通知。</div>
   <div class="nt-card" id="ntCard"></div>
   <div class="sec-label" id="ntListLabel">要收的通知</div>
+  <div id="ntTabs"></div>
   <div class="nt-list" id="ntList"></div>
   <div class="small-note" id="ntFoot">設定只對這支手機有效；換手機或重新加入主畫面後，要再開啟一次。</div>
   <div class="m-actions"><button class="btn primary" id="btnNtDone">完成</button></div>
@@ -2824,12 +2853,17 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 
 <!-- 外觀設定：只存在這台裝置，不會影響其他人看到的樣子 -->
 <div class="overlay" id="ovLook">
-  <div class="modal">
+  <div class="modal" data-pgroot>
     <div class="m-title">外觀設定</div>
     <div class="m-sub">僅改變本裝置的顯示方式，不影響班表內容與其他夥伴的畫面。</div>
 
     <div class="lk-prev" id="lkPrev"></div>
 
+    <div class="pg-tabs" role="tablist">
+      <button type="button" class="pg-t on" data-pgt="0" role="tab">文字與格子</button>
+      <button type="button" class="pg-t" data-pgt="1" role="tab">顏色</button>
+    </div>
+    <section class="pg on" role="tabpanel">
     <div class="lk-row">
       <div class="lk-lab">字體</div>
       <div class="lk-seg" data-k="font">
@@ -2855,6 +2889,8 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <button data-v="s">淡</button><button data-v="m">標準</button><button data-v="l">深</button>
       </div>
     </div>
+    </section>
+    <section class="pg" role="tabpanel">
     <div class="lk-row">
       <div class="lk-lab">重點色 <small id="lkAccName"></small></div>
       <div class="lk-sw" id="lkAccent"></div>
@@ -2890,6 +2926,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <button data-v="auto">跟隨系統</button><button data-v="light">淺色</button><button data-v="dark">深色</button>
       </div>
     </div>
+    </section>
 
     <div class="m-actions">
       <button class="btn" id="btnLookReset">還原預設</button>
@@ -2913,8 +2950,18 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 
 <!-- 如何使用 -->
 <div class="overlay" id="ovHelp">
-  <div class="modal">
+  <div class="modal" data-pgroot>
     <div class="m-title">如何使用</div>
+    <div class="pg-tabs" role="tablist">
+      <button type="button" class="pg-t on" data-pgt="0" role="tab">教學</button>
+      <button type="button" class="pg-t" data-pgt="1" role="tab">符號</button>
+      <button type="button" class="pg-t" data-pgt="2" role="tab">排班</button>
+      <button type="button" class="pg-t" data-pgt="3" role="tab">劃假</button>
+      <button type="button" class="pg-t" data-pgt="4" role="tab">換班</button>
+      <button type="button" class="pg-t" data-pgt="5" role="tab">通知</button>
+      <button type="button" class="pg-t" data-pgt="6" role="tab">其他</button>
+    </div>
+    <section class="pg on" role="tabpanel">
     <div class="help-btns">
       <button class="btn" id="btnTourReplay">▶ 完整新手教學</button>
       <button class="btn" id="btnTourMain">📋 功能介紹</button>
@@ -2934,6 +2981,25 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <button class="btn edit-only" id="btnPracAcct">👤 帳號審核練習</button>
       <button class="btn edit-only" id="btnPracDraw">🎲 補位抽籤練習</button>
     </div>
+    <div class="hr"></div>
+    <div class="sec-label">打開 App</div>
+    <ul class="hul">
+      <li>第一次以夥伴代碼或主管代碼開啟時，播放對應的完整新手教學，每支裝置各播放一次：依序介紹各項功能，並打開排班、發布、人員、劃假、換班、通知的畫面預覽，只看不用操作。</li>
+      <li>本頁最上方可重看完整新手教學，或直接查看其中一部分：「📋 功能介紹」僅介紹畫面與各項功能，不含預覽。</li>
+      <li>「練習操作」實際點一次：主管有排班、開放劃假、＋人員、發布、帳號審核、補位抽籤；夥伴與主管都有劃假、換班／代班、加班時數。練習中雲端不寫入、不存檔、不會送出或發布；用到示範資料的（加班時數、帳號審核、補位抽籤）結束後換回原本的畫面。</li>
+      <li>本頁最上方的「🏖 劃假練習」開啟<b>練習畫面</b>，依序操作一次劃假（選擇姓名、劃假方式、日期、送出）：名單為示範用的 Rich、Amanda，劃假未開放時亦可練習，內容不會送出或儲存。</li>
+      <li class="edit-only">「📝 排班練習」實際點選一格，依序操作班別、自訂時間、排休、特休等假別與特定時段；教學中排入的內容不會儲存，結束後自動還原。班表尚無人員時以示範班表練習。未看過時，第一次按「🔒 排班」解鎖會自動開始。</li>
+      <li class="edit-only">「⚙ 開放劃假練習」逐項介紹開放劃假的設定（月份、期間、候補、個別開放、紀錄保留），最後可實際按一次「儲存」查看結果，設定不會變更。未看過時，第一次開啟劃假的「⚙ 開放設定」會自動開始。</li>
+      <li class="view-only">主管發布或更新班表時，工具列的 🔔 出現紅點，開啟 App 時也會跳出通知；點 🔔 可查看發布的日期，更新時分兩種列出：<b>新排</b>＝原本未排的格子排上了；<b>異動</b>＝原本已有標示的格子有更改（包含改回未排）。點選即切換到該月份。尚未發布的月份顯示「尚未發布」。已封存的年份也可以選擇查看。</li>
+      <li>內容多的視窗分成幾頁：點上方的標籤，或在內容上左右滑動切換；儲存、關閉等按鈕固定在視窗最下面。</li>
+      <li>有新版本時，打開 App 或切回 App 會自動更新；排班中或視窗開著時，等鎖定、關閉後才更新。</li>
+      <li>本頁最上方的「📲 安裝到手機」：Android 與 iPhone／iPad 的安裝步驟示意圖；Android 的 Chrome 可直接按「直接安裝」。安裝後由主畫面的「我的班表」圖示開啟。</li>
+      <li>LINE 內建的瀏覽器無法安裝，代碼也不會保留到手機的瀏覽器。從 LINE 點網址時會自動改用預設瀏覽器開啟；仍在 LINE 內時，畫面上方會提示改用「以預設瀏覽器開啟」。<span class="edit-only">傳網址給夥伴時，可用「⋯ → 代碼 → 複製邀請訊息（LINE 用）」，網址與夥伴代碼一起複製。</span></li>
+      <li>App 啟動或下拉重整時會播開啟動畫，點一下畫面可跳過。從其他 App 切回來不會重播，畫面維持在原本的位置。</li>
+      <li>啟動或下拉重整時，表格從最上面開始。看的是本月時，左右自動捲動，讓今天出現在畫面中；其他月份從 1 號開始。整個月份一次放得下時（例如電腦的大螢幕）不捲動。</li>
+    </ul>
+    </section>
+    <section class="pg" role="tabpanel">
     <div class="sec-label">表格符號</div>
     <div class="legend">
       <span>╱ 尚未排班</span>
@@ -2973,24 +3039,8 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <dt class="c-amber">黃色</dt><dd>出勤天數超標，含跨月。正職：連續出勤超過 6 天。計時／支援：任 7 天內休息不到 2 天。加班統計採用同一套判定。</dd>
     </dl>
     <ul class="hul"><li>點選驚嘆號可查看該日的詳細原因。</li></ul>
-
-    <div class="hr"></div>
-    <div class="sec-label">打開 App</div>
-    <ul class="hul">
-      <li>第一次以夥伴代碼或主管代碼開啟時，播放對應的完整新手教學，每支裝置各播放一次：依序介紹各項功能，並打開排班、發布、人員、劃假、換班、通知的畫面預覽，只看不用操作。</li>
-      <li>本頁最上方可重看完整新手教學，或直接查看其中一部分：「📋 功能介紹」僅介紹畫面與各項功能，不含預覽。</li>
-      <li>「練習操作」實際點一次：主管有排班、開放劃假、＋人員、發布、帳號審核、補位抽籤；夥伴與主管都有劃假、換班／代班、加班時數。練習中雲端不寫入、不存檔、不會送出或發布；用到示範資料的（加班時數、帳號審核、補位抽籤）結束後換回原本的畫面。</li>
-      <li>本頁最上方的「🏖 劃假練習」開啟<b>練習畫面</b>，依序操作一次劃假（選擇姓名、劃假方式、日期、送出）：名單為示範用的 Rich、Amanda，劃假未開放時亦可練習，內容不會送出或儲存。</li>
-      <li class="edit-only">「📝 排班練習」實際點選一格，依序操作班別、自訂時間、排休、特休等假別與特定時段；教學中排入的內容不會儲存，結束後自動還原。班表尚無人員時以示範班表練習。未看過時，第一次按「🔒 排班」解鎖會自動開始。</li>
-      <li class="edit-only">「⚙ 開放劃假練習」逐項介紹開放劃假的設定（月份、期間、候補、個別開放、紀錄保留），最後可實際按一次「儲存」查看結果，設定不會變更。未看過時，第一次開啟劃假的「⚙ 開放設定」會自動開始。</li>
-      <li class="view-only">主管發布或更新班表時，工具列的 🔔 出現紅點，開啟 App 時也會跳出通知；點 🔔 可查看發布的日期，更新時分兩種列出：<b>新排</b>＝原本未排的格子排上了；<b>異動</b>＝原本已有標示的格子有更改（包含改回未排）。點選即切換到該月份。尚未發布的月份顯示「尚未發布」。已封存的年份也可以選擇查看。</li>
-      <li>有新版本時，打開 App 或切回 App 會自動更新；排班中或視窗開著時，等鎖定、關閉後才更新。</li>
-      <li>本頁最上方的「📲 安裝到手機」：Android 與 iPhone／iPad 的安裝步驟示意圖；Android 的 Chrome 可直接按「直接安裝」。安裝後由主畫面的「我的班表」圖示開啟。</li>
-      <li>LINE 內建的瀏覽器無法安裝，代碼也不會保留到手機的瀏覽器。從 LINE 點網址時會自動改用預設瀏覽器開啟；仍在 LINE 內時，畫面上方會提示改用「以預設瀏覽器開啟」。<span class="edit-only">傳網址給夥伴時，可用「⋯ → 代碼 → 複製邀請訊息（LINE 用）」，網址與夥伴代碼一起複製。</span></li>
-      <li>App 啟動或下拉重整時會播開啟動畫，點一下畫面可跳過。從其他 App 切回來不會重播，畫面維持在原本的位置。</li>
-      <li>啟動或下拉重整時，表格從最上面開始。看的是本月時，左右自動捲動，讓今天出現在畫面中；其他月份從 1 號開始。整個月份一次放得下時（例如電腦的大螢幕）不捲動。</li>
-    </ul>
-
+    </section>
+    <section class="pg" role="tabpanel">
     <div class="edit-only">
       <div class="hr"></div>
       <div class="sec-label">排班</div>
@@ -3050,26 +3100,8 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li>該列最左側的<b style="color:var(--blue)">月總 ○h</b>為全店本月工時，每班已<b>扣</b>除休息；職災、公差的時數也算在內，特休、事假、颱風假不算。</li>
       <li>點選月總可查看正職／計時／支援分組與各員時數。</li>
     </ul>
-
-    <div class="hr"></div>
-    <div class="sec-label">通知</div>
-    <ul class="hul">
-      <li>「⋯ 更多 → 通知」可開啟這支手機的通知，App 沒打開時也收得到。每支手機各自開啟、各自設定要收哪幾種。</li>
-      <li>iPhone 要 iOS 16.4 以上，並從主畫面的圖示打開班表才能開啟；用 Safari 開網址收不到。Android 用 Chrome 即可。</li>
-      <li class="view-only">可收：班表發布或更新、換班、主管公告、上班提醒、劃假開放、個別開放劃假、劃假截止提醒（截止前 1～24 小時，還沒劃假才提醒）、補位抽籤結果。預設開啟班表發布、換班、主管公告、個別開放劃假。</li>
-      <li class="view-only">班表更新時，動到自己的班會寫出日期，例如「你的 12/20 有變動」；勾選「只在動到我的班時通知」，沒動到自己的班就不通知（第一次發布照常通知）。需帳號驗證開且已綁定名字。</li>
-      <li class="view-only">上班提醒：可選前一晚 20:00／21:00／22:00，或上班前 1／2／3 小時；只看已發布的班，休假與整天特休不提醒。需帳號驗證開且已綁定名字。</li>
-      <li class="view-only">主管公告：已開啟通知的手機收到推播；打開 App 時也會跳出一次沒看過的公告，🔔 最上方列出 30 天內的公告。</li>
-      <li class="view-only">申請帳號後、等待主管啟用時，可在等待畫面按「審核結果通知我」，通過或退回時會通知。iPhone 用 Safari 開的，等待畫面會有「怎麼加入主畫面」；加入後從圖示打開要再登入一次。</li>
-      <li>點通知會直接打開相關的畫面：班表發布、補位抽籤、帳號通過、上班提醒 → 班表；換班 → 換班；劃假開放 → 劃假；截止提醒 → 還沒劃假就開劃假，已經送出就只開班表；主管公告 → 顯示那則公告。</li>
-      <li class="edit-only">主管代碼可收：班表發布或更新、主管公告（其他主管發的；自己發的不通知）、換班待核准、帳號申請待核准、夥伴劃假、主管劃假、劃假截止摘要；綁定名字的主管也可收上班提醒。</li>
-      <li class="edit-only"><b>夥伴劃假／主管劃假</b>：依劃假的人在帳號裡的身分分開勾選。有人新增、修改或取消劃假時通知，寫法同 🔔 最近異動，例如「小明：新增 12/20、12/21・取消 12/25」，截止後的修改加「（候補）」；同一個人同一個月連續修改，通知只留最新一則。自己的劃假、自己幫別人改的不通知自己。點了打開 🔔。</li>
-      <li class="edit-only"><b>劃假截止摘要</b>：截止時通知一次，例如「1 月劃假已截止：送出 12 人；未送出：小明、小華；可上班人數不足 3 天」。未送出不列支援人員；有開「截止後補位抽籤」才寫人數不足的天數（算法同全員總覽）。點了打開劃假的全員總覽。</li>
-      <li class="edit-only"><b>📣 公告</b>：🔔 最上方「發公告」，輸入一句話（最多 100 字）推播給全員，夥伴與其他主管都會收到；沒開通知的人打開 App 時跳出一次。公告保留 30 天、最多 10 則，可刪除（已送出的推播不會收回）。帳號驗證開時要用主管帳號登入才能發送。</li>
-      <li>代碼有開帳號驗證時，要先用已啟用的帳號登入；沒開帳號驗證的代碼只能收全體通知（班表發布、劃假開放、主管公告）。登出時，這支手機的通知會一起關閉。</li>
-      <li>本頁最上方的「🔔 通知教學」可重看通知的介紹。</li>
-    </ul>
-
+    </section>
+    <section class="pg" role="tabpanel">
     <div class="hr"></div>
     <div class="sec-label">劃假</div>
     <ul class="hul">
@@ -3169,7 +3201,8 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <li>按「標示已讀」後紅點即消失。已讀狀態每台裝置各自記錄，換一台裝置要再按一次。</li>
       </ul>
     </div>
-
+    </section>
+    <section class="pg" role="tabpanel">
     <div class="hr"></div>
     <div class="sec-label">換班　·　代班</div>
     <ul class="hul">
@@ -3185,7 +3218,28 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li>申請後那幾格的班表有異動，或已過了換班的日期，申請即失效，不會寫入班表。</li>
       <li>App 不會自動傳送訊息。送出、同意、婉拒、撤回、核准、退回或登記後，跳出「傳送通知」：列出要通知的人與訊息內容，按「用 LINE 傳送」在 LINE 勾選這幾位（可一次勾選多位），或傳到有他們的群組；電腦上按「複製訊息」再貼上。之後可在「申請紀錄」的「傳送通知」再傳一次。</li>
     </ul>
-
+    </section>
+    <section class="pg" role="tabpanel">
+    <div class="hr"></div>
+    <div class="sec-label">通知</div>
+    <ul class="hul">
+      <li>「⋯ 更多 → 通知」可開啟這支手機的通知，App 沒打開時也收得到。每支手機各自開啟、各自設定要收哪幾種。</li>
+      <li>iPhone 要 iOS 16.4 以上，並從主畫面的圖示打開班表才能開啟；用 Safari 開網址收不到。Android 用 Chrome 即可。</li>
+      <li class="view-only">可收：班表發布或更新、換班、主管公告、上班提醒、劃假開放、個別開放劃假、劃假截止提醒（截止前 1～24 小時，還沒劃假才提醒）、補位抽籤結果。預設開啟班表發布、換班、主管公告、個別開放劃假。</li>
+      <li class="view-only">班表更新時，動到自己的班會寫出日期，例如「你的 12/20 有變動」；勾選「只在動到我的班時通知」，沒動到自己的班就不通知（第一次發布照常通知）。需帳號驗證開且已綁定名字。</li>
+      <li class="view-only">上班提醒：可選前一晚 20:00／21:00／22:00，或上班前 1／2／3 小時；只看已發布的班，休假與整天特休不提醒。需帳號驗證開且已綁定名字。</li>
+      <li class="view-only">主管公告：已開啟通知的手機收到推播；打開 App 時也會跳出一次沒看過的公告，🔔 最上方列出 30 天內的公告。</li>
+      <li class="view-only">申請帳號後、等待主管啟用時，可在等待畫面按「審核結果通知我」，通過或退回時會通知。iPhone 用 Safari 開的，等待畫面會有「怎麼加入主畫面」；加入後從圖示打開要再登入一次。</li>
+      <li>點通知會直接打開相關的畫面：班表發布、補位抽籤、帳號通過、上班提醒 → 班表；換班 → 換班；劃假開放 → 劃假；截止提醒 → 還沒劃假就開劃假，已經送出就只開班表；主管公告 → 顯示那則公告。</li>
+      <li class="edit-only">主管代碼可收：班表發布或更新、主管公告（其他主管發的；自己發的不通知）、換班待核准、帳號申請待核准、夥伴劃假、主管劃假、劃假截止摘要；綁定名字的主管也可收上班提醒。</li>
+      <li class="edit-only"><b>夥伴劃假／主管劃假</b>：依劃假的人在帳號裡的身分分開勾選。有人新增、修改或取消劃假時通知，寫法同 🔔 最近異動，例如「小明：新增 12/20、12/21・取消 12/25」，截止後的修改加「（候補）」；同一個人同一個月連續修改，通知只留最新一則。自己的劃假、自己幫別人改的不通知自己。點了打開 🔔。</li>
+      <li class="edit-only"><b>劃假截止摘要</b>：截止時通知一次，例如「1 月劃假已截止：送出 12 人；未送出：小明、小華；可上班人數不足 3 天」。未送出不列支援人員；有開「截止後補位抽籤」才寫人數不足的天數（算法同全員總覽）。點了打開劃假的全員總覽。</li>
+      <li class="edit-only"><b>📣 公告</b>：🔔 最上方「發公告」，輸入一句話（最多 100 字）推播給全員，夥伴與其他主管都會收到；沒開通知的人打開 App 時跳出一次。公告保留 30 天、最多 10 則，可刪除（已送出的推播不會收回）。帳號驗證開時要用主管帳號登入才能發送。</li>
+      <li>代碼有開帳號驗證時，要先用已啟用的帳號登入；沒開帳號驗證的代碼只能收全體通知（班表發布、劃假開放、主管公告）。登出時，這支手機的通知會一起關閉。</li>
+      <li>本頁最上方的「🔔 通知教學」可重看通知的介紹。</li>
+    </ul>
+    </section>
+    <section class="pg" role="tabpanel">
     <div class="hr"></div>
     <div class="sec-label">帳號</div>
     <ul class="hul">
@@ -3289,6 +3343,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <li>每組主管代碼各有獨立設定，亦可於此設定其他主管代碼。行事曆例外：所有主管代碼共用，儲存後套用到全部主管代碼。</li>
       </ul>
     </div>
+    </section>
 
     <div class="m-actions">
       <button class="btn" id="btnCloseHelp">關閉</button>
@@ -6434,7 +6489,7 @@ function openLeaveCfg(){
   syncLcBox();
   lcChkNote();
   renderPurgeInfo();
-  document.getElementById('ovLeaveCfg').classList.add('show');
+  pgReset(document.querySelector('#ovLeaveCfg .modal'));document.getElementById('ovLeaveCfg').classList.add('show');
   if(!viewerMode&&!tourSeen('lcfg')&&!document.getElementById('tour'))setTimeout(()=>startTour('lcfg'),350); // 第一次：帶著看一遍
 }
 function lvChkText(L){ // 送出前檢查時段的狀態（後台設定，每次開放劃假都適用）
@@ -6508,6 +6563,7 @@ function lvCardHtml(P,withDraw){
       '<div id="'+P+'DrawBox">'+
         '<div class="lvset-row"><span class="lvset-l">平日</span><span>最少可上班</span><select class="txt dr-num" id="'+P+'DrawWk" aria-label="平日最少可上班人數"></select><span>人</span></div>'+
         '<div class="lvset-row"><span class="lvset-l">假日</span><span>最少可上班</span><select class="txt dr-num" id="'+P+'DrawHd" aria-label="假日最少可上班人數"></select><span>人</span></div>'+
+        '<div class="small-note" style="margin-top:4px">這個月截止後，「全員總覽」列出可上班人數低於門檻的日子，按「補位抽籤」才抽，結果只是建議。只算正職、計時；假日＝週六、週日與國定假日。</div>'+
       '</div></div>':'')+
   '</div>';
 }
@@ -6664,11 +6720,8 @@ function resetLateTo(P){ // 換了劃哪個月：候補截止日跟著換成新�
 function syncLcBox(){
   const on=document.getElementById('lcOn').checked;
   document.getElementById('lcBox').style.display=on?'':'none';
+  document.getElementById('lcOffNote').style.display=on?'none':'';
   lvCardsEach('lc',lvCardSync);
-  const dr=lvCardsList('lc').some(r=>r.draw);
-  document.getElementById('lcDrawHint').textContent=dr
-    ?'補位抽籤只算班表上的正職、計時；假日＝週六、週日與國定假日（班表上的紅字日）。那個月截止後，「全員總覽」列出可上班人數低於門檻的日子，按「補位抽籤」才會抽，結果只是建議。'
-    :'截止後補位抽籤：可上班人數低於門檻的日子，可從當天劃「整天不能上」的人中抽籤，作為排班建議。';
 }
 document.getElementById('lcOn').addEventListener('change',()=>{
   if(document.getElementById('lcOn').checked)lvCardsEach('lc',P=>{const R=lvCardRead(P);if(!R.from||R.to<todayStr())leaveFreshDates(P)}); // 打開時：過期的日期先帶今天起
@@ -6719,10 +6772,10 @@ document.getElementById('btnLeaveCfgSave').addEventListener('click',()=>{
     showToast(msg+'（教學示範，設定未變更）',3500);
     return;
   }
-  const list=lvCardsList('lc'),on=document.getElementById('lcOn').checked;
-  const er=lvRoundsErr(on,list);if(er){alert(er);return}
+  const list=lvCardsList('lc'),on=document.getElementById('lcOn').checked,pr=document.querySelector('#ovLeaveCfg .modal');
+  const er=lvRoundsErr(on,list);if(er){pgGo(pr,0);alert(er);return}
   const sf=lcSoloForm(); // 填了個別開放、還沒按「儲存個別開放」：一併存
-  if(sf&&sf.err){alert('個別開放：'+sf.err);return}
+  if(sf&&sf.err){pgGo(pr,1);alert('個別開放：'+sf.err);return}
   if(sf){lcSolo=lcSolo.filter(s=>s.sid!==sf.sid).concat([sf]);renderLcSolo();lcSoloResetForm()}
   const nl=lvSaveShape({on,solo:lcSolo.filter(lvSoloLive), // 已結束的個別開放存檔時順手清掉
     chk:!!cfg().leave.chk,minH:cfg().leave.minH},list); // 「送出前檢查」在後台設定，這裡原樣保留
@@ -8473,8 +8526,15 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151221.038';
+const APP_VERSION='4.1151223.039';
 const CHANGELOG=[
+  {v:'2026.12.23',ver:'4.1151223.039',add:[
+    ['內容多的視窗分成幾頁，點上方的標籤或在內容上左右滑動切換：「如何使用」、外觀設定、通知設定先改。'],
+    ['劃假的「⚙ 開放設定」分成〔開放月份〕〔個別開放〕〔劃假紀錄〕；後台「劃假」分成〔開放月份〕〔送出前檢查〕。',1],
+    ['視窗最下面的儲存、取消、關閉等按鈕固定在底部，內容再長也不用捲到底。']
+  ],fix:[
+    ['劃假開放設定：只有一個月也用框框起來，標題寫月份與目前狀態；補位抽籤的說明移到框裡，「＋ 新增月份」改成虛線外框。',1]
+  ]},
   {v:'2026.12.21',ver:'4.1151221.038',add:[
     ['劃假可以同時開放好幾個月，每個月各自設定開放期間、截止後的候補與補位抽籤（「⚙ 開放設定」按「＋ 新增月份」；後台「劃假」也可以）。',1],
     ['同時開放兩個月以上時，劃假視窗上方可以切換月份，標出各月的截止或開放時間，已送出的月份打 ✓；預設打開最早截止的月份。'],
@@ -8969,7 +9029,10 @@ const TOUR_KEYS={view:'paiban-tour-v1',edit:'paiban-tour-mgr-v1',leave:'paiban-t
   ntv:'paiban-tour-nt-v1',ntm:'paiban-tour-nt-mgr-v1'};
 function tourSeen(role){try{return !!localStorage.getItem(TOUR_KEYS[role])}catch(e){return true}} // 讀不到就當看過，免得每次都跳
 function tourMark(role){try{localStorage.setItem(TOUR_KEYS[role],String(Date.now()))}catch(e){}}
-function tourShown(el){return el&&el.getClientRects().length&&el.getBoundingClientRect().width>0?el:null}
+function tourShown(el){
+  if(el&&!el.getClientRects().length)pgReveal(el); // 在別的分頁：先切到那一頁
+  return el&&el.getClientRects().length&&el.getBoundingClientRect().width>0?el:null;
+}
 function tourView(){ // 表格框裡真正看得到的範圍：扣掉上方固定的日期列、左邊固定的名字欄
   const wrap=document.querySelector('.sheet-wrap');if(!wrap)return null;
   const wr=wrap.getBoundingClientRect(),th=wrap.querySelector('thead'),nc=wrap.querySelector('th.corner');
@@ -10060,7 +10123,9 @@ document.getElementById('btnHelp').addEventListener('click',()=>{
   // 檢視模式只列出唯讀身分用得到的功能，編輯功能的說明整段隱藏
   document.querySelectorAll('#ovHelp .edit-only').forEach(el=>el.style.display=viewerMode?'none':'');
   document.querySelectorAll('#ovHelp .view-only').forEach(el=>el.style.display=viewerMode?'':'none');
+  const hr=document.querySelector('#ovHelp [data-pgroot]');pgReset(hr);
   document.getElementById('ovHelp').classList.add('show');
+  pgTrimHr(hr);
 });
 document.getElementById('btnCloseHelp').addEventListener('click',()=>document.getElementById('ovHelp').classList.remove('show'));
 (function(){ // 有任何視窗開著，就在 <html> 加上 ov-open（不用改每個開關視窗的地方）
@@ -10205,6 +10270,7 @@ function syncLookUI(){
 })();
 document.getElementById('btnLook').addEventListener('click',()=>{
   syncLookUI();
+  pgReset(document.querySelector('#ovLook [data-pgroot]'));
   document.getElementById('ovLook').classList.add('show');
 });
 document.getElementById('btnLookReset').addEventListener('click',()=>{UI.reset();syncLookUI();showToast('已還原預設外觀')});
@@ -10753,7 +10819,7 @@ async function pushSavePrefs(){
   try{await FB.setDoc(FB.doc(FB.db,'pushTokens',pushDev()),{prefs:pushPrefs(),leadH:pushLead(),at:FB.serverTimestamp()},{merge:true})}
   catch(e){showToast('設定沒有存到雲端，請檢查網路。')}
 }
-function openNotify(){document.getElementById('ovMore').classList.remove('show');ntRender();document.getElementById('ovNotify').classList.add('show')}
+function openNotify(){document.getElementById('ovMore').classList.remove('show');{const r=document.querySelector('#ovNotify [data-pgroot]');r.dataset.pgcur='0';r.style.minHeight=''}ntRender();document.getElementById('ovNotify').classList.add('show')}
 function ntRender(){
   const card=document.getElementById('ntCard'),list=document.getElementById('ntList');if(!card)return;
   const env=pushEnv(),w=pushWho(),on=pushIsOn(w);
@@ -10773,10 +10839,16 @@ function ntRender(){
   document.getElementById('ntListLabel').style.display=types.length?'':'none';
   list.style.display=types.length?'':'none';
   const sh=pushShAt();
-  list.innerHTML=types.map(([k,t,d])=>'<label class="nt-item"><input type="checkbox" data-ntk="'+k+'"'+(p[k]?' checked':'')+'><div><div class="nt-t">'+t+'</div><div class="nt-d">'+d+'</div>'+
+  const ntItem=([k,t,d])=>'<label class="nt-item"><input type="checkbox" data-ntk="'+k+'"'+(p[k]?' checked':'')+'><div><div class="nt-t">'+t+'</div><div class="nt-d">'+d+'</div>'+
     (k==='lvRemind'?'<div class="nt-lead">截止前<select class="txt" id="ntLead">'+PUSH_LEADS.map(x=>'<option value="'+x+'"'+(x===lead?' selected':'')+'>'+x+' 小時</option>').join('')+'</select>提醒</div>':'')+
     (k==='shift'?'<div class="nt-lead">時間<select class="txt nt-sh" id="ntShAt">'+PUSH_SHAT.map(x=>'<option value="'+x[0]+'"'+(x[0]===sh?' selected':'')+'>'+x[1]+'</option>').join('')+'</select></div>':'')+'</div></label>'+
-    (k==='pub'&&w.role!=='mgr'&&!w.anon?'<label class="nt-item nt-sub'+(p.pub?'':' dim')+'"><input type="checkbox" data-ntk="pubMine"'+(p.pubMine?' checked':'')+(p.pub?'':' disabled')+'><div><div class="nt-t">只在動到我的班時通知</div><div class="nt-d">班表更新沒動到自己的班就不通知；第一次發布照常通知。</div></div></label>':'')).join('');
+    (k==='pub'&&w.role!=='mgr'&&!w.anon?'<label class="nt-item nt-sub'+(p.pub?'':' dim')+'"><input type="checkbox" data-ntk="pubMine"'+(p.pubMine?' checked':'')+(p.pub?'':' disabled')+'><div><div class="nt-t">只在動到我的班時通知</div><div class="nt-d">班表更新沒動到自己的班就不通知；第一次發布照常通知。</div></div></label>':'');
+  const LVK=['lvChgS','lvChgM','lvSum','lvOpen','solo','lvRemind','draw'],g1=types.filter(x=>!LVK.includes(x[0])),g2=types.filter(x=>LVK.includes(x[0]));
+  const root=document.querySelector('#ovNotify [data-pgroot]'),cur=pgCur(root),split=types.length>4&&g1.length&&g2.length; // 項目多時分成〔一般〕〔劃假〕兩頁
+  document.getElementById('ntTabs').innerHTML=split?'<div class="pg-tabs" role="tablist"><button type="button" class="pg-t on" data-pgt="0" role="tab">一般（'+g1.length+'）</button><button type="button" class="pg-t" data-pgt="1" role="tab">劃假（'+g2.length+'）</button></div>':'';
+  list.innerHTML=split?'<section class="pg on" role="tabpanel">'+g1.map(ntItem).join('')+'</section><section class="pg" role="tabpanel">'+g2.map(ntItem).join('')+'</section>'
+    :types.map(ntItem).join('');
+  if(split)pgGo(root,cur,true);
   list.classList.toggle('off',!canList);
   const b=id=>document.getElementById(id);
   if(b('btnNtOn'))b('btnNtOn').onclick=pushEnable;
@@ -12623,6 +12695,7 @@ function fillLeaveCfg(L){
 function syncLeaveCfgBox(){
   const on=document.getElementById('cfgLeaveOn').checked;
   document.getElementById('cfgLeaveBox').style.display=on?'':'none';
+  document.getElementById('cfgLeaveOffNote').style.display=on?'none':'';
   lvCardsEach('cfgLeave',lvCardSync);
   document.getElementById('cfgLeaveChkBox').style.display=document.getElementById('cfgLeaveChk').checked?'':'none';
 }
@@ -12782,7 +12855,9 @@ document.getElementById('btnCfgLoadOther').addEventListener('click',()=>{
 });
 /* 子面板：疊在選單上開，關掉就回到選單；每次回來重算摘要 */
 document.querySelectorAll('[data-cfgpanel]').forEach(b=>b.addEventListener('click',()=>{
-  document.getElementById(b.dataset.cfgpanel).classList.add('show');
+  const ov=document.getElementById(b.dataset.cfgpanel);
+  pgReset(ov.querySelector('[data-pgroot]')); // 有分頁的從第一頁開始
+  ov.classList.add('show');
 }));
 document.querySelectorAll('.cfg-back').forEach(b=>b.addEventListener('click',()=>{
   b.closest('.overlay').classList.remove('show');
@@ -14306,6 +14381,79 @@ function swipeAsk(ov){
   document.getElementById('saDrop').textContent=c.drop||'不儲存';
   a.classList.add('show');
 }
+/* ────────── 分頁（039）：[data-pgroot] 裡放 .pg-tabs（按鈕 data-pgt）和好幾個 .pg（data-pgi）。點標籤或左右滑換頁 ────────── */
+function pgRootOf(el){return el&&el.closest?el.closest('[data-pgroot]'):null}
+function pgCur(root){return +(root&&root.dataset.pgcur)||0}
+function pgGo(root,i,noAnim){
+  if(!root)return;
+  const pages=[...root.querySelectorAll(':scope .pg')].filter(p=>pgRootOf(p)===root),tabs=[...root.querySelectorAll('.pg-tabs [data-pgt]')].filter(t=>pgRootOf(t)===root);
+  const vis=pages.filter((p,k)=>!tabs[k]||tabs[k].style.display!=='none').map(p=>pages.indexOf(p)); // 藏起來的分頁（例如夥伴看不到的）跳過
+  if(!vis.length)return;
+  i=Math.max(0,Math.min(pages.length-1,i));
+  if(!vis.includes(i))i=vis[0];
+  const old=pgCur(root),changed=old!==i||!pages[i].classList.contains('on');
+  const m0=root.closest('.modal');
+  if(changed&&!noAnim&&m0)m0.style.minHeight=Math.max(parseFloat(m0.style.minHeight)||0,m0.offsetHeight)+'px'; // 換到比較短的頁，視窗不要突然縮下去
+  pages.forEach((p,k)=>{const on=k===i;p.classList.toggle('on',on);p.classList.toggle('pg-l',on&&i<old);p.style.animation=on&&noAnim?'none':''});
+  tabs.forEach((t,k)=>{t.classList.toggle('on',k===i);t.setAttribute('aria-selected',k===i?'true':'false')});
+  root.dataset.pgcur=i;
+  if(tabs[i]&&tabs[i].scrollIntoView)tabs[i].scrollIntoView({block:'nearest',inline:'nearest'});
+  const m=root.closest('.modal')||root,bar=root.querySelector('.pg-tabs');
+  if(changed&&m&&bar&&m.scrollTop>bar.offsetTop-16)m.scrollTop=Math.max(0,bar.offsetTop-16); // 新的一頁從頭看
+  if(changed)root.dispatchEvent(new CustomEvent('pgchange',{detail:{i}}));
+}
+function pgReset(root){if(!root)return;const m=root.closest('.modal');if(m)m.style.minHeight='';pgGo(root,0,true)}
+function pgTrimHr(root){ // 每一頁最上面的分隔線不要（夥伴、主管看到的第一段不同，打開時再算）
+  if(!root)return;
+  root.querySelectorAll('.pg').forEach(pg=>{
+    pg.querySelectorAll('[data-pgtrim]').forEach(e=>{e.style.display='';e.removeAttribute('data-pgtrim')});
+    const was=pg.classList.contains('on');if(!was){pg.style.display='block'}
+    const first=[...pg.querySelectorAll('.hr,.sec-label,.help-btns,.legend,ul,dl')].find(e=>e.getClientRects().length);
+    if(first&&first.classList.contains('hr')){first.style.display='none';first.setAttribute('data-pgtrim','1')}
+    if(!was)pg.style.display='';
+  });
+}
+function pgReveal(el){ // el 在沒顯示的分頁裡：切到那一頁（教學、檢查欄位時用）
+  const pg=el&&el.closest?el.closest('.pg'):null;if(!pg||pg.classList.contains('on'))return;
+  const root=pgRootOf(pg);if(!root||!root.closest('.overlay.show'))return;
+  const pages=[...root.querySelectorAll(':scope .pg')].filter(p=>pgRootOf(p)===root);
+  pgGo(root,pages.indexOf(pg),true);
+}
+function pgStep(root,d){ // 往左右走一頁（跳過藏起來的）
+  const tabs=[...root.querySelectorAll('.pg-tabs [data-pgt]')].filter(t=>pgRootOf(t)===root);
+  let i=pgCur(root)+d;
+  while(i>=0&&i<tabs.length&&tabs[i].style.display==='none')i+=d;
+  if(i>=0&&i<tabs.length)pgGo(root,i);
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('.pg-tabs [data-pgt]');if(!t)return;
+  pgGo(pgRootOf(t),+t.dataset.pgt);
+});
+(function(){ // 左右滑換頁：橫向移動夠遠、明顯比直向多才算；表單欄位、可以橫捲的地方不算
+  let g=null;
+  const hscroll=(el,stop)=>{for(let x=el;x&&x!==stop;x=x.parentElement){if(x.scrollWidth>x.clientWidth+2&&/(auto|scroll)/.test(getComputedStyle(x).overflowX))return true}return false};
+  document.addEventListener('touchstart',ev=>{
+    g=null;if(ev.touches.length!==1)return;
+    const pg=ev.target.closest('.pg.on');if(!pg)return;
+    const root=pgRootOf(pg);if(!root||!root.closest('.overlay.show'))return;
+    if(ev.target.closest('input,textarea,select,[data-noswipe]')||hscroll(ev.target,root))return;
+    const t=ev.touches[0];g={root,x0:t.clientX,y0:t.clientY,t0:Date.now()};
+  },{passive:true});
+  document.addEventListener('touchmove',ev=>{ // 確定是橫向滑：擋下瀏覽器自己的手勢（例如往右滑變成「上一頁」關掉視窗）
+    if(!g||ev.touches.length!==1)return;
+    const t=ev.touches[0],dx=t.clientX-g.x0,dy=t.clientY-g.y0;
+    if(!g.h&&Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)*1.6)g.h=true;
+    if(g.h&&ev.cancelable)ev.preventDefault();
+  },{passive:false});
+  document.addEventListener('touchend',ev=>{
+    if(!g)return;const x=g;g=null;
+    const t=ev.changedTouches&&ev.changedTouches[0];if(!t)return;
+    const dx=t.clientX-x.x0,dy=t.clientY-x.y0;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.6||Date.now()-x.t0>800)return;
+    if(document.getElementById('tour'))return; // 教學中不換頁
+    pgStep(x.root,dx<0?1:-1);
+  },{passive:true});
+})();
 (function(){
   let g=null;
   const scroller=(el,m)=>{for(let x=el;x&&x!==m;x=x.parentElement){if(x.scrollHeight>x.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(x).overflowY))return x}return m};
