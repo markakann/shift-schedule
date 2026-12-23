@@ -518,6 +518,7 @@ th .hname.black{color:var(--ink)}
 th .warn-row{display:flex;justify-content:center;gap:2px;margin-top:1px}
 th .cov-warn{display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;background:var(--red);border-radius:50%;width:13px;height:13px;line-height:13px;font-weight:700;cursor:pointer}
 th .cov-warn.yellow{background:#d99a00}
+th .au-shm{display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;background:var(--blue);border-radius:7px;min-width:13px;height:13px;padding:0 3px;font-weight:700;line-height:13px;cursor:pointer}
 th.nat .d-num{color:var(--red)}
 body.editing thead tr:nth-child(2) th:not(.corner){cursor:pointer}
 /* ── 備註 ── */
@@ -1696,7 +1697,7 @@ html.dark .rp-bye-d{color:#9db8a2}
 /* 列印尺寸設定：抽成獨立class，供JS在正式列印前先套用做實際量測，量測與正式列印共用同一套數字 */
 body.print-sizing{--printScale:1;width:281mm;--uiFS:1;--uiFont:var(--fontSys)}
 body.print-sizing .notes-sec{break-inside:avoid;page-break-inside:avoid}
-body.print-sizing .cov-warn,body.print-sizing .warn-row{display:none!important}
+body.print-sizing .cov-warn,body.print-sizing .au-shm,body.print-sizing .warn-row{display:none!important}
 body.print-sizing .day-cell.marked,body.print-sizing .day-cell.flash{box-shadow:none!important;outline:none!important;background-color:var(--cbg,transparent)!important;animation:none!important}
 body.print-sizing .toolbar,body.print-sizing .legend,body.print-sizing .overlay,body.print-sizing .save-hint,body.print-sizing #btnAddNote,body.print-sizing .pub-bar,body.print-sizing #lineBanner{display:none!important}
 body.print-sizing .lv-cell-tag{display:none!important}
@@ -3169,7 +3170,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="sec-label">排班</div>
       <ul class="hul">
         <li>按「🔒 排班」解鎖後方可編輯，再按一次即鎖定。</li>
-        <li><b>⚡ 一鍵排班</b>　解鎖後出現在工具列，視窗分成四頁：〔排班〕選擇範圍（整個月或指定日期）、每日目標人數與每天收班人數（一～日、國定假日各一格；收班人數空白＝照覆蓋檢查規則）；〔順序〕把日子分組，每組由上往下列出要排的上班時間，每天照順序排到目標人數為止，收班人數不夠時先排後面的收班時段，「排不到改」＝原本的時間沒有人能上時改排的時間，沒有分到組的日子照原本的方式排；〔班段〕依星期勾選要用的班段；〔人員〕設定每個人能不能開店、收班，偏好早班或晚班，以及能上的班段，支援要點「要排」才會排。設定會記住，也可按「只存設定」。已排好的格子不動，只補空格。正職盡量連著上同一種班；連續上班天數接著上個月月底與下個月月初已排的班計算；國定假日正職優先上班，要重新計算連續天數時，先在前面的平日排休；上個月底已連上 6 天、這個月第一天就是國定假日時，那天不排，結果會列出。</li>
+        <li><b>⚡ 一鍵排班</b>　解鎖後出現在工具列，視窗分成四頁：〔排班〕選擇範圍（整個月或指定日期）、每日目標人數與每天收班人數（一～日、國定假日各一格；收班人數空白＝照覆蓋檢查規則）；〔順序〕把日子分組，每組由上往下列出要排的上班時間，每天照順序排到目標人數為止，收班人數不夠時先排後面的收班時段，「排不到改」＝原本的時間沒有人能上時改排的時間，沒有分到組的日子照原本的方式排；〔班段〕依星期勾選要用的班段；〔人員〕設定每個人能不能開店、收班，偏好早班或晚班，以及能上的班段，支援要點「要排」才會排。設定會記住，也可按「只存設定」。已排好的格子不動，只補空格。排完直接回到班表：日期上標出要留意的日子（藍色「−1」＝人數還差幾人，點了看可以找誰；紅、黃「！」同覆蓋檢查與連續上班），完整清單按草稿列的「結果」。正職盡量連著上同一種班；連續上班天數接著上個月月底與下個月月初已排的班計算；國定假日正職優先上班，要重新計算連續天數時，先在前面的平日排休；上個月底已連上 6 天、這個月第一天就是國定假日時，那天不排，結果會列出。</li>
         <li>排法：先排正職，月休照額度、盡量連休，其餘日子上班（國定假日也是正職優先）；只排一段日期時，月休依這段日期占當月空格的比例分配。目標人數或覆蓋檢查規則還不夠時再排計時，計時之間平均分配，任 7 天至少休 2 天。</li>
         <li>挑班段時先符合覆蓋檢查規則；開店只排規則要的人數，其他人分散到不同班段、早晚平衡；參考偏好與時段提醒，開店、收班盡量輪流，避免前一天收班、隔天開店。</li>
         <li>劃假：整天不能上填「指定休息」（看得出是對方指定的，不是排休）；整天特休、事假直接填入；只請一段假時，排一個包住請假時段的班（例如 13:30～22:00，其中 17:00～22:00 特休）。補位抽籤抽中的人當天視為可上班，優先排入。</li>
@@ -5579,9 +5580,10 @@ function renderSheet(){
     const cov=coverageIssues(d)||[];
     const stk=streakMap[d]||[];
     const dispName=md.dayNames[d]||(md.dayOv[d]!=='black'?hn:null); // 自訂名稱優先（黑字日也顯示），行事曆假日名在黑字日隱藏
-    let mark='';
-    if(cov.length||stk.length){
+    let mark='';const ash=autoShortOf(d); // 一鍵排班草稿：人數還不夠的日子標「−差幾人」
+    if(cov.length||stk.length||ash){
       mark='<span class="warn-row">'+
+        (ash?'<span class="au-shm" data-aush="'+d+'" title="目標 '+ash.want+' 人，排到 '+ash.got+' 人">−'+(ash.want-ash.got)+'</span>':'')+
         (cov.length?'<span class="cov-warn" title="'+esc(cov.join('、'))+'">！</span>':'')+
         (stk.length?'<span class="cov-warn yellow" title="'+esc(stk.join('、'))+'">！</span>':'')+
         '</span>';
@@ -7742,6 +7744,8 @@ function cellSwapFrom(sid,day){ // 夥伴長按自己的班：帶到申請換班
 document.getElementById('sheet').addEventListener('click',ev=>{
   const ar=ev.target.closest('[data-arcretry]');
   if(ar){delete arcFailAt[+ar.dataset.arcretry];arcLoad(+ar.dataset.arcretry);renderSheet();return}
+  const ash=ev.target.closest('[data-aush]');
+  if(ash){const d=+ash.dataset.aush,x=autoShortOf(d);if(x)showToast('<b>'+state.m+'/'+d+'（'+WD[weekday(d)]+'）人數不夠</b><br>目標 '+x.want+' 人，排到 '+x.got+' 人。'+(x.alt.length?'<br>還可以找：'+esc(x.alt.join('、')):''),5000,true);return}
   const cw=ev.target.closest('.cov-warn');
   if(cw){
     const th=cw.closest('th[data-day]');
@@ -8395,7 +8399,7 @@ function buildCaptureNode(from,to){
   // 拿掉排班人員自己看的標記
   ['lv-all','lv-only','lv-part','lv-tk','lv-late','lv-clash','lv-hol','lv-draw','lv-drawn','marked','flash','changed-mark'].forEach(c=>
     tb.querySelectorAll('.'+c).forEach(el=>el.classList.remove(c)));
-  tb.querySelectorAll('.lv-cell-tag,.prev-value,.warn-row,.cov-warn,.ot-btn,.unpub-tri').forEach(el=>el.remove());
+  tb.querySelectorAll('.lv-cell-tag,.prev-value,.warn-row,.cov-warn,.au-shm,.ot-btn,.unpub-tri').forEach(el=>el.remove());
   // 左上角的輸入框換成純文字
   tb.querySelectorAll('input.corner-input').forEach(el=>{
     const sp=document.createElement('span');
@@ -8700,14 +8704,15 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151224.046';
+const APP_VERSION='4.1151224.047';
 const CHANGELOG=[
-  {v:'2026.12.24',ver:'4.1151224.046',add:[
+  {v:'2026.12.24',ver:'4.1151224.047',add:[
     ['一鍵排班新增〔順序〕頁：把日子分組（例如日～四、五六與國定假日），每組由上往下列出要排的上班時間，每天照順序排到目標人數為止；每一格可設「排不到改」另一個時間。',1],
     ['一鍵排班的〔排班〕頁新增「每天收班人數」（依星期與國定假日）：照順序排時，收班人數還不夠就先排後面的收班時段。',1]
   ],fix:[
     ['一鍵排班挑班時，正職盡量連著上同一種班（早、中、晚），不會每天跳來跳去；清單前面的時段先給正職。',1],
-    ['一鍵排班遇到劃了整天不能上的日子，填「指定休息」，看得出是對方指定的休息，不是排休。',1]
+    ['一鍵排班遇到劃了整天不能上的日子，填「指定休息」，看得出是對方指定的休息，不是排休。',1],
+    ['一鍵排班排完直接回到班表，不再跳出結果清單：人數不夠的日子在日期上標藍色「−差幾人」，點了看還可以找誰；清單改成按草稿列的「結果」再看。',1]
   ]},
   {v:'2026.12.23',ver:'4.1151223.044',add:[
     ['⚡ 一鍵排班：排班中於工具列按「⚡ 一鍵排班」，依每日目標人數、覆蓋檢查規則、劃假、月休與出勤天數規則自動補上空格；排出來的格子是草稿，可看結果、重排、保留或全部復原。',1],
@@ -9812,7 +9817,8 @@ function autoRun(from,to){
   }));
   const drawnUsed=cells.filter(x=>P[x.sid][x.d].drawn&&isShift(x.e)).map(x=>({sid:x.sid,d:x.d}));
   const noFull=fulls.length?days.filter(d=>!fulls.some(st=>{const c=P[st.id][d];return c&&isShift(c.fix?c.e:c.e)})):[];
-  return {cells,manual,notes,short,ruleMiss,drawnUsed,over,noFull,cap,from,to};
+  const tgts={};days.forEach(d=>{tgts[d]=tgt(d)});
+  return {cells,manual,notes,short,ruleMiss,drawnUsed,over,noFull,cap,tgts,from,to};
 }
 /* 草稿：記下每格自動排的內容；之後手動改過（內容不一樣了）的格子就不算草稿，復原、重排都不動它 */
 function autoUid(){const u=(FB&&FB.auth&&FB.auth.currentUser)||authUser;return u&&u.uid&&FB&&storeCode?u.uid:''}
@@ -10045,12 +10051,8 @@ function auSyncRange(){
   else autoStaff().forEach(st=>{for(let d=a;d<=b;d++)if(!entryOf(st.id,d))n++});
   document.getElementById('auCount').textContent=(autoMode==='redo'?'要重排的格子：':'要補的空格：')+n+' 格（'+state.m+'/'+a+'～'+state.m+'/'+b+'）';
 }
-function autoResOpen(){
-  if(!autoDraft||!autoDraft.res)return;
-  const r=autoDraft.res,nm=id=>staffName(state.staff.find(x=>x.id===id)),md=d=>state.m+'/'+d+'（'+WD[weekday(d)]+'）';
-  const work=r.cells.filter(c=>c.e.t==='shift').length,lv=r.cells.filter(c=>TIMED_LEAVES.includes(c.e.t)).length,dg=r.cells.filter(c=>c.e.t==='desig').length,rest=r.cells.length-work-lv-dg;
-  let h='<div class="au-sum">'+state.m+'/'+r.from+'～'+state.m+'/'+r.to+' 補了 <b>'+r.cells.length+'</b> 格：上班 '+work+'、排休 '+rest+(dg?'、指定休息 '+dg:'')+(lv?'、特休／事假 '+lv:'')+'。</div>';
-  const warn=[];
+function autoWarns(r){ // 一鍵排班結果「需要留意」的每一項（HTML）
+  const warn=[],nm=id=>staffName(state.staff.find(x=>x.id===id)),md=d=>state.m+'/'+d+'（'+WD[weekday(d)]+'）';
   r.short.forEach(x=>warn.push('<b>'+md(x.d)+'</b> 目標 '+x.want+' 人，只排到 '+x.got+' 人。'+(x.alt.length?'還可以找：'+esc(x.alt.join('、')):'沒有其他能上的人。')));
   const rm={};r.ruleMiss.forEach(x=>{(rm[x.txt]=rm[x.txt]||[]).push(x.d)});
   Object.keys(rm).forEach(t=>warn.push(esc(t)+'：'+rm[t].map(d=>state.m+'/'+d).join('、')));
@@ -10058,6 +10060,21 @@ function autoResOpen(){
   if((r.cap||[]).length)warn.push('時段順序的格數比目標人數少，只排到清單的格數：'+r.cap.map(x=>state.m+'/'+x.d+'（目標 '+x.want+'，排 '+x.n+'）').join('、'));
   r.notes.forEach(x=>warn.push(esc(nm(x.sid)+' '+x.txt)));
   r.manual.forEach(x=>warn.push(esc(md(x.d)+' '+nm(x.sid)+'：'+x.why+'，留給主管排')));
+  return warn;
+}
+function autoShortOf(d){ // 排班中、這個月有一鍵排班草稿時：這天還差幾人（照排班當時的目標人數，手動補人後會跟著變）
+  if(!editMode||!autoDraft||autoDraft.k!==ym()||!autoDraft.res||!autoDraftKeys().length)return null;
+  const r=autoDraft.res;if(d<r.from||d>r.to)return null;
+  const s0=(r.short||[]).find(x=>x.d===d),t=r.tgts&&r.tgts[d]!=null?r.tgts[d]:(s0?s0.want:null);if(!t)return null;
+  const got=monthStaff().filter(st=>{const e=entryOf(st.id,d);return e&&e.t==='shift'}).length;
+  return got<t?{want:t,got,alt:s0?s0.alt:[]}:null;
+}
+function autoResOpen(){
+  if(!autoDraft||!autoDraft.res)return;
+  const r=autoDraft.res,nm=id=>staffName(state.staff.find(x=>x.id===id)),md=d=>state.m+'/'+d+'（'+WD[weekday(d)]+'）';
+  const work=r.cells.filter(c=>c.e.t==='shift').length,lv=r.cells.filter(c=>TIMED_LEAVES.includes(c.e.t)).length,dg=r.cells.filter(c=>c.e.t==='desig').length,rest=r.cells.length-work-lv-dg;
+  let h='<div class="au-sum">'+state.m+'/'+r.from+'～'+state.m+'/'+r.to+' 補了 <b>'+r.cells.length+'</b> 格：上班 '+work+'、排休 '+rest+(dg?'、指定休息 '+dg:'')+(lv?'、特休／事假 '+lv:'')+'。</div>';
+  const warn=autoWarns(r);
   h+='<div class="sec-label">需要留意（'+warn.length+'）</div>'+(warn.length?'<ul class="au-list">'+warn.map(t=>'<li>'+t+'</li>').join('')+'</ul>':'<div class="small-note">沒有，每天都排到目標人數、符合覆蓋檢查規則。</div>');
   if(r.over.length)h+='<div class="small-note">為了湊齊覆蓋檢查規則，多排了人：'+r.over.map(x=>md(x.d)+' 多 '+x.n+' 人').join('、')+'。</div>';
   if(r.drawnUsed.length)h+='<div class="small-note">補位抽籤抽中的人已排上班：'+esc(r.drawnUsed.map(x=>md(x.d)+' '+nm(x.sid)).join('、'))+'。</div>';
@@ -10088,7 +10105,8 @@ document.getElementById('btnAuGo').addEventListener('click',()=>{
     btn.disabled=false;btn.textContent=autoMode==='redo'?'重排':'開始排班';
     document.getElementById('ovAuto').classList.remove('show');
     autoApply(res);
-    autoResOpen();
+    const n=autoWarns(res).length; // 排完直接看班表；結果清單在草稿列的「結果」
+    showToast('<b>排好了：補了 '+res.cells.length+' 格（虛線框）</b><br>'+(n?'需要留意 '+n+' 項：日期上有標記（藍色＝人數不夠），清單按草稿列的「結果」。':'每天都排到目標人數、符合覆蓋檢查規則。')+'<br>按「保留」才寫進班表。',6000,true);
   },30);
 });
 document.getElementById('btnAuResClose').addEventListener('click',()=>document.getElementById('ovAutoRes').classList.remove('show'));
