@@ -8526,14 +8526,18 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151223.039';
+const APP_VERSION='4.1151223.040';
 const CHANGELOG=[
-  {v:'2026.12.23',ver:'4.1151223.039',add:[
+  {v:'2026.12.23',ver:'4.1151223.040',add:[
     ['內容多的視窗分成幾頁，點上方的標籤或在內容上左右滑動切換：「如何使用」、外觀設定、通知設定先改。'],
     ['劃假的「⚙ 開放設定」分成〔開放月份〕〔個別開放〕〔劃假紀錄〕；後台「劃假」分成〔開放月份〕〔送出前檢查〕。',1],
     ['視窗最下面的儲存、取消、關閉等按鈕固定在底部，內容再長也不用捲到底。']
   ],fix:[
-    ['劃假開放設定：只有一個月也用框框起來，標題寫月份與目前狀態；補位抽籤的說明移到框裡，「＋ 新增月份」改成虛線外框。',1]
+    ['劃假開放設定：只有一個月也用框框起來，標題寫月份與目前狀態；補位抽籤的說明移到框裡，「＋ 新增月份」改成虛線外框。',1],
+    ['開放劃假練習：介紹「劃假紀錄」時沒有切到那一頁，「＋ 新增月份」被底部的儲存列蓋住。',1],
+    ['換班練習：選了換班對象後，列出的對方班別點不到，無法往下一步。'],
+    ['劃假練習：「選擇劃假方式」的說明補上特休、事假。'],
+    ['教學圈選視窗裡的項目時，不會再被底部固定的按鈕或上方的分頁標籤蓋住。']
   ]},
   {v:'2026.12.21',ver:'4.1151221.038',add:[
     ['劃假可以同時開放好幾個月，每個月各自設定開放期間、截止後的候補與補位抽籤（「⚙ 開放設定」按「＋ 新增月份」；後台「劃假」也可以）。',1],
@@ -9029,9 +9033,10 @@ const TOUR_KEYS={view:'paiban-tour-v1',edit:'paiban-tour-mgr-v1',leave:'paiban-t
   ntv:'paiban-tour-nt-v1',ntm:'paiban-tour-nt-mgr-v1'};
 function tourSeen(role){try{return !!localStorage.getItem(TOUR_KEYS[role])}catch(e){return true}} // 讀不到就當看過，免得每次都跳
 function tourMark(role){try{localStorage.setItem(TOUR_KEYS[role],String(Date.now()))}catch(e){}}
-function tourShown(el){
-  if(el&&!el.getClientRects().length)pgReveal(el); // 在別的分頁：先切到那一頁
-  return el&&el.getClientRects().length&&el.getBoundingClientRect().width>0?el:null;
+function tourVis(el){return !!(el&&el.getClientRects().length&&el.getBoundingClientRect().width>0)} // 只看有沒有顯示，不切分頁
+function tourShown(el){ // 要圈的目標：在別的分頁就先切到那一頁
+  if(el&&!el.getClientRects().length)pgReveal(el);
+  return tourVis(el)?el:null;
 }
 function tourView(){ // 表格框裡真正看得到的範圍：扣掉上方固定的日期列、左邊固定的名字欄
   const wrap=document.querySelector('.sheet-wrap');if(!wrap)return null;
@@ -9048,7 +9053,7 @@ function tourInView(el,sticky){ // sticky：名字欄裡的東西不用管左右
 function tourEnsureVisible(t){ // 被捲出去、或躲在固定表頭／名字欄底下的目標，先捲回看得到的地方（不用 scrollIntoView：固定欄裡的東西在手機上常捲錯位置）
   const el=Array.isArray(t)?t[0]:t;if(!el)return;
   if(el.closest('.toolbar,.topbar'))return; // 工具列一直都在畫面上
-  if(el.closest('.modal')){el.scrollIntoView({block:'nearest'});return}
+  if(el.closest('.modal')){el.scrollIntoView({block:'nearest'});tourModalClear(t);return}
   const wrap=el.closest('.sheet-wrap');
   if(wrap&&wrap!==el){
     const v=tourView(),r=el.getBoundingClientRect(),inHead=!!el.closest('thead'),inName=!!el.closest('.name-cell,th.corner');
@@ -9067,6 +9072,21 @@ function tourEnsureVisible(t){ // 被捲出去、或躲在固定表頭／名字�
   const tb=document.querySelector('.toolbar'),barB=tb?tb.getBoundingClientRect().bottom:0,r3=el.getBoundingClientRect();
   if(r3.top<barB+4)window.scrollBy(0,r3.top-barB-8);
   else if(r3.height<window.innerHeight*0.6&&r3.bottom>window.innerHeight-4)window.scrollBy(0,r3.bottom-window.innerHeight+8);
+}
+function tourModalClear(t){ // 視窗裡：底部固定的儲存列、上方固定的分頁標籤不能蓋住目標（scrollIntoView 不知道它們在）
+  const els=(Array.isArray(t)?t:[t]).filter(tourVis);if(!els.length)return;
+  const m=els[0].closest('.modal');if(!m||m.scrollHeight<=m.clientHeight+1)return;
+  const rs=els.map(e=>e.getBoundingClientRect()),top0=Math.min(...rs.map(r=>r.top)),bot0=Math.max(...rs.map(r=>r.bottom));
+  const mr=m.getBoundingClientRect(),ft=m.querySelector(':scope>.m-actions:last-child');
+  const inFt=ft&&els.some(e=>ft.contains(e));
+  const lo=Math.min(mr.bottom,window.innerHeight)-(ft&&!inFt&&getComputedStyle(ft).position==='sticky'?ft.getBoundingClientRect().height:0);
+  const pg=els[0].closest('.pg'),bar=pg&&m.contains(pg)?[...m.querySelectorAll('.pg-tabs')].find(b=>tourVis(b)&&!b.contains(els[0])):null;
+  const hi=Math.max(mr.top,0)+(bar&&getComputedStyle(bar).position==='sticky'?bar.getBoundingClientRect().height:0);
+  if(inFt)return;
+  if(bot0-top0<=lo-hi-12){ // 放得下：整個露出來
+    if(bot0>lo-6)m.scrollTop+=bot0-lo+8;
+    else if(top0<hi+6)m.scrollTop-=hi+8-top0;
+  }else if(top0<hi+6||top0>lo-40)m.scrollTop+=top0-hi-8; // 太高：對齊上緣
 }
 function tourOtBtn(){ // 名字旁的 ⋯：挑畫面上看得到的那一個，都看不到才用第一位
   const all=[...document.querySelectorAll('#sheet .ot-btn')];
@@ -9488,7 +9508,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
           ?(lvWho?'已選擇：<b>'+who()+'</b>。<br>實際劃假時，請選擇本人姓名。':'以 <b>Rich</b> 或 <b>Amanda</b> 示範，請選擇其中一位練習；實際劃假時請選擇本人姓名。<br>選擇後自動進入下一步。')
           :(lvWho?'已選擇：<b>'+who()+'</b>。<br>請確認為本人姓名，劃假內容會記在此人名下。':'選擇本人姓名，選擇後自動進入下一步。')},
       {el:()=>tourShown(brush()),act:1,h:'② 選擇劃假方式',
-        b:'<b>整天不能上</b>：當天不排班。<br><b>只能上這段</b>：僅指定時段可排，例如 10:00～17:00。<br><b>只能上到</b>：指定時間以前可排，例如 15:00 前。<br>'+
+        b:()=>'<b>整天不能上</b>：當天不排班。<br><b>只能上這段</b>：僅指定時段可排，例如 10:00～17:00。<br><b>只能上到</b>：指定時間以前可排，例如 15:00 前。<br>'+
           '<b>幾點後才能上</b>：指定時間以後可排，例如 15:00 後。<br>'+(lvKinds(lvStaffOf(lvWho)).length?'<b>'+lvKinds(lvStaffOf(lvWho)).map(k=>LV_KN[k]).join('、')+'</b>：請假，可選整天或時段；不算進月休天數。<br>':'')+'<b>清除</b>：取消已劃的日期。<br>需要時間的方式，下方會出現時間選單。此區可直接點選試用。'},
       {el:()=>tourShown($('#lvBody .lv-cal')),act:1,h:'③ 點選日期',
         b:()=>'點選日期即套用②選擇的方式，可直接點選試用。<br>'+
@@ -9552,8 +9572,8 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       {h:'換班／代班練習',b:(mgr?'以「幫夥伴登記」實際操作一次：選人員、要換出的班、代班或換班、對象，再登記。':'實際操作一次申請：選擇要換出的班、代班或換班、對象，再送出。')+'<br>練習中<b>不會送出</b>，也不會改到班表。'},
       ...(mgr?[{enter:()=>{swMode='proxy';open('new');renderSwap()},el:()=>box('[data-swa]'),act:1,need:()=>!!swForm.a,auto:1,h:'① 換出班的人員',b:'選擇要把班換出去的人。'}]:[]),
       {enter:()=>open('new'),el:()=>box('[data-swpick]'),act:1,need:()=>!!swForm.pick,auto:1,h:(mgr?'②':'①')+' 要換出的班',b:'選擇要換出的那一班。只列已發布、還沒開始的班。'},
-      {enter:()=>open('new'),el:()=>{const a=box('[data-swkind]'),b=box('[data-swb]');return [a,b].filter(Boolean)},act:1,need:()=>swComplete(),auto:1,h:(mgr?'③':'②')+' 代班或換班、對象',
-        b:'<b>代班</b>：對方上這一班，自己改為排休。<br><b>換班</b>：雙方互換彼此的班，還要選對方的哪一班。<br>選擇對象；灰色的是當天已有班、不能代班的人。'},
+      {enter:()=>open('new'),el:()=>[box('[data-swkind]'),box('[data-swb]'),box('[data-swopt]')].filter(Boolean),act:1,need:()=>swComplete(),auto:1,h:(mgr?'③':'②')+' 代班或換班、對象',
+        b:'<b>代班</b>：對方上這一班，自己改為排休。<br><b>換班</b>：雙方互換彼此的班，選好對象後，再點選要換對方的哪一班。<br>選擇對象；灰色的是當天已有班、不能代班的人。'},
       {enter:()=>open('new'),el:()=>tourShown($('#btnSwapSend')),act:1,need:()=>pracHas('swSend'),auto:1,h:(mgr?'④ 登記':'③ 送出'),
         b:mgr?'確認規則提醒後按<b>「寫入並發布」</b>（我要換班時是「送出」）：實際會直接寫入班表並發布，雙方收到通知。':'可留言給對方，按<b>「送出申請」</b>。'+(S.peer?'對方在 App 中同意':'')+(S.mgr?(S.peer?'、':'')+'主管核准':'')+'後寫入班表。'},
       ...(mgr?[]:[{enter:()=>open('list'),el:()=>ov()?tourShown($('#ovSwap .modal')):null,act:1,h:'④ 申請紀錄',b:'剛送出的申請列在「申請紀錄」（練習的只在這個畫面上）。<br>可撤回自己的申請；有人找你換班時，在這裡<b>同意或婉拒</b>。'}]),
@@ -9983,7 +10003,7 @@ function tourMasks(root,r,t){
     const inT=el=>t.some(x=>x===el||x.contains(el)||el.contains(x));
     const ov=t[0].closest('.overlay'); // 只看同一層：圈的是視窗裡的東西，就只看那個視窗；圈的是主畫面，就不管被視窗蓋住的
     (ov||document).querySelectorAll(TOUR_MASKABLE).forEach(el=>{
-      if(root.contains(el)||inT(el)||!tourShown(el)||(!ov&&el.closest('.overlay')))return;
+      if(root.contains(el)||inT(el)||!tourVis(el)||(!ov&&el.closest('.overlay')))return; // 只是檢查有沒有顯示：不能用 tourShown，會把別的分頁切出來
       if(el.parentElement&&el.parentElement.closest(TOUR_MASKABLE))return; // 按鈕裡面的東西不用另外蓋
       const b=el.getBoundingClientRect(),cx=(b.left+b.right)/2,cy=(b.top+b.bottom)/2;
       if(cx>r.left&&cx<r.right&&cy>r.top&&cy<r.bottom)list.push(b);
@@ -14417,6 +14437,7 @@ function pgReveal(el){ // el 在沒顯示的分頁裡：切到那一頁（教學
   const pg=el&&el.closest?el.closest('.pg'):null;if(!pg||pg.classList.contains('on'))return;
   const root=pgRootOf(pg);if(!root||!root.closest('.overlay.show'))return;
   const pages=[...root.querySelectorAll(':scope .pg')].filter(p=>pgRootOf(p)===root);
+  const m0=root.closest('.modal');if(m0)m0.style.minHeight=Math.max(parseFloat(m0.style.minHeight)||0,m0.offsetHeight)+'px'; // 教學中切到較短的頁，視窗不要縮下去
   pgGo(root,pages.indexOf(pg),true);
 }
 function pgStep(root,d){ // 往左右走一頁（跳過藏起來的）
