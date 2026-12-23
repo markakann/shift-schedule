@@ -2104,7 +2104,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="small-note" id="auClNote"></div>
       <div class="sec-label">排班對象</div>
       <div class="small-note" id="auWho" style="margin-top:2px"></div>
-      <div class="small-note">先排正職（月休照額度、盡量連休；國定假日也是正職優先），不夠再排計時。整天特休、事假直接填入；只請一段假時，排一個包住請假時段的班。補位抽籤抽中的人優先排。</div>
+      <div class="small-note">先排正職（月休照額度、盡量連休；國定假日也是正職優先），不夠再排計時。整天特休、事假直接填入；劃了整天不能上的日子填「指定休息」；只請一段假時，排一個包住請假時段的班。補位抽籤抽中的人優先排。</div>
     </section>
     <section class="pg" role="tabpanel">
       <div class="small-note" style="margin-top:0">每天由上往下排到目標人數為止；收班人數還不夠時，先排後面的收班時段。「排不到改」：原本的時間沒有人能上，改排這個時間。沒有分到組的日子照原本的方式排；同時段的第二人（例如帶新人）請手動排。</div>
@@ -3172,7 +3172,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
         <li><b>⚡ 一鍵排班</b>　解鎖後出現在工具列，視窗分成四頁：〔排班〕選擇範圍（整個月或指定日期）、每日目標人數與每天收班人數（一～日、國定假日各一格；收班人數空白＝照覆蓋檢查規則）；〔順序〕把日子分組，每組由上往下列出要排的上班時間，每天照順序排到目標人數為止，收班人數不夠時先排後面的收班時段，「排不到改」＝原本的時間沒有人能上時改排的時間，沒有分到組的日子照原本的方式排；〔班段〕依星期勾選要用的班段；〔人員〕設定每個人能不能開店、收班，偏好早班或晚班，以及能上的班段，支援要點「要排」才會排。設定會記住，也可按「只存設定」。已排好的格子不動，只補空格。正職盡量連著上同一種班；連續上班天數接著上個月月底與下個月月初已排的班計算；國定假日正職優先上班，要重新計算連續天數時，先在前面的平日排休；上個月底已連上 6 天、這個月第一天就是國定假日時，那天不排，結果會列出。</li>
         <li>排法：先排正職，月休照額度、盡量連休，其餘日子上班（國定假日也是正職優先）；只排一段日期時，月休依這段日期占當月空格的比例分配。目標人數或覆蓋檢查規則還不夠時再排計時，計時之間平均分配，任 7 天至少休 2 天。</li>
         <li>挑班段時先符合覆蓋檢查規則；開店只排規則要的人數，其他人分散到不同班段、早晚平衡；參考偏好與時段提醒，開店、收班盡量輪流，避免前一天收班、隔天開店。</li>
-        <li>劃假：整天不能上排為排休；整天特休、事假直接填入；只請一段假時，排一個包住請假時段的班（例如 13:30～22:00，其中 17:00～22:00 特休）。補位抽籤抽中的人當天視為可上班，優先排入。</li>
+        <li>劃假：整天不能上填「指定休息」（看得出是對方指定的，不是排休）；整天特休、事假直接填入；只請一段假時，排一個包住請假時段的班（例如 13:30～22:00，其中 17:00～22:00 特休）。補位抽籤抽中的人當天視為可上班，優先排入。</li>
         <li>排出來的格子以<b>虛線框</b>標示（草稿），不會自動發布。班表上方可看「結果」（人數不足的日子與當天還可以找的人、每人的上班天數與月休或時數）、「重排」（全部或選擇日期，只重排還沒手動改過的格子）、「保留」或「全部復原」。草稿在按「保留」之前不寫進班表：登入帳號時只有這個帳號看得到（換手機也在），沒登入時只存在這台裝置；鎖定排班或重新整理後草稿仍在，再次解鎖可繼續。發布時還有草稿會先詢問。</li>
         <li><b>發布</b>　班表經「發布」後開放夥伴查看。新的月份預設為草稿，班表上方顯示目前狀態（尚未發布／有修改尚未發布／已發布）。</li>
         <li>已發布的月份再修改時，夥伴端維持上次發布的版本；修改過的格子右上角標示<b>小三角形</b>（重點色），按「發布更新」後更新。</li>
@@ -8700,13 +8700,14 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151224.045';
+const APP_VERSION='4.1151224.046';
 const CHANGELOG=[
-  {v:'2026.12.24',ver:'4.1151224.045',add:[
+  {v:'2026.12.24',ver:'4.1151224.046',add:[
     ['一鍵排班新增〔順序〕頁：把日子分組（例如日～四、五六與國定假日），每組由上往下列出要排的上班時間，每天照順序排到目標人數為止；每一格可設「排不到改」另一個時間。',1],
     ['一鍵排班的〔排班〕頁新增「每天收班人數」（依星期與國定假日）：照順序排時，收班人數還不夠就先排後面的收班時段。',1]
   ],fix:[
-    ['一鍵排班挑班時，正職盡量連著上同一種班（早、中、晚），不會每天跳來跳去；清單前面的時段先給正職。',1]
+    ['一鍵排班挑班時，正職盡量連著上同一種班（早、中、晚），不會每天跳來跳去；清單前面的時段先給正職。',1],
+    ['一鍵排班遇到劃了整天不能上的日子，填「指定休息」，看得出是對方指定的休息，不是排休。',1]
   ]},
   {v:'2026.12.23',ver:'4.1151223.044',add:[
     ['⚡ 一鍵排班：排班中於工具列按「⚡ 一鍵排班」，依每日目標人數、覆蓋檢查規則、劃假、月休與出勤天數規則自動補上空格；排出來的格子是草稿，可看結果、重排、保留或全部復原。',1],
@@ -9449,7 +9450,7 @@ function pracAcct(a,m){ // 帳號審核練習：示範帳號在畫面上變化
          ② 每日目標人數、覆蓋檢查規則還不夠，再排計時（彼此平均、任 7 天休 2 天）；支援只排有勾「一鍵排班也排」的
          ③ 每天替上班的人挑班段：先滿足覆蓋檢查規則，開店／收班只給有標記的人，再看偏好、時段提醒、
             收班與開店輪流、盡量不要前一天收班隔天開店
-   劃假：整天不能上＝排休；整天特休、事假直接填上；部分請假排成「班＋那段請假」（找得到包住請假時段的班段時）。
+   劃假：整天不能上＝指定休息；整天特休、事假直接填上；部分請假排成「班＋那段請假」（找得到包住請假時段的班段時）。
    補位抽籤抽中的人：當天當作可上班，優先排。 */
 function autoTarget(d,ac){return isNational(d)?ac.hol:ac.tg[weekday(d)]}
 function autoTimes(){ // 開店＝最早的上班時間；收班＝覆蓋檢查規則「下班到這個時間之後」（沒有就用最晚的下班時間）
@@ -9514,7 +9515,7 @@ function autoRun(from,to){
       if(d<from||d>to)continue;
       const drawn=!!(drw[d]&&(drw[d].s||[]).includes(st.id));
       const av=autoAvail(st.id,d,drawn);
-      if(av===null){P[st.id][d]={forced:1,e:{t:'rest'}};continue}
+      if(av===null){P[st.id][d]={forced:1,e:{t:'desig'}};continue} // 劃了整天不能上：填指定休息，看得出不是排休
       if(av.leave){P[st.id][d]={lv:1,e:{t:av.leave}};continue}
       if(av.part){
         const x=av.part,op=pres(st,d).filter(p=>p[0]<=x.t&&p[1]>=x.t2&&okFlag(st,p)&& // 包住請假時段的班；上班的每一段至少 1 小時（不留零碎的半小時）
@@ -10047,8 +10048,8 @@ function auSyncRange(){
 function autoResOpen(){
   if(!autoDraft||!autoDraft.res)return;
   const r=autoDraft.res,nm=id=>staffName(state.staff.find(x=>x.id===id)),md=d=>state.m+'/'+d+'（'+WD[weekday(d)]+'）';
-  const work=r.cells.filter(c=>c.e.t==='shift').length,lv=r.cells.filter(c=>TIMED_LEAVES.includes(c.e.t)).length,rest=r.cells.length-work-lv;
-  let h='<div class="au-sum">'+state.m+'/'+r.from+'～'+state.m+'/'+r.to+' 補了 <b>'+r.cells.length+'</b> 格：上班 '+work+'、排休 '+rest+(lv?'、特休／事假 '+lv:'')+'。</div>';
+  const work=r.cells.filter(c=>c.e.t==='shift').length,lv=r.cells.filter(c=>TIMED_LEAVES.includes(c.e.t)).length,dg=r.cells.filter(c=>c.e.t==='desig').length,rest=r.cells.length-work-lv-dg;
+  let h='<div class="au-sum">'+state.m+'/'+r.from+'～'+state.m+'/'+r.to+' 補了 <b>'+r.cells.length+'</b> 格：上班 '+work+'、排休 '+rest+(dg?'、指定休息 '+dg:'')+(lv?'、特休／事假 '+lv:'')+'。</div>';
   const warn=[];
   r.short.forEach(x=>warn.push('<b>'+md(x.d)+'</b> 目標 '+x.want+' 人，只排到 '+x.got+' 人。'+(x.alt.length?'還可以找：'+esc(x.alt.join('、')):'沒有其他能上的人。')));
   const rm={};r.ruleMiss.forEach(x=>{(rm[x.txt]=rm[x.txt]||[]).push(x.d)});
