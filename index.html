@@ -2965,8 +2965,6 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="help-btns">
       <button class="btn" id="btnTourReplay">▶ 完整新手教學</button>
       <button class="btn" id="btnTourMain">📋 功能介紹</button>
-      <button class="btn" id="btnTourSwap">🔁 換班教學</button>
-      <button class="btn" id="btnTourNotify">🔔 通知教學</button>
       <button class="btn" id="btnInstallGuide">📲 安裝到手機</button>
     </div>
     <div class="sec-label" style="margin-top:6px">練習操作<span class="help-sub">　練習中不會儲存或送出</span></div>
@@ -2984,8 +2982,8 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <div class="hr"></div>
     <div class="sec-label">打開 App</div>
     <ul class="hul">
-      <li>第一次以夥伴代碼或主管代碼開啟時，播放對應的完整新手教學，每支裝置各播放一次：依序介紹各項功能，並打開排班、發布、人員、劃假、換班、通知的畫面預覽，只看不用操作。</li>
-      <li>本頁最上方可重看完整新手教學，或直接查看其中一部分：「📋 功能介紹」僅介紹畫面與各項功能，不含預覽。</li>
+      <li>第一次以夥伴代碼或主管代碼開啟時，播放對應的完整新手教學，每支裝置各播放一次：依序介紹各項功能，並把每個功能的畫面打開預覽一次，只看不用操作。</li>
+      <li>本頁最上方可重看完整新手教學；「📋 功能介紹」只圈出各項功能、每項一兩句話（包含通知），不打開畫面，約 1 分鐘。</li>
       <li>「練習操作」實際點一次：主管有排班、開放劃假、＋人員、發布、帳號審核、補位抽籤；夥伴與主管都有劃假、換班／代班、加班時數。練習中雲端不寫入、不存檔、不會送出或發布；用到示範資料的（加班時數、帳號審核、補位抽籤）結束後換回原本的畫面。</li>
       <li>本頁最上方的「🏖 劃假練習」開啟<b>練習畫面</b>，依序操作一次劃假（選擇姓名、劃假方式、日期、送出）：名單為示範用的 Rich、Amanda，劃假未開放時亦可練習，內容不會送出或儲存。</li>
       <li class="edit-only">「📝 排班練習」實際點選一格，依序操作班別、自訂時間、排休、特休等假別與特定時段；教學中排入的內容不會儲存，結束後自動還原。班表尚無人員時以示範班表練習。未看過時，第一次按「🔒 排班」解鎖會自動開始。</li>
@@ -3236,7 +3234,6 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <li class="edit-only"><b>劃假截止摘要</b>：截止時通知一次，例如「1 月劃假已截止：送出 12 人；未送出：小明、小華；可上班人數不足 3 天」。未送出不列支援人員；有開「截止後補位抽籤」才寫人數不足的天數（算法同全員總覽）。點了打開劃假的全員總覽。</li>
       <li class="edit-only"><b>📣 公告</b>：🔔 最上方「發公告」，輸入一句話（最多 100 字）推播給全員，夥伴與其他主管都會收到；沒開通知的人打開 App 時跳出一次。公告保留 30 天、最多 10 則，可刪除（已送出的推播不會收回）。帳號驗證開時要用主管帳號登入才能發送。</li>
       <li>代碼有開帳號驗證時，要先用已啟用的帳號登入；沒開帳號驗證的代碼只能收全體通知（班表發布、劃假開放、主管公告）。登出時，這支手機的通知會一起關閉。</li>
-      <li>本頁最上方的「🔔 通知教學」可重看通知的介紹。</li>
     </ul>
     </section>
     <section class="pg" role="tabpanel">
@@ -8526,12 +8523,15 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151223.040';
+const APP_VERSION='4.1151223.041';
 const CHANGELOG=[
-  {v:'2026.12.23',ver:'4.1151223.040',add:[
+  {v:'2026.12.23',ver:'4.1151223.041',add:[
     ['內容多的視窗分成幾頁，點上方的標籤或在內容上左右滑動切換：「如何使用」、外觀設定、通知設定先改。'],
     ['劃假的「⚙ 開放設定」分成〔開放月份〕〔個別開放〕〔劃假紀錄〕；後台「劃假」分成〔開放月份〕〔送出前檢查〕。',1],
-    ['視窗最下面的儲存、取消、關閉等按鈕固定在底部，內容再長也不用捲到底。']
+    ['視窗最下面的儲存、取消、關閉等按鈕固定在底部，內容再長也不用捲到底。'],
+    ['「？」的「📋 功能介紹」改成簡短版：逐一圈出各項功能，每項一兩句話，也介紹通知。'],
+    ['完整新手教學把每個功能的畫面都打開預覽一次：新增篩選日期、外觀設定、🔔 通知、更多、手機通知、代碼、匯出或備份、加班時數；發布視窗沒有要發布的內容時，也以班表複本示範。'],
+    ['「？」拿掉「🔁 換班教學」「🔔 通知教學」：換班可用「🔁 換班／代班練習」實際操作，通知已包含在功能介紹與完整新手教學裡。']
   ],fix:[
     ['劃假開放設定：只有一個月也用框框起來，標題寫月份與目前狀態；補位抽籤的說明移到框裡，「＋ 新增月份」改成虛線外框。',1],
     ['開放劃假練習：介紹「劃假紀錄」時沒有切到那一頁，「＋ 新增月份」被底部的儲存列蓋住。',1],
@@ -9255,6 +9255,17 @@ function pracAcct(a,m){ // 帳號審核練習：示範帳號在畫面上變化
   else if(a==='del'){acctList=L.filter(x=>x!==m);pracDone('acctOff','已刪除')}
   renderAcctAdmin();
 }
+function pracPubSeed(){ // 班表複本上改一格（發布練習、完整新手教學的發布預覽）：讓發布視窗有東西可選
+  const md=monthData(),ros=md.roster||state.staff.map(x=>x.id),sid=ros[0];if(!sid)return;
+  if(!md.sched[sid])md.sched[sid]={};const d=Math.min(new Date().getDate()+1,daysInMonth()),e=md.sched[sid][d];
+  md.sched[sid][d]=(e&&e.t==='shift'&&e.s===600)?{t:'shift',s:660,e:1140}:{t:'shift',s:600,e:1080};
+}
+function pvPubOpen(){ // 完整新手教學：發布視窗預覽。沒有要發布的內容時，跟發布練習一樣在複本改一格；離開這一步換回真正的班表
+  if(document.getElementById('ovPublish').classList.contains('show')||!pubEnabled())return;
+  if(!pvPubOk()&&!practice){pracStart('pvPub',{sand:true});pracPubSeed();renderAll()}
+  if(pvPubOk())openPublish();
+}
+function pvPubShut(){pvShut('ovPublish');if(practice&&practice.role==='pvPub')pracEnd()}
 function pracBegin(r){ // 「？」的練習：準備好畫面再開始教學
   const has=()=>!!document.getElementById('tour'),go=()=>setTimeout(()=>{if(!has())startTour(r)},350);
   document.querySelectorAll('.overlay.show').forEach(o=>{if(!o.classList.contains('gate'))o.classList.remove('show')});
@@ -9264,12 +9275,7 @@ function pracBegin(r){ // 「？」的練習：準備好畫面再開始教學
   if(r==='pPub'){
     if(editMode)document.getElementById('btnEdit').click();
     pracStart(r,{sand:true});
-    if(!pvPubOk()){ // 沒有要發布的內容：在複本改一格，讓發布有東西可選
-      const k=ymOf(state.y,state.m),md=monthData(),ros=md.roster||state.staff.map(x=>x.id),sid=ros[0];
-      if(sid){if(!md.sched[sid])md.sched[sid]={};const d=Math.min(new Date().getDate()+1,daysInMonth()),e=md.sched[sid][d];
-        md.sched[sid][d]=(e&&e.t==='shift'&&e.s===600)?{t:'shift',s:660,e:1140}:{t:'shift',s:600,e:1080}}
-      renderAll();
-    }
+    if(!pvPubOk()){pracPubSeed();renderAll()} // 沒有要發布的內容：在複本改一格，讓發布有東西可選
     go();return;
   }
   if(r==='pAcct'){
@@ -9289,7 +9295,20 @@ function pracBegin(r){ // 「？」的練習：準備好畫面再開始教學
   }
 }
 /* 完整新手教學的預覽：打開真的畫面，只看不操作（暗幕擋住，點不到）；離開那一步就關掉。實際操作改到「？」的練習 */
-function pvShut(...ids){ids.forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('show')})}
+function pvShut(...ids){ids.forEach(id=>{const o=document.getElementById(id);if(o)o.classList.remove('show','in-tour')})}
+function pvOpen(id){ // 完整新手教學的畫面預覽：照按鈕的方式打開，但不算已讀、不改資料
+  const o=document.getElementById(id);if(!o||o.classList.contains('show'))return;
+  if(id==='ovFilter'){document.getElementById('filterFrom').value=dayFilter?dayFilter.from:'';document.getElementById('filterTo').value=dayFilter?dayFilter.to:''}
+  else if(id==='ovLook'){syncLookUI();pgReset(o.querySelector('[data-pgroot]'))}
+  else if(id==='ovNotice'){ // 不呼叫 openNotice：夥伴打開就算已讀、主管會把公告標成看過
+    if(viewerMode)renderNoticeViewer();
+    else{o.querySelector('.m-title').textContent='🔔 通知';document.getElementById('btnNoticeLeave').style.display='';renderNotice(true)}}
+  else if(id==='ovMore'){document.getElementById('appVer').textContent='目前版本 '+APP_VERSION;document.getElementById('cloudInfo').textContent=cloudStatus;document.getElementById('btnOpenAdmin').style.display='';acctRefresh()}
+  else if(id==='ovNotify'){pgReset(o.querySelector('[data-pgroot]'));ntRender();o.classList.add('in-tour')}
+  else if(id==='ovCodes')renderCodes();
+  else if(id==='ovExportChoice')document.getElementById('btnExport').style.display=viewerMode?'none':'';
+  o.classList.add('show');
+}
 function pvCell(){ // 排班視窗：挑畫面上看得到的一格；沒有人員時用示範班表
   if(document.getElementById('ovCell').classList.contains('show'))return;
   const c=[...document.querySelectorAll('#sheet td.day-cell[data-sid]')].find(td=>tourInView(td));
@@ -9533,7 +9552,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         (S.peer?'<br>有人申請由你代班、或與你換班時，於此<b>同意或婉拒</b>。':'')+'<br>申請中的班，班表上標示「換」。<br>對方與主管開了推播通知的話，送出、同意等動作後會自動收到；也可用 <b>LINE</b> 傳送通知。'},
       ...(ver?[{el:()=>tourShown($('#btnMore')),h:'帳號登入',b:()=>'此班表使用帳號：換班需先於「⋯」→<b>「帳號登入」</b>登入，選擇自己的名字，經主管啟用後即可申請，名字自動帶入。'+(acctState()==='active'?'<br>這台裝置已登入。':'')}]:[]),
       {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:'跟自己有關的換班申請也列於 🔔'+(S.peer?'；需要你回覆時出現'+RED('紅點'):'')+'。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'有人找你換班、對方回覆、主管核准或退回的通知。'},
-      {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」，也可從「🔁 換班教學」重看。<br>換班教學到此結束。'}
+      {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」；想實際操作一次，可用「？」的<b>「🔁 換班／代班練習」</b>。<br>換班教學到此結束。'}
     ];
     return [
       {h:'換班、代班',b:(tourSwapAuto?'此次更新換班、代班功能：':'')+'夥伴可於 App 申請由其他夥伴代班，或與其他夥伴互換班別；依設定經對方同意、主管核准後，寫入班表並發布。以下簡單介紹，約 30 秒。'},
@@ -9542,7 +9561,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       {enter:()=>{if(pvSwapOk())pvSwap('new')},leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap.show .modal'))||tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'主管也可使用：<br><b>幫夥伴登記</b>：夥伴已談好的換班，選擇人員與班，確認規則提醒後直接寫入班表並發布，雙方的 🔔 收到通知。'+(S.on?'<br><b>我要換班</b>：以自己綁定的名字申請，不需主管核准。':'')},
       {enter:()=>{if(!viewerMode&&storeCode)openNotice()},leave:()=>pvShut('ovNotice'),el:()=>tourShown($('#ovNotice.show .modal'))||tourShown($('#btnNotice')),h:'🔔 審核',b:'需要主管核准的換班申請列於 🔔，點選後查看規則提醒，再<b>核准</b>或<b>退回</b>（可填理由）。<br>核准後只更新並發布換班的那幾格，其他未發布的修改不受影響。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'待核准的通知；核准或退回後，雙方有開推播的會自動收到，也可用 <b>LINE</b> 傳送。'},
       {el:()=>tourShown($('.sheet-wrap')),h:'班表上的標示',b:'申請中的班，班表上標示「換」。<br>不需主管核准的換班，成立後於主管的 App 開啟時自動寫入班表並發布。<br>申請後那幾格的班表有異動，申請即失效，不會寫入。'},
-      {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」，也可從「🔁 換班教學」重看。<br>換班教學到此結束。'}
+      {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」；想實際操作一次，可用「？」的<b>「🔁 換班／代班練習」</b>。<br>換班教學到此結束。'}
     ];
   }
   if(role==='pStaff'){ // ＋人員練習
@@ -9650,7 +9669,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         b:()=>'於「⋯」→<b>「通知」</b>開啟'+(pushIsOn(pushWho())?'（這支手機已開啟 ✓）':'：按<b>「開啟通知」</b>，手機詢問時選「允許」，現在就可以按')+'。<br>下方勾選要收的種類，'+
           (mgr?'例如「夥伴劃假」、「劃假截止摘要」':'例如「上班提醒」可選前一晚或上班前幾小時，「只在動到我的班時通知」')+'；設定只對這支手機有效。'}]),
       ...(mgr?[{el:()=>tourShown($('#btnNotice')),h:'📣 公告',b:'於 🔔 最上方的<b>「發公告」</b>輸入一句話（最多 100 字）推播給全員，例如「明天盤點，早班提早到」。<br>沒開通知的人打開 App 時會跳出一次，夥伴也可以在 🔔 查看。'}]:[]),
-      {el:()=>tourShown($('#btnHelp')),h:'說明',b:'通知的種類與說明列於「？」的「通知」，也可從「🔔 通知教學」重看。<br>通知教學到此結束。'}
+      {el:()=>tourShown($('#btnHelp')),h:'說明',b:'通知的種類與說明列於「？」的「通知」。<br>通知教學到此結束。'}
     ];
   }
   // 夥伴版、主管版共用的幾步
@@ -9681,9 +9700,62 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
   const OT1=blank({el:()=>{const b=[...document.querySelectorAll('#sheet .ot-btn')].map(tourShown).filter(Boolean);return b[0]||tourShown($('.sheet-wrap'))},h:'加班時數',
     b:'點選姓名旁的 <b>⋯</b>，查看本月加班時數，有兩種算法：<br><b>月總工時制</b>：實際總工時 － 應上時數。<br>'+
       '<b>逐日級距</b>：國定假日、月休不足、單日超過 8 小時、連續出勤。<br>下方附逐日明細，日期可點選跳到班表。'}); // 12/13：原本 7 步的示範改成一個畫面
+  // 完整新手教學：每個畫面打開預覽一次（只看不用操作）
+  const PV=(id,h,b,o)=>Object.assign({enter:()=>pvOpen(id),leave:()=>pvShut(id),el:()=>tourShown($('#'+id+'.show .modal')),h,b},o||{});
+  const PV_OT=blank({enter:()=>{if(document.getElementById('ovOT').classList.contains('show'))return;
+      const me=acctSelfSid(),sid=otDemo?(otDemo.st.staff[0]||{}).id:(me&&monthStaff().some(x=>x.id===me)?me:(monthStaff()[0]||{}).id);if(sid)openOT(sid)},
+    leave:()=>pvShut('ovOT'),el:()=>tourShown($('#ovOT.show .modal')),h:'加班時數（預覽）',
+    b:'本月的加班時數與逐日明細，依國定假日出勤、月休是否休滿、單日超過 8 小時、出勤天數自動計算，僅供參考。<br>明細的日期可點選跳到班表。'});
+  const PV_LOOK=PV('ovLook','外觀設定（預覽）','〔文字與格子〕：字體、字級、格子高度、格線深淺。<br>〔顏色〕：重點色、紙張顏色、表頭底色、深色模式。<br>只改變這台裝置的顯示，不影響班表與其他人的畫面；匯出與列印照原本的樣式。');
+  const PV_FILTER=PV('ovFilter','篩選日期（預覽）','輸入日期範圍（例如 1～15 號）按<b>「套用」</b>，班表只顯示這幾天；「顯示全部日期」恢復。<br><b>📷 擷取成圖片</b>：依日期範圍產生整張班表的圖片，不受螢幕大小影響。');
+  const PV_NOTIFY=PV('ovNotify','手機通知（預覽）',()=>(pushEnv()==='ios-browser'?'iPhone 要從<b>主畫面的圖示</b>打開班表才收得到通知，用 Safari 開網址收不到；加入主畫面後，再到這裡開啟。':
+      '開啟後，App 沒打開也會在手機收到通知'+(pushIsOn(pushWho())?'（這支手機已開啟 ✓）':'：按<b>「開啟通知」</b>，手機詢問時選「允許」，現在就可以按'))+
+      '。<br>下方勾選要收的種類，'+(viewerMode?'例如「上班提醒」可選前一晚或上班前幾小時':'例如「夥伴劃假」、「劃假截止摘要」')+'；設定只對這支手機有效，每支手機各開一次。',{act:1});
+  const PV_CODES=PV('ovCodes','代碼（預覽）',()=>viewerMode
+    ?'複製<b>夥伴代碼</b>或邀請訊息給新進同事；「加入現有代碼」可加入其他班表，例如支援其他門市。'+(acctVerify()?'<br>登入帳號時，上方列出帳號加入的班表，可切換或退出。':'')
+    :'複製<b>主管代碼</b>（只給共同排班的人）、<b>夥伴代碼</b>，或 LINE 用的邀請訊息。<br>「加入現有代碼」切換到其他班表；「建立新店家」開一份新的班表。'+(acctVerify()?'<br>登入帳號時，上方列出帳號加入的班表，可切換或退出。':''));
+  const PV_EXPORT=PV('ovExportChoice','匯出或備份（預覽）',()=>viewerMode?'把班表存成 PDF 或列印。'
+    :'<b>匯出 PDF／列印</b>：本月班表。<b>JSON to PDF</b>：可選月份範圍。<br><b>備份成 JSON 檔</b>：存到手機或電腦，由後台設定「載入備份」還原。');
+  const PV_MORE=PV('ovMore','更多（預覽）',()=>viewerMode
+    ?(acctVerify()?'<b>帳號登入</b>：登入並綁定自己的名字，劃假、換班自動帶入；登出也在這裡。<br>':'')+'<b>通知</b>：這支手機的推播設定。<br><b>代碼</b>：複製夥伴代碼、加入其他班表。<br><b>匯出或備份</b>：存成 PDF 或列印。<br><b>後台設定</b>：限管理者帳號。<br>最下方顯示目前版本號。以下依序預覽。'
+    :(acctVerify()?'<b>帳號</b>：審核夥伴的帳號，設定每個人是主管或夥伴；登出也在這裡。<br>':'')+'<b>通知</b>：這支手機的推播設定。<br><b>代碼</b>：查看與複製代碼、加入其他班表、建立新店家。<br><b>匯出或備份</b>：PDF、列印與備份檔。<br>'+
+      '<b>後台設定</b>：班段、人力規則、劃假、分段工時、發布、帳號驗證、換班、行事曆、更新日誌等，需管理者帳號登入。<br>最下方顯示目前版本號。以下依序預覽。');
+  // 功能介紹（「？」的📋）：每項功能圈一下、一兩句話，不打開畫面；想看畫面走完整新手教學，想動手做走練習
+  if(!full&&(role==='edit'||role==='view')){
+    const swOn=normSwapCfg((state.config||{}).swap).on,ver=acctVerify();
+    const PUSH='<b>通知</b>：開啟這支手機的推播，App 沒打開也收得到'+(pushEnv()==='ios-browser'?'（iPhone 要從主畫面的圖示打開）':'')+'；每支手機各開一次。';
+    const top=[
+      {h:'功能介紹',b:'依序圈出各項功能，每項簡單說明，約 1 分鐘。'},
+      blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+'一列為一位夥伴。'+(role==='edit'?'表頭「！」'+RED('紅色')+'為人力不符規則，<b class="c-amber">黃色</b>為出勤天數超標，點選可查看原因。':'表頭紅字為週末與國定假日。')+'<br>各記號的意思列於「？」的〔符號〕。'}),
+      ...(role==='view'?[blank({el:()=>tourShown(tourCell()),h:'看懂一格班',b:'左上為上班時間、右下為下班時間，以小時表示，例如 13.5 即 13:30。<br>只有斜線 ╱ 的格子表示當天還沒排班。'})]:[]),
+      blank({el:()=>tourShown($('#sheet tr.sum-row')),h:'最下方一列',b:'全店本月工時與每日的分段工時；點選「月總」可查看各員時數。'})];
+    const OTB=blank({el:()=>{const b=[...document.querySelectorAll('#sheet .ot-btn')].map(tourShown).filter(Boolean);return b[0]||null},h:'加班時數',b:'點姓名旁的 <b>⋯</b>，查看本月加班時數與逐日明細。'});
+    const LOOK={el:()=>tourShown($('#btnLook')),h:'外觀設定',b:'字體、字級、顏色與深色模式，只影響這台裝置。'};
+    const tail=[{opt:1,el:()=>tourShown($('#btnReportTop')),h:'🏆 每月戰績',b:'每月倒數第二天至下月 3 號出現，看當月的小統計。'},...INSTALL,
+      {el:()=>tourShown($('#btnHelp')),h:'說明',b:'記號、規則與各項說明都在這裡。<b>「▶ 完整新手教學」</b>會打開每個畫面預覽，<b>「練習操作」</b>可實際操作一次。<br>功能介紹到此結束。'}];
+    if(role==='edit')return [...top,
+      {el:()=>tourShown($('#btnEdit')),h:'排班',b:'按此<b>解鎖</b>後點格子排班，排完再按一次<b>鎖定</b>；鎖定時檢查人力。'},
+      {el:()=>tourShown($('#pubBar'))||tourShown($('#btnEdit')),h:'發布',b:'班表<b>發布</b>後夥伴才看得到；之後改過的格子，按「發布更新」才會更新，也可預約發布。'},
+      {el:()=>tourShown($('#btnStaff')),h:'＋ 人員',b:'新增、編輯人員，設定本月是否排班與離職。'},
+      {el:()=>tourShown($('#btnLeave')),h:'劃假',b:'查看夥伴的劃假，可代為修改；「⚙ 開放設定」設定開放的月份與期間。'},
+      {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:'幫夥伴登記已談好的換班，直接寫入班表並發布'+(swOn?'；夥伴的申請需要核准時列於 🔔':'')+'。'},
+      {el:()=>tourShown($('#btnFilter')),h:'篩選日期',b:'只顯示指定的日期範圍，也可擷取成圖片。'},
+      LOOK,
+      {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:()=>'夥伴的劃假異動、待核准的換班'+(ver?'、帳號申請':'')+'都列在這裡，有新的出現'+RED('紅點')+'；最上方可<b>發公告</b>推播給全員。'},
+      {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:PUSH+'<br>'+(ver?'<b>帳號</b>、':'')+'<b>代碼</b>、<b>匯出或備份</b>、<b>後台設定</b>也在這裡。'},
+      OTB,...tail];
+    return [...top,OTB,
+      {el:()=>[tourShown($('#selYear')),tourShown($('#selMonth'))].filter(Boolean),h:'切換月份',b:'切換查看其他月份的班表。'},
+      {el:()=>tourShown($('#btnLeave')),h:'劃假',b:'開放期間標出不能上班的日子，再按「送出」。'},
+      {el:()=>tourShown($('#btnSwap')),h:'🔁 換班',b:'申請由其他夥伴代班，或互換班別；也可以長按自己的班直接申請。'},
+      LOOK,
+      {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:()=>'班表發布或更新、主管的公告'+(swOn?'、跟自己有關的換班':'')+'都列在這裡，有新的出現'+RED('紅點')+'。'},
+      {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:PUSH+'<br>'+(ver?'<b>帳號登入</b>、':'')+'<b>代碼</b>、<b>匯出</b>（PDF）也在這裡。'},
+      ...tail];
+  }
   if(role==='edit')return [
     {h:full?'歡迎使用我的班表':'功能介紹',b:full
-      ?'主管版新手教學，依序介紹班表、排班、發布、人員、劃假管理、換班與通知，並打開各畫面預覽，只看不用操作，約 3 分鐘。<br>想實際操作，可於工具列「？」的<b>「練習操作」</b>，練習中不會儲存或送出。'
+      ?'主管版新手教學，依序介紹班表、排班、發布、人員、劃假管理、換班與通知，並打開每個畫面預覽，只看不用操作，約 4 分鐘。<br>想實際操作，可於工具列「？」的<b>「練習操作」</b>，練習中不會儲存或送出。'
       :'依序介紹班表與各項功能，約 2 分鐘。<br>想實際操作，可於「？」的<b>「練習操作」</b>。'},
     blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+SHEET()+'<br>表頭「！」：'+RED('紅色')+'為當日人力不符規則，<b class="c-amber">黃色</b>為出勤天數超標，點選可查看原因。'}),
     blank(SYM),
@@ -9705,9 +9777,9 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     {el:()=>tourShown($('#pubBar'))||tourShown($('#btnEdit')),h:'發布',b:'班表經<b>「發布」</b>後開放夥伴查看；新的月份預設為草稿，班表上方顯示目前狀態。<br>'+
       '已發布的月份再修改時，夥伴端維持上次發布的版本；修改過的格子右上角標示<b>小三角形</b>，按「發布更新」後更新。<br>'+
       '發布時可選「全部發布」或「選擇日期與人員」，也可選「指定時間」預約發布；鎖定排班時是否詢問發布，於後台設定「發布」調整。發布後夥伴會收到通知。'},
-    ...(full&&pvPubOk()?[{enter:()=>{if(pvPubOk()&&!document.getElementById('ovPublish').classList.contains('show'))openPublish()},leave:()=>pvShut('ovPublish'),
+    ...(full&&pubEnabled()?[{enter:pvPubOpen,leave:pvPubShut,
       el:()=>tourShown($('#ovPublish .modal')),h:'發布視窗（預覽）',
-      b:'選擇要發布的月份；可「全部發布」，或「選擇日期與人員」只發布一部分；也可選「指定時間」預約發布。<br>想實際操作一次，可於「？」的<b>「📤 發布練習」</b>，練習不會真的發布。'}]:[]),
+      b:()=>(practice&&practice.role==='pvPub'?'目前沒有要發布的內容，以班表複本示範。<br>':'')+'選擇要發布的月份；可「全部發布」，或「選擇日期與人員」只發布一部分；也可選「指定時間」預約發布。<br>想實際操作一次，可於「？」的<b>「📤 發布練習」</b>，練習不會真的發布。'}]:[]),
     {el:()=>tourShown($('#btnStaff')),h:'＋ 人員',b:'人員的新增、編輯與離職皆於此處理。以下依序預覽各畫面，僅供查看，不會變更資料。'},
     {enter:()=>{tourStaffWith(renderStaffList);document.getElementById('ovStaffList').classList.add('show')},
      leave:()=>{document.getElementById('ovStaffList').classList.remove('show');if(tourStaffDemo())renderStaffList()},
@@ -9742,27 +9814,29 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     ...(full&&pvSwapOk()?[{enter:()=>pvSwap('new'),leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap .modal')),h:'換班（預覽）',
       b:'選擇「幫夥伴登記」或「我要換班」，接著選人員與要換出的班、代班或換班、對象，確認規則提醒後送出。<br>以上為預覽，不會送出。'}]:[]),
     {el:()=>tourShown($('#btnFilter')),h:'篩選日期',b:'僅顯示指定的日期範圍，例如 1～15 號；也可將該範圍存成<b>圖片</b>。'},
-    {el:()=>tourShown($('#btnNotice')),h:'通知',b:()=>'有夥伴劃假或修改時，🔔 顯示'+RED('紅點')+'；點開可查看最近異動與各夥伴的備註。<br>換班申請'+(acctVerify()?'、帳號申請':'')+'也列於此，點選即可審核。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'劃假異動、換班待核准、帳號申請等通知。'},
-    {seg:'notify',when:()=>full&&!!storeCode&&!!FB}, // 完整教學：接上通知教學
-    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'<b>代碼</b>：查看與複製代碼——<b>夥伴代碼</b>提供給夥伴查看班表與劃假，主管代碼僅提供給共同排班的人；也可加入現有代碼或建立新店家；登入帳號時，列出帳號加入的班表，可切換或退出。<br>'+
-      '<b>匯出或備份</b>：匯出 PDF／列印，或存成備份檔（由後台設定「載入備份」還原）。<br>'+
-      '<b>後台設定</b>：班段、人力規則、劃假、分段工時、發布、帳號驗證、換班、行事曆、更新日誌，以及換發夥伴代碼（需管理者帳號）。<br>'+
-      (acctVerify()?'<b>帳號</b>：審核夥伴的帳號，並設定每個人是主管或夥伴；登出也在這裡。<br>':'')+
-      '最下方顯示目前版本號。'},
+    ...(full?[PV_FILTER]:[]),
+    {el:()=>tourShown($('#btnLook')),h:'外觀設定',b:'可調整字級、顏色與深色模式，僅影響本裝置。'},
+    ...(full?[PV_LOOK]:[]),
+    {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:()=>'有夥伴劃假或修改時，🔔 顯示'+RED('紅點')+'；點開可查看最近異動與各夥伴的備註。<br>換班申請'+(acctVerify()?'、帳號申請':'')+'也列於此，點選即可審核。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'劃假異動、換班待核准、帳號申請等通知。'},
+    ...(full?[PV('ovNotice','🔔 通知（預覽）',()=>'最上方<b>發公告</b>：輸入一句話（最多 100 字）推播給全員，沒開通知的人打開 App 時跳出一次。<br>下方列出夥伴劃假的異動與備註、待核准的換班'+(acctVerify()?'、帳號申請':'')+'，點選即可處理。')]:[]),
+    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:'通知、代碼、匯出或備份、後台設定'+(acctVerify()?'、帳號':'')+'都在「⋯」，下一步起預覽。'},
+    ...(full?[PV_MORE,PV_NOTIFY,PV_CODES,PV_EXPORT]:[]),
     OT1,
+    ...(full?[PV_OT]:[]),
     {opt:1,el:()=>tourShown($('#btnReportTop')),h:'🏆 每月戰績',b:t=>(t?'<b>目前正在顯示。</b>':'')+
       '每月<b>倒數第二天至下月 3 號</b>，工具列出現金色「🏆 ○月戰績」按鈕，主管與夥伴皆可查看，其餘時間不顯示。<br>'+
       '內容皆由班表與劃假紀錄計算，例如開店與收班次數、最常同班的組合、人數最多的一天；當月離職的夥伴會附上道別卡。'},
     ...INSTALL,
-    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號、顏色與規則皆列於此。<br>頁面最上方可重看完整新手教學、功能介紹、換班與通知教學；下方「練習操作」可實際操作排班、劃假、換班、發布等，練習中不會儲存或送出。<br>'+
+    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號、顏色與規則皆列於此。<br>頁面最上方可重看完整新手教學，或用「📋 功能介紹」快速複習；下方「練習操作」可實際操作排班、劃假、換班、發布等，練習中不會儲存或送出。<br>'+
       NAME+'到此結束，按「開始使用」即可開始。'}
   ];
   return [
     {h:full?'歡迎使用我的班表':'功能介紹',b:full
-      ?'依序介紹班表的看法與各項功能，並打開劃假、換班的畫面預覽，只看不用操作，約 2 分鐘。<br>想實際操作，可於工具列「？」的<b>「練習操作」</b>，練習中不會送出。'
+      ?'依序介紹班表的看法與各項功能，並打開每個畫面預覽，只看不用操作，約 3 分鐘。<br>想實際操作，可於工具列「？」的<b>「練習操作」</b>，練習中不會送出。'
       :'依序介紹班表的看法與各項功能，約 1 分鐘。<br>想實際操作，可於「？」的<b>「練習操作」</b>。'},
     blank({el:()=>tourShown($('.sheet-wrap')),h:'班表',b:()=>BLNOTE()+SHEET()+'<br>表頭紅字為週末與國定假日。'}),
     blank({el:()=>tourShown(tourCell()),h:'看懂一格班',b:td=>{
+      if(!td||!td.querySelector||!td.querySelector('.t-s'))return '左上為上班時間、右下為下班時間，以小時表示，例如 13.5 即 13:30。<br>僅有斜線 ╱、沒有時間的格子，表示當天尚未排班。';
       const s=td.querySelector('.t-s').textContent,e=td.querySelector('.t-e').textContent;
       const ex=[s,e].find(x=>x.includes('.'))||'13.5'; // 拿有小數的當例子，看得出 .5 是半小時
       const bk=td.querySelector('.brk-tag');
@@ -9772,6 +9846,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     blank(SYM),
     SUMROW(false),
     OT1,
+    ...(full?[PV_OT]:[]),
     {el:()=>[tourShown($('#selYear')),tourShown($('#selMonth'))].filter(Boolean),h:'切換月份',b:'於此切換查看其他月份的班表；尚未發布的月份顯示「尚未發布」。'},
     {el:()=>tourShown($('#btnLeave')),h:'劃假',b:()=>'開放期間於此標出無法上班的日子，完成後按「送出」。'+
       '<br>正職劃「整天不能上」超過月休時，送出前提醒；多出的天數以國定假日抵用，當天需排班。'+
@@ -9794,14 +9869,16 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         b:'列出跟自己有關的申請與進度，可撤回自己的申請；有人找你代班或換班時，於此<b>同意或婉拒</b>。'}
     ]:[]),
     {el:()=>tourShown($('#btnLook')),h:'外觀設定',b:'可調整字級、顏色與深色模式，僅影響本裝置。'},
+    ...(full?[PV_LOOK]:[]),
     {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:()=>'主管發布或更新班表時，這裡出現紅點，開啟 App 時也會跳出通知。<br>點開可查看發布的日期，更新時分「新排」（原本未排的格子排上了）與「異動」（已排的格子有更改）列出，點選即切換到該月份。'+(normSwapCfg((state.config||{}).swap).on?'<br>跟自己有關的換班申請也列於此。':'')+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'班表發布、主管公告、上班提醒等通知。'},
-    {seg:'notify',when:()=>full&&!!storeCode&&!!FB}, // 完整教學：接上通知教學
-    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:()=>(acctVerify()?'<b>帳號登入</b>：登入並綁定自己的名字，劃假、換班自動帶入；登出也在這裡。<br>':'')+'<b>匯出或備份</b>：將班表存成 PDF 或列印。<br><b>代碼</b>：複製夥伴代碼提供給新進同事，或加入其他代碼，例如支援其他門市；登入帳號時，列出帳號加入的班表，可切換或退出。<br><b>後台設定</b>：限管理者帳號。<br>最下方顯示目前版本號。'},
+    ...(full?[PV('ovNotice','🔔 通知（預覽）',()=>'列出主管發布、更新班表的日期，更新時分「新排」與「異動」；主管的公告'+(normSwapCfg((state.config||{}).swap).on?'、跟自己有關的換班':'')+'也在這裡。<br>點選即切換到該月份。')]:[]),
+    {el:()=>tourShown($('#btnMore')),h:'更多 ⋯',b:()=>(acctVerify()?'帳號登入、':'')+'通知、代碼、匯出都在「⋯」，下一步起預覽。'},
+    ...(full?[PV_MORE,PV_NOTIFY,PV_CODES,PV_EXPORT]:[]),
     {opt:1,el:()=>tourShown($('#btnReportTop')),h:'🏆 每月戰績',b:t=>(t?'<b>目前正在顯示。</b>':'')+
       '每月<b>倒數第二天至下月 3 號</b>，工具列出現金色「🏆 ○月戰績」按鈕，其餘時間不顯示。<br>'+
       '內容為當月的小統計，例如開店與收班次數、最常同班的組合、人數最多的一天；期間首次開啟 App 時會詢問是否查看。'},
     ...INSTALL,
-    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號與顏色的意義皆列於此。<br>頁面最上方可重看完整新手教學、功能介紹、換班與通知教學；下方「練習操作」可實際操作劃假、換班、加班時數，練習中不會送出。<br>'+
+    {el:()=>tourShown($('#btnHelp')),h:'說明',b:()=>'底部彈出的視窗可往下滑關閉。<br>各記號與顏色的意義皆列於此。<br>頁面最上方可重看完整新手教學，或用「📋 功能介紹」快速複習；下方「練習操作」可實際操作劃假、換班、加班時數，練習中不會送出。<br>'+
       NAME+'到此結束，按「開始使用」即可開始。'}
   ];
 }
@@ -10128,7 +10205,7 @@ function maybeStartTour(){ // 等開啟動畫結束、其他視窗（例如剛�
   tick();
 }
 // 「？」裡的教學：完整新手教學，或直接看其中一段
-[['btnTourReplay','main',{full:true}],['btnTourMain','main',{}],['btnTourSched','sched'],['btnTourLcfg','lcfg'],['btnTourLeave','leave'],['btnTourSwap','swap'],['btnTourNotify','notify'],
+[['btnTourReplay','main',{full:true}],['btnTourMain','main',{}],['btnTourSched','sched'],['btnTourLcfg','lcfg'],['btnTourLeave','leave'],
  ['btnPracSwap','pSwap'],['btnPracStaff','pStaff'],['btnPracOt','pOt'],['btnPracPub','pPub'],['btnPracAcct','pAcct'],['btnPracDraw','pDraw']].forEach(([id,r,o])=>
   document.getElementById(id).addEventListener('click',()=>{
     if(document.getElementById('tour'))return;
