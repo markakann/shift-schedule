@@ -683,6 +683,12 @@ body.editing .auto-btn{display:inline-block!important}
 .mgr-org{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:400;color:var(--muted,#888)}
 .mgr-org select.txt{flex:1;min-width:0;font-size:14px;padding:4px 6px}
 .mgr-orow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.adm-verify{margin:0 0 10px;padding:10px 12px;border:1.5px solid var(--accent);border-radius:10px;background:color-mix(in srgb,var(--accent) 7%,var(--paper));font-size:13px;line-height:1.6}
+.adm-verify b{display:block;font-size:14px}
+.adm-vacts{display:flex;gap:8px;margin-top:8px}
+.adm-vacts .btn{flex:1;padding:7px 0}
+.org-role{flex:0 0 auto;padding:1px 8px;border:1px solid var(--line);border-radius:10px;font-size:11px;color:#777}
+.org-role.own{border-color:var(--accent);color:var(--accent)}
 .mgr-orow .txt{flex:1;min-width:0;font-size:14px;padding:6px 8px}
 .mgr-orow .btn{flex:0 0 auto;padding:6px 10px;font-size:14px}
 .mgr-orow small{flex:0 0 auto;font-size:11px;color:var(--muted,#888)}
@@ -2484,10 +2490,11 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 <div class="overlay" id="ovAdminLogin">
   <div class="modal">
     <div class="m-title">後台登入</div>
-    <div class="m-sub">使用管理者帳號登入後，可調整班段、行事曆來源與各項檢查規則。</div>
+    <div class="m-sub">使用這間店所屬公司的後台人員帳號登入後，可調整班段、各項檢查規則與資料保護。</div>
     <input class="txt" id="adminEmail" type="email" placeholder="電子郵件" autocapitalize="off" autocorrect="off">
     <input class="txt" id="adminPw" type="password" placeholder="密碼" autocapitalize="off" autocorrect="off">
     <div class="small-note" id="adminLoginMsg" style="color:var(--red);display:none"></div>
+    <div class="adm-verify" id="adminLoginVerify" style="display:none"></div>
     <button class="btn" id="btnAdminGoogle" style="width:100%;margin-top:10px">以 Google 帳號登入</button>
     <div class="m-actions">
       <button class="btn primary" id="btnAdminLogin">登入</button>
@@ -2501,10 +2508,11 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
   <div class="modal">
     <div class="m-title">後台設定</div>
     <div class="small-note" id="adminWho" style="margin-bottom:8px"></div>
+    <div class="adm-verify" id="adminVerify" style="display:none"></div>
 
     <div class="sec-label">設定套用到哪個主管代碼</div>
     <select class="txt" id="cfgTarget"></select>
-    <div style="display:flex;gap:8px;margin-top:6px">
+    <div style="display:flex;gap:8px;margin-top:6px" id="cfgTargetOtherRow">
       <input class="txt" id="cfgTargetOther" placeholder="或直接輸入其他主管代碼" autocapitalize="off" autocorrect="off" style="flex:1">
       <button class="btn" id="btnCfgLoadOther" style="padding:6px 10px">載入</button>
     </div>
@@ -2527,10 +2535,17 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <button class="btn cfg-item" id="btnBkOpen"><span>備份與還原</span><small id="sumBk"></small></button>
       <button class="btn cfg-item" id="btnTrOpen"><span>回收區</span><small id="sumTr"></small></button>
     </div>
-    <div class="sec-label cfg-group">所有主管代碼共用</div>
-    <div class="cfg-menu">
+    <div class="sec-label cfg-group" id="orgGroup" style="display:none">公司</div>
+    <div class="cfg-menu" id="orgMenu" style="display:none">
+      <button class="btn cfg-item" id="btnOrgOpen"><span>公司與後台人員</span><small id="sumOrg"></small></button>
+    </div>
+    <div class="sec-label cfg-group" id="platGroup" style="display:none">平台（所有公司共用）</div>
+    <div class="cfg-menu" id="platMenu" style="display:none">
       <button class="btn cfg-item" id="btnOpenCalCfg"><span>行事曆</span><small id="sumCal"></small></button>
-      <button class="btn cfg-item" id="btnOpenAdmins"><span>管理者</span><small id="sumAdmins"></small></button>
+      <button class="btn cfg-item" id="btnOpenAdmins"><span>平台管理者</span><small id="sumAdmins"></small></button>
+    </div>
+    <div class="sec-label cfg-group">其他</div>
+    <div class="cfg-menu">
       <button class="btn cfg-item" id="btnUpdates"><span>更新日誌</span><small id="sumUpdates"></small></button>
     </div>
 
@@ -2642,12 +2657,27 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
 </div>
 
 <!-- 後台：管理者名單 -->
+<div class="overlay" id="ovOrg">
+  <div class="modal">
+    <div class="m-title">公司與後台人員</div>
+    <div class="m-sub" id="orgSub"></div>
+    <div class="sec-label">公司名稱</div>
+    <div class="mgr-orow"><input class="txt" id="orgNameIn" maxlength="30" placeholder="名稱（可留空，會顯示公司代號）"><button class="btn" id="btnOrgNameSave">儲存</button></div>
+    <div class="small-note" id="orgCodeNote" style="margin-top:4px"></div>
+    <div class="sec-label" style="margin-top:14px">公司後台人員</div>
+    <div id="orgAdmList"></div>
+    <div id="orgAdmAddRow" style="display:flex;gap:8px;margin-top:10px"><input class="txt" id="orgAdmEmail" type="email" placeholder="新增後台人員的 email" autocapitalize="off" autocorrect="off" style="flex:1;margin:0"><button class="btn primary" id="btnOrgAdmAdd" style="padding:6px 14px">新增</button></div>
+    <div class="small-note" id="orgAdmNote" style="margin-top:6px"></div>
+    <div class="m-actions"><button class="btn primary" id="btnOrgClose">完成</button></div>
+  </div>
+</div>
+
 <div class="overlay" id="ovCfgAdmins">
   <div class="modal">
-    <div class="m-title">管理者</div>
-    <div class="m-sub">管理者可登入後台、審核帳號，適用所有主管代碼。只有擁有者（寫在 Firestore 規則裡的帳號）能新增或移除管理者；擁有者不列在這裡。</div>
+    <div class="m-title">平台管理者</div>
+    <div class="m-sub">平台管理者跟最高權限帳號一樣，所有公司、所有主管代碼的後台都能進，出事時處理用。只有最高權限帳號（寫在 Firestore 規則裡）能新增或移除；最高權限帳號不列在這裡。各公司自己的後台人員在「公司與後台人員」設定。</div>
     <div id="admList" style="margin-top:8px"></div>
-    <div style="display:flex;gap:8px;margin-top:10px"><input class="txt" id="admEmail" type="email" placeholder="新增管理者的 email" autocapitalize="off" autocorrect="off" style="flex:1;margin:0"><button class="btn primary" id="btnAdmAdd" style="padding:6px 14px">新增</button></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><input class="txt" id="admEmail" type="email" placeholder="新增平台管理者的 email" autocapitalize="off" autocorrect="off" style="flex:1;margin:0"><button class="btn primary" id="btnAdmAdd" style="padding:6px 14px">新增</button></div>
     <div class="small-note" style="margin-top:6px">新增後，對方以這個 email 登入後台：使用 Google 登入，或使用已完成 email 驗證的帳號（第一次登入時會寄出驗證信）。</div>
     <div class="m-actions"><button class="btn primary" id="btnCloseAdmins">完成</button></div>
   </div>
@@ -3454,7 +3484,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <ul class="hul">
         <li>同一組主管代碼共用一份班表並即時同步。</li>
         <li>夥伴代碼僅可查看、無法修改，供夥伴端使用。</li>
-        <li><b>資料保護</b>（後台人員）　每天第一位開啟 App 的主管或後台人員，自動把這個主管代碼的完整資料（班表、人員、設定、年份封存，以及夥伴代碼底下的帳號、劃假、換班、補位抽籤）備份到雲端；後台人員開啟時一次備份全部主管代碼，沒有變動的日子不重複存。保留每日 14 天、每週 8 週、每月 12 個月；後台人員的裝置另存 7 天。</li>
+        <li><b>資料保護</b>（後台人員）　每天第一位開啟 App 的主管或後台人員，自動把這個主管代碼的完整資料（班表、人員、設定、年份封存，以及夥伴代碼底下的帳號、劃假、換班、補位抽籤）備份到雲端；後台人員開啟時一次備份自己公司的全部主管代碼，沒有變動的日子不重複存。保留每日 14 天、每週 8 週、每月 12 個月；後台人員的裝置另存 7 天。</li>
         <li>後台「備份與還原」：上方選擇主管代碼後，點一份備份先預覽跟目前的差異，勾選要還原的項目。預設只補回缺少的（例如被刪掉的帳號、沒有的月份），已有的不變；「全部照備份覆蓋」才會改回備份時的內容。還原前自動先備份一份（標「還原前」）。進行中的換班申請不還原。</li>
         <li>後台「回收區」：刪除主管代碼、清除劃假紀錄時，資料先放進回收區 30 天，期間內按「放回」原封不動放回（已有的不覆蓋）。更換夥伴代碼、載入備份前，會先自動備份一份。</li>
         <li>自訂代碼可用中文、英文小寫、數字與「-」，4～30 字；留空時自動產生 8 碼隨機英文與數字。中文代碼需一字不差（例如「台」與「臺」是不同的代碼）。</li>
@@ -3481,12 +3511,15 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="hr"></div>
       <div class="sec-label">後台設定</div>
       <ul class="hul">
-        <li>需管理者帳號登入；後台人員已和這間店的名字綁定時直接進入。主管代碼、夥伴代碼的「⋯」都有「後台設定」。</li>
-        <li>採選單形式，各項分別設定，右側顯示目前內容。分兩組：上方是所選主管代碼的設定（班段、覆蓋檢查規則、時段提醒、劃假、分段工時、發布、帳號驗證、換班），只套用到該代碼；下方「所有主管代碼共用」為行事曆與更新日誌。</li>
+        <li>需後台人員帳號登入；後台人員已和這間店的名字綁定時直接進入。主管代碼、夥伴代碼的「⋯」都有「後台設定」。</li>
+        <li><b>後台看公司</b>　每間店屬於一間公司，能進後台的是這間公司的後台人員：只看得到、設定得了自己公司的店（選主管代碼、管理主管代碼、備份與還原、回收區都只列自己公司的），看不到別間公司。在後台新增的主管代碼自動歸到同一間公司。</li>
+        <li><b>公司與後台人員</b>　公司擁有者可以改公司名稱，用 email 新增、移除後台人員；其他後台人員只能看，可以自己退出。公司代號由平台設定。</li>
+        <li><b>email 驗證</b>　後台人員要用驗證過的 email 登入：Google 登入一律算驗證過；用 email＋密碼的帳號，第一次進後台時會寄驗證信，點信裡的連結後按「我已點完連結」。</li>
+        <li>採選單形式，各項分別設定，右側顯示目前內容。上方是所選主管代碼的設定（班段、覆蓋檢查規則、時段提醒、劃假、分段工時、發布、帳號驗證、換班），只套用到該代碼；下方依身分顯示「資料保護」「公司」「其他（更新日誌）」。</li>
         <li>「更新日誌」逐日列出各版本的新增功能與問題改善；目前版本號另顯示於「⋯ 更多」最下方。</li>
         <li>「載入備份」：選擇「⋯ → 匯出或備份 → 備份成 JSON 檔」存下的檔案。載入前列出備份檔與目前的店名、備份時間、月份與在職人數供對照；載入後取代這間店的人員、班表與設定，主管代碼、夥伴代碼與帳號驗證設定維持目前的，劃假與換班紀錄不受影響。載入前的資料存在這台裝置，7 天內可按「復原載入前的資料」。</li>
         <li>修改後需按「儲存設定」。右側摘要平常為灰色；改過還沒儲存的項目，摘要與外框改為重點色，按鈕顯示 ●。未儲存即關閉將出現確認提示。</li>
-        <li>每組主管代碼各有獨立設定，亦可於此設定其他主管代碼。行事曆例外：所有主管代碼共用，儲存後套用到全部主管代碼。</li>
+        <li>每組主管代碼各有獨立設定，亦可於此設定同一間公司的其他主管代碼。行事曆例外：全平台共用一份，由平台設定。</li>
       </ul>
     </div>
     </section>
@@ -3737,7 +3770,8 @@ function cloudBootGuard(){ // 排班、加人員前檢查；回傳 true＝先不
   showToast(cloudBoot==='fail'?'<div class="ts-h">連線失敗，暫時無法排班</div><div class="ts-n">'+(FB?'請檢查網路連線，連上後會自動同步。':'請檢查網路連線後，重新開啟 App。')+'</div>':'正在同步雲端，請稍候再排班。',3500,true);
   return true;
 }
-let adminUser=null; // 目前登入後台的帳號（Firebase Auth）
+let adminUser=null; // 目前登入後台的帳號（Firebase Auth）：平台，或目前這個代碼所屬公司的後台人員（4.1151224.050 起看公司）
+var adminPlat=false,adminOrg=null,adminCodeOrg='',adminProbeCode=null,adminNeedVerify=false; // 平台／公司後台身分 {id,role}／目前代碼所屬的公司／查的是哪個代碼／在公司後台人員名單但 email 還沒驗證
 function mergePayload(b,l,r){ // 三份逐格合併：b＝共同基準、l＝這台、r＝雲端；回傳 {payload, conflicts}
   const conf=[],nz=x=>x===undefined?null:x,eq=(x,y)=>stableStr(nz(x))===stableStr(nz(y));
   const m3=(bv,lv,rv,onC)=>{if(eq(lv,bv))return rv;if(eq(rv,bv))return lv;if(eq(lv,rv))return lv;if(onC)onC();return rv};
@@ -4543,6 +4577,7 @@ async function codeInUse(code){ // 建立、改名前確認代碼沒人用：'st
   const has=async col=>{try{return (await FB.getDoc(FB.doc(FB.db,col,code))).exists()}catch(e){if(e&&e.code==='permission-denied')return true;throw e}};
   if(await has('stores'))return 'store';
   if(await has('views'))return 'view';
+  try{const c=await FB.getDoc(FB.doc(FB.db,'codes',code));if(c.exists())return c.data().kind==='view'?'view':'store'}catch(e){} // 已被公司保留的代碼
   return null;
 }
 function storeGoneClear(code){ // 正在用的主管代碼在雲端被刪除（不是改名）：清空畫面，請使用者重新選擇
@@ -4573,7 +4608,7 @@ async function movedTo(code){ // 主管代碼改名後留下的去向 moved/{舊
   }
   return '';
 }
-async function connectStore(code,isNew,silent){
+async function connectStore(code,isNew,silent,opts){ // opts.org：在後台新增的代碼，先登記到這間公司
   code=String(code||'').normalize('NFKC').trim(); // 全形轉半形；大小寫維持原樣（舊資料）
   if(!code)return false;
   if(isReservedCode(code)){if(!silent)alert('此名稱為系統保留，無法作為主管代碼。');return false}
@@ -4586,7 +4621,7 @@ async function connectStore(code,isNew,silent){
       try{keepLocal=!isNew&&localStorage.getItem(UNSYNCED_KEY)===code&&localStorage.getItem('paiban-store-code')===code&&!storeCode;base=JSON.parse(localStorage.getItem(UNSYNCED_BASE)||'null')}catch(e){}
       const sm=splitMeta(snap.data().data);
       {let pc={};try{pc=JSON.parse(sm.content)||{}}catch(e){}
-       if(acctVerifyCfg(pc.config)&&!(await acctCanEnter(pc.viewCode,true))){ // 帳號驗證開：App 這邊也把關，不只靠雲端規則
+       if(acctVerifyCfg(pc.config)&&!(await acctCanEnter(pc.viewCode,true,code))){ // 帳號驗證開：App 這邊也把關，不只靠雲端規則
          acctClearScreen();acctEnterGate(code,true,{vc:pc.viewCode||null,soft:!acctLockedCfg(pc.config)});return true}}
       lastWritten=cloudAcked=sm.content;cloudVer=sm.v;rememberVer(sm.v,sm.content);viewAcked='';
       if(keepLocal){ // 上次寫入雲端失敗：這台的修改跟雲端逐格合併後重新寫入（雲端在這之後有其他裝置的修改也保得住）
@@ -4601,12 +4636,14 @@ async function connectStore(code,isNew,silent){
     }else if(isNew){
       {let isView=false;try{isView=(await FB.getDoc(FB.doc(FB.db,'views',code))).exists()}catch(e){isView=!!(e&&e.code==='permission-denied');if(!isView)throw e}
        if(isView){if(!silent)alert('「'+code+'」是現有的夥伴代碼，不能用來建立新店家。');return false}} // 用掉夥伴代碼的話，夥伴打開這個代碼會進到新的空白店家
+      const newOrg=(opts&&opts.org)||'',newVc=await genFreeCode();
+      if(newOrg){try{await codeReserve(code,newVc,newOrg)}catch(e){if(!silent)alert('無法把「'+code+'」登記到公司（'+(e&&e.code||'網路')+'），沒有建立。');return false}}
       // 建立全新店家前，先清空目前畫面資料，避免把原本店家的人員／班表複製過去
       state.store='';state.title='排班表';state.corner='';state.viewCode='';
       state.staff=[];state.months={};state.calCache={};state.config={};
-      state.viewCode=await genFreeCode();
+      state.viewCode=newVc;
       state.pubV=1;state.pubLog=[];state.annLog=[]; // 新店家一開始就用發布機制
-      state.config={acct:adminUser?{on:true,view:'login'}:{on:false,view:'code'}}; // 新店家：後台人員建立時預設開啟帳號驗證與班表保護；其他人建立時關閉，否則建立的人自己讀不到
+      state.config={acct:(adminPlat||newOrg)?{on:true,view:'login'}:{on:false,view:'code'}}; // 新店家：建立的人進得了後台（平台，或登記到自己公司）時預設開啟帳號驗證與班表保護；其他人建立時關閉，否則建立的人自己讀不到
       state.arcYears=[];state.arcHold={};
       document.getElementById('storeName').value='';
       document.getElementById('sheetTitle').value='排班表';
@@ -4736,7 +4773,7 @@ async function connectViewer(code,silent){ // 以夥伴代碼連線：唯讀，�
       return false;
     }
     {let pc={};try{pc=JSON.parse(vsnap.data().data)||{}}catch(e){}
-     if(acctLockedCfg(pc.config)&&!(await acctCanEnter(code,false))){acctClearScreen();acctEnterGate(code);return true}} // 班表保護開：App 這邊也把關
+     if(acctLockedCfg(pc.config)&&!(await acctCanEnter(code,false,code))){acctClearScreen();acctEnterGate(code);return true}} // 班表保護開：App 這邊也把關
     if(code!==storeCode)arcReset(); // 換了代碼：別家的封存快取不能用
     lastWritten=vsnap.data().data;
     applyPayload(lastWritten);
@@ -8726,9 +8763,12 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151224.049';
+const APP_VERSION='4.1151224.050';
 const CHANGELOG=[
-  {v:'2026.12.24',ver:'4.1151224.049',add:[
+  {v:'2026.12.24',ver:'4.1151224.050',add:[
+    ['後台改成看公司：能進後台的是這間店所屬公司的後台人員，只看得到、設定得了自己公司的店（選主管代碼、管理主管代碼、備份與還原、回收區）；在後台新增的主管代碼自動歸到同一間公司。',1],
+    ['後台新增「公司與後台人員」：公司擁有者可以改公司名稱，用 email 新增、移除後台人員；其他後台人員可以自己退出。',1],
+    ['後台人員要用驗證過的 email：用 email＋密碼登入的帳號，後台會出現「寄驗證信」，點完信裡的連結按「我已點完連結」就好；Google 登入不用驗證。',1],
     ['後台「主管代碼管理」新增「公司」：擁有者可以新增公司，替每個主管代碼選屬於哪間公司（夥伴代碼一起）；改名或刪除主管代碼、更換夥伴代碼時，公司的對照跟著改。店的資料與權限不變。',1],
     ['一鍵排班不用設定也能排：人數與時段照後台的覆蓋檢查規則推算（開店、中段、收班各幾人，時段提醒標到的班段不用）；〔排班〕頁上方列出店的規定、最後修改的人與時間，可「回到預設」；〔順序〕頁列出照規定推算的順序，可按「照這個開始自訂」。',1],
     ['一鍵排班新增〔順序〕頁：把日子分組（例如日～四、五六與國定假日），每組由上往下列出要排的上班時間，每天照順序排到目標人數為止；每一格可設「排不到改」另一個時間。',1],
@@ -11343,6 +11383,8 @@ function requireAdmin(after){ // 需要後台權限的操作：已登入直接�
   adminAfterLogin=after;
   document.getElementById('adminPw').value='';
   document.getElementById('adminLoginMsg').style.display='none';
+  renderAdminVerify('adminLoginVerify');
+  if(authUser&&adminNeedVerify&&!adminVerifySentAt)adminVerifySend(authUser,true).then(()=>renderAdminVerify('adminLoginVerify'));
   document.getElementById('ovAdminLogin').classList.add('show');
 }
 document.getElementById('btnCloseJoin').addEventListener('click',()=>document.getElementById('ovJoinStore').classList.remove('show'));
@@ -11368,16 +11410,57 @@ function acctVerify(){return acctVerifyCfg(state.config)}
 function acctLocked(){return acctLockedCfg(state.config)}
 function acctTime(ms){if(!ms)return '';const d=new Date(ms);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function acctDay(ms){const d=new Date(ms),t=new Date(nowMs());return d.toDateString()===t.toDateString()?'今天':(d.getMonth()+1)+'/'+d.getDate()}
-async function acctProbeAdmin(u){
-  try{await FB.getDoc(FB.doc(FB.db,'adminCheck','probe'));try{localStorage.setItem(ACCT_ADMIN_KEY,u.uid)}catch(e){}return true}
+const ACCT_ORG_KEY='paiban-admin-org'; // 離線時用：上次確認的公司後台身分
+function adminCodeNow(){return acctGateCode||storeCode||''}
+async function adminProbe(u,code){ // 這個帳號：平台？這個代碼所屬公司的後台人員？（在名單裡但 email 還沒驗證＝need，雲端規則不算）
+  const r={plat:false,org:'',role:'',need:false,codeOrg:''};
+  try{await FB.getDoc(FB.doc(FB.db,'adminCheck','probe'));r.plat=true;try{localStorage.setItem(ACCT_ADMIN_KEY,u.uid)}catch(e){}}
   catch(e){
-    if(e&&e.code==='permission-denied'){try{if(localStorage.getItem(ACCT_ADMIN_KEY)===u.uid)localStorage.removeItem(ACCT_ADMIN_KEY)}catch(x){}return false}
-    try{return localStorage.getItem(ACCT_ADMIN_KEY)===u.uid}catch(x){return false} // 離線：以上次確認的結果為準
+    if(e&&e.code==='permission-denied'){try{if(localStorage.getItem(ACCT_ADMIN_KEY)===u.uid)localStorage.removeItem(ACCT_ADMIN_KEY)}catch(x){}}
+    else try{r.plat=localStorage.getItem(ACCT_ADMIN_KEY)===u.uid}catch(x){} // 離線：以上次確認的結果為準
+  }
+  if(code&&!isReservedCode(code)){
+    try{
+      const c=await FB.getDoc(FB.doc(FB.db,'codes',code));r.codeOrg=(c.exists()&&c.data().org)||'';
+      const em=String(u.email||'').toLowerCase();
+      if(r.codeOrg&&em){
+        let a=null;try{a=await FB.getDoc(FB.doc(FB.db,'orgs',r.codeOrg,'admins',em))}catch(e){if(!(e&&e.code==='permission-denied'))throw e}
+        if(a&&a.exists()){if(u.emailVerified===false)r.need=true;else{r.org=r.codeOrg;r.role=(a.data()||{}).role||'admin'}}
+      }
+      try{localStorage.setItem(ACCT_ORG_KEY,JSON.stringify({uid:u.uid,code,codeOrg:r.codeOrg,org:r.org,role:r.role}))}catch(x){}
+    }catch(e){
+      if(!(e&&e.code==='permission-denied'))try{const k=JSON.parse(localStorage.getItem(ACCT_ORG_KEY)||'null');if(k&&k.uid===u.uid&&k.code===code){r.codeOrg=k.codeOrg||'';r.org=k.org||'';r.role=k.role||''}}catch(x){}
+    }
+  }
+  return r;
+}
+function adminApply(u,r,code){
+  adminPlat=!!(u&&r.plat);adminCodeOrg=(r&&r.codeOrg)||'';adminOrg=u&&r.org?{id:r.org,role:r.role||'admin'}:null;adminNeedVerify=!!(u&&r.need);adminProbeCode=code;
+  adminUser=u&&(adminPlat||adminOrg)?u:null;
+  return !!adminUser;
+}
+async function acctProbeAdmin(u,code){ // 後台身分：平台，或這個代碼所屬公司的後台人員（換了代碼要重新查）
+  if(code===undefined)code=adminCodeNow();
+  const r=await adminProbe(u,code);
+  return adminApply(u,r,code);
+}
+async function adminRecheck(){ // 連上別的代碼：重新確認後台身分（公司不同，身分就不同）
+  const u=authUser,code=adminCodeNow();
+  if(!u||!FB||!code||adminProbeCode===code)return;
+  const was=!!adminUser;
+  await acctProbeAdmin(u,code);
+  if(authUser!==u||adminCodeNow()!==code)return;
+  updateAdminBanner();acctRefresh();
+  if(!!adminUser!==was){
+    if(adminUser&&!viewerMode&&storeCode){acctSyncRoster();setTimeout(bkDaily,6000)}
+    if(adminUser)acctPeekToMgr();
+    acctWatchList();if(ovShown('ovAcctAdmin'))renderAcctAdmin();
+    if(acctMember)acctOnMember();
   }
 }
 async function acctOnAuth(u){
   authUser=u||null;
-  const ok=u?await acctProbeAdmin(u):false;
+  const ok=u?await acctProbeAdmin(u):adminApply(null,{},adminCodeNow());
   if(authUser!==(u||null))return; // 確認期間又換了帳號
   adminUser=ok?u:null;
   updateAdminBanner();
@@ -11614,11 +11697,11 @@ function arcFixFields(){ // 年份封存的 lock／verify／vc／viewCode 跟目
       if(!!d.lock!==lk||!!d.verify!==on||d.vc!==vc)return FB.setDoc(vr,{lock:lk,verify:on,vc},{merge:true})}).catch(()=>{});
   });
 }
-async function acctCanEnter(vc,mgr){ // 這台登入的帳號能不能進（mgr：用主管代碼排班，要是已核准的主管；後台人員都可以）
+async function acctCanEnter(vc,mgr,code){ // 這台登入的帳號能不能進（mgr：用主管代碼排班，要是已核准的主管；這個代碼的後台人員都可以）
   const u=(FB&&FB.auth&&FB.auth.currentUser)||authUser;if(!u)return false;
   if(vc)try{const m=await FB.getDoc(FB.doc(FB.db,'views',vc,'members',u.uid));const d=m.exists()?m.data():null;if(d&&d.status==='active'&&(!mgr||d.role==='mgr'))return true}catch(e){}
-  if(adminUser&&adminUser.uid===u.uid)return true;
-  return await acctProbeAdmin(u);
+  if(adminUser&&adminUser.uid===u.uid&&adminProbeCode===code)return true;
+  return await acctProbeAdmin(u,code);
 }
 async function acctEnterGate(code,mgr,hint){
   if(document.getElementById('tour')&&tourRole!=='sched'){tourStack=[];tourTeardown()} // 登入畫面優先：剛好在播的教學先收起來，不記為看過（下次開啟再播） // 開啟班表保護：先登入、綁定名字、等管理者啟用（mgr：用主管代碼開的；hint：已知的夥伴代碼與是否可先看班表）
@@ -11668,6 +11751,7 @@ function acctAfterConnect(){ // 連上代碼之後（主管代碼或夥伴代碼
   acctMaybeSoft();updateAdminBanner();
   pushSyncLater();
   if(pushGo)pushGoTry();
+  adminRecheck(); // 後台身分看代碼所屬的公司：換了代碼重新確認
 }
 function acctMaybeSoft(){ // 帳號驗證開、班表保護關：沒登入先跳登入畫面，可以「先看班表」
   if(!viewerMode||!acctVerify()||acctLocked()||!FB||!FB.auth||acctPeekCode===storeCode)return;
@@ -13492,13 +13576,47 @@ async function doAdminLogin(){
     msg.style.display='';
   }
 }
-async function adminDenied(u,msg){ // 不是後台人員；email 帳號尚未驗證時寄出驗證信。帳號驗證開的店不登出帳號
+async function adminDenied(u,msg){ // 不是後台人員；在公司後台人員名單但 email 還沒驗證：寄出驗證信，按「我已點完連結」再確認。帳號驗證開的店不登出帳號
   const unver=!!(u&&u.emailVerified===false&&FB.verify);
+  if(unver&&adminNeedVerify){msg.style.display='none';await adminVerifySend(u,true);renderAdminVerify('adminLoginVerify');return}
   if(unver)try{await FB.verify(u)}catch(e){}
   if(!acctVerify())try{await FB.signOutFn(FB.auth)}catch(x){}
-  msg.textContent=unver?'此帳號沒有後台權限。若已被加入管理者，需先完成 email 驗證：驗證信已寄出，完成後再登入。':'此帳號沒有後台權限。';
+  msg.textContent=unver?'此帳號沒有這間店的後台權限。若已被加入公司後台人員，需先完成 email 驗證：驗證信已寄出，完成後再登入。':'此帳號沒有這間店的後台權限。';
   msg.style.display='';
 }
+/* email 驗證（4.1151224.050）：後台人員一律要驗證過的 email（Google 登入一律算驗證過）；email＋密碼的帳號在這裡寄驗證信、點完回來確認 */
+var adminVerifySentAt=0;
+async function adminVerifySend(u,auto){
+  if(!u||!FB||!FB.verify)return false;
+  if(auto&&Date.now()-adminVerifySentAt<60000)return true; // 一分鐘內不重複自動寄
+  try{await FB.verify(u);adminVerifySentAt=Date.now();return true}catch(e){if(!auto)alert((e&&e.code||'').includes('too-many')?'寄送次數太多，請稍後再試。':'寄送失敗，請確認網路連線。');return false}
+}
+function adminVerifyNeeded(){return !!(authUser&&authUser.emailVerified===false&&(adminNeedVerify||adminUser))}
+function renderAdminVerify(id){
+  const el=document.getElementById(id);if(!el)return;
+  if(!adminVerifyNeeded()){el.style.display='none';el.innerHTML='';return}
+  const em=String(authUser.email||'');
+  el.innerHTML='<b>email 還沒驗證</b><div>'+(adminUser?'之後進後台要用驗證過的 email。':'這個帳號是公司後台人員，email 驗證過才能進後台。')+
+    (adminVerifySentAt?'驗證信已寄到 '+esc(em)+'，點信裡的連結後，回來按「我已點完連結」。':'按「寄驗證信」，到 '+esc(em)+' 收信、點信裡的連結。')+'</div>'+
+    '<div class="adm-vacts"><button type="button" class="btn" data-admv="send">'+(adminVerifySentAt?'再寄一次':'寄驗證信')+'</button><button type="button" class="btn primary" data-admv="done">我已點完連結</button></div>';
+  el.style.display='';
+}
+document.addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-admv]');if(!b||!authUser)return;
+  const box=b.closest('.adm-verify');
+  if(b.dataset.admv==='send'){b.disabled=true;if(await adminVerifySend(authUser,false))showToast('已寄出驗證信');b.disabled=false;renderAdminVerify(box.id);return}
+  b.disabled=true;
+  try{if(typeof authUser.reload==='function')await authUser.reload();if(typeof authUser.getIdToken==='function')await authUser.getIdToken(true)}catch(e){}
+  b.disabled=false;
+  if(authUser.emailVerified===false){alert('還沒收到驗證結果。請確認已點了信裡的連結（可能在垃圾郵件），再按一次。');return}
+  adminProbeCode=null;const ok=await acctProbeAdmin(authUser);
+  showToast('email 已驗證 ✓');
+  if(box.id==='adminLoginVerify'&&ok){
+    adminSession=storeCode||'';document.getElementById('ovAdminLogin').classList.remove('show');updateAdminBanner();
+    const after=adminAfterLogin||openAdminPanel;adminAfterLogin=null;after();
+  }
+  renderAdminVerify('adminVerify');renderAdminVerify('adminLoginVerify');
+});
 document.getElementById('btnAdminGoogle').addEventListener('click',async()=>{
   const msg=document.getElementById('adminLoginMsg');msg.style.display='none';
   if(!FB||!FB.popup)return;
@@ -13533,6 +13651,70 @@ document.getElementById('btnOpenAdmins').addEventListener('click',()=>{
   document.getElementById('ovCfgAdmins').classList.add('show');loadAdmins();
 });
 document.getElementById('btnCloseAdmins').addEventListener('click',()=>document.getElementById('ovCfgAdmins').classList.remove('show'));
+/* 公司與後台人員（4.1151224.050）：orgs/{公司} 的名稱與公司代號、orgs/{公司}/admins/{email} 的後台人員。
+   擁有者可以改名稱、新增或移除後台人員；其他後台人員只能看，可以自己退出。公司代號與擁有者只有平台能改 */
+var orgCur=null;
+function orgOwnerMe(){return !!(adminPlat||(orgCur&&adminOrg&&adminOrg.id===orgCur.id&&adminOrg.role==='owner'))}
+async function orgFetch(id){
+  const o=await FB.getDoc(FB.doc(FB.db,'orgs',id));
+  const qs=await FB.getDocs(FB.collection(FB.db,'orgs',id,'admins'));
+  const ad=qs.docs.map(d=>Object.assign({email:d.id},d.data())).sort((a,b)=>((b.role==='owner')-(a.role==='owner'))||((a.at||0)-(b.at||0)));
+  return Object.assign({id},o.exists()?o.data():{},{admins:ad});
+}
+async function orgSum(){
+  const el=document.getElementById('sumOrg');if(!el||!adminCodeOrg)return;
+  el.textContent='讀取中…';
+  try{const o=await orgFetch(adminCodeOrg);orgCur=o;el.textContent=(o.name||o.code||'')+' · 後台人員 '+o.admins.length+' 位'}catch(e){el.textContent='讀取不到'}
+}
+async function openOrg(){
+  if(!adminCodeOrg)return;
+  const L=document.getElementById('orgAdmList');
+  L.innerHTML='<div class="acct-empty">讀取中…</div>';document.getElementById('orgAdmEmail').value='';
+  document.getElementById('ovOrg').classList.add('show');
+  try{orgCur=await orgFetch(adminCodeOrg)}catch(e){L.innerHTML='<div class="acct-err">讀取不到公司資料。若剛更新版本，請確認 Firestore 規則已發布。</div>';return}
+  document.getElementById('orgNameIn').value=orgCur.name||'';
+  renderOrg();
+}
+function renderOrg(){
+  const o=orgCur;if(!o)return;
+  const own=orgOwnerMe(),me=String((authUser&&authUser.email)||'').toLowerCase();
+  document.getElementById('orgSub').textContent='主管代碼「'+(storeCode||'')+'」屬於這間公司。公司後台人員可以進這間公司每一間店的後台，看不到別間公司。';
+  const ni=document.getElementById('orgNameIn');ni.readOnly=!own;document.getElementById('btnOrgNameSave').style.display=own?'':'none';
+  document.getElementById('orgCodeNote').textContent='公司代號：'+(o.code||'')+'（由平台設定）';
+  document.getElementById('orgAdmList').innerHTML=(o.admins||[]).map(a=>{
+    const isOwn=a.role==='owner',self=a.email===me;
+    const btn=isOwn?'':own&&!self?'<button class="btn" data-orgdel="'+esc(a.email)+'" style="padding:3px 10px">移除</button>':self?'<button class="btn" data-orgdel="'+esc(a.email)+'" data-self="1" style="padding:3px 10px">退出</button>':'';
+    return '<div class="acct-row"><div class="r1"><b style="word-break:break-all;font-size:14px">'+esc(a.email)+'</b><span class="org-role'+(isOwn?' own':'')+'">'+(isOwn?'擁有者':'後台人員')+'</span>'+
+      (btn?'<span class="t">'+btn+'</span>':'')+'</div>'+(self?'<div class="em">你自己</div>':a.by&&!isOwn?'<div class="em">'+esc(a.by)+' 於 '+acctDay(a.at||0)+' 新增</div>':'')+'</div>';
+  }).join('')||'<div class="acct-empty">還沒有後台人員</div>';
+  document.getElementById('orgAdmAddRow').style.display=own?'flex':'none';
+  document.getElementById('orgAdmNote').textContent=own?'新增後，對方用這個 email 登入後台：用 Google 登入，或用 email＋密碼（第一次進後台會寄驗證信，點完連結就能進）。擁有者不能移除。':'只有擁有者能新增或移除後台人員。';
+}
+document.getElementById('btnOrgOpen').addEventListener('click',openOrg);
+document.getElementById('btnOrgClose').addEventListener('click',()=>{document.getElementById('ovOrg').classList.remove('show');orgSum()});
+document.getElementById('btnOrgNameSave').addEventListener('click',async()=>{
+  const o=orgCur;if(!o)return;const name=document.getElementById('orgNameIn').value.trim().slice(0,30);
+  try{await FB.setDoc(FB.doc(FB.db,'orgs',o.id),{name},{merge:true});o.name=name;showToast('已儲存公司名稱');orgSum()}
+  catch(e){alert(e&&e.code==='permission-denied'?'只有公司擁有者可以改名稱。':'儲存失敗，請確認網路連線。')}
+});
+document.getElementById('btnOrgAdmAdd').addEventListener('click',async()=>{
+  const o=orgCur;if(!o)return;
+  const el=document.getElementById('orgAdmEmail'),em=el.value.trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){alert('請輸入正確的 email。');return}
+  if((o.admins||[]).some(a=>a.email===em)){alert('這個 email 已經是後台人員。');return}
+  try{await FB.setDoc(FB.doc(FB.db,'orgs',o.id,'admins',em),{email:em,role:'admin',at:Date.now(),by:String((authUser&&authUser.email)||'').toLowerCase()});el.value='';showToast('已新增後台人員 ✓');orgCur=await orgFetch(o.id);renderOrg()}
+  catch(e){alert(e&&e.code==='permission-denied'?'只有公司擁有者可以新增後台人員。':'新增失敗，請確認網路連線。')}
+});
+document.getElementById('orgAdmList').addEventListener('click',async ev=>{
+  const b=ev.target.closest('[data-orgdel]');if(!b||!orgCur)return;
+  const em=b.dataset.orgdel,self=!!b.dataset.self,o=orgCur;
+  if(!confirm(self?'退出這間公司的後台人員？\n退出後，這個帳號就不能再進這間公司的後台（主管身分不受影響）。':'將 '+em+' 移出後台人員？\n移除後，對方就不能再進這間公司的後台。'))return;
+  try{
+    await FB.deleteDoc(FB.doc(FB.db,'orgs',o.id,'admins',em));showToast(self?'已退出':'已移除');
+    if(self){adminProbeCode=null;await acctProbeAdmin(authUser);document.getElementById('ovOrg').classList.remove('show');document.getElementById('ovAdmin').classList.remove('show');updateAdminBanner();acctWatchList();acctRefresh();return}
+    orgCur=await orgFetch(o.id);renderOrg();
+  }catch(e){alert(e&&e.code==='permission-denied'?'沒有權限移除。':'移除失敗，請確認網路連線。')}
+});
 document.getElementById('btnAdmAdd').addEventListener('click',async()=>{
   const el=document.getElementById('admEmail'),em=el.value.trim().toLowerCase();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){alert('請輸入正確的 email。');return}
@@ -13884,8 +14066,17 @@ async function loadCfgTarget(code){
     return true;
   }catch(e){msg.textContent='載入失敗，請確認網路連線。';msg.style.color='var(--red)';return false}
 }
+function adminRoleText(){return adminPlat?'平台（最高權限）':adminOrg?(adminOrg.role==='owner'?'公司擁有者':'公司後台人員'):''}
+function adminGroupsSync(){ // 後台選單：公司一區（這個代碼有公司、而且是後台人員）、平台一區（只有平台）
+  const org=!!(adminCodeOrg&&(adminPlat||(adminOrg&&adminOrg.id===adminCodeOrg)));
+  ['orgGroup','orgMenu'].forEach(id=>{document.getElementById(id).style.display=org?'':'none'});
+  ['platGroup','platMenu'].forEach(id=>{document.getElementById(id).style.display=adminPlat?'':'none'});
+  document.getElementById('cfgTargetOtherRow').style.display=adminPlat?'flex':'none'; // 其他公司的代碼：只有平台能直接輸入
+  if(org)orgSum();
+}
 function openAdminPanel(){
-  document.getElementById('adminWho').textContent='已登入：'+(adminUser?adminUser.email:'');
+  document.getElementById('adminWho').textContent='已登入：'+(adminUser?adminUser.email:'')+(adminRoleText()?'　·　'+adminRoleText():'');
+  renderAdminVerify('adminVerify');adminGroupsSync();
   cfgTargetCode=viewerMode?'':storeCode;cfgTargetPayload=null;
   startCalDraft();
   renderCfgTargetOptions();
@@ -13895,7 +14086,7 @@ function openAdminPanel(){
   document.getElementById('btnAdminMgrCodes').style.display=viewerMode?'none':'';
   renderImportBtns();
   if(viewerMode)adminViewTarget();else loadCfgTarget(storeCode);
-  loadAdmins(); // 選單上顯示管理者人數
+  if(adminPlat)loadAdmins(); // 選單上顯示平台管理者人數
   document.getElementById('ovAdmin').classList.add('show');
 }
 document.getElementById('cfgTarget').addEventListener('change',ev=>loadCfgTarget(ev.target.value));
@@ -14083,6 +14274,9 @@ document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
     const vSnap=await FB.getDoc(FB.doc(FB.db,'views',newCode));
     if(vSnap.exists()){alert('此代碼已被其他夥伴代碼使用，請換一個。');return}
     const oldCode=state.viewCode;
+    const so=await codeGet(storeCode); // 屬於公司：新的夥伴代碼先登記到同一間公司，帳號、劃假才搬得過去
+    if(so&&so.org)try{const at=Date.now(),v={org:so.org,kind:'view',store:storeCode,at,by:(authUser&&authUser.email)||''};await FB.setDoc(FB.doc(FB.db,'codes',newCode),v);codeOrgMap[newCode]=v}
+      catch(e){alert('無法把「'+newCode+'」登記到公司（'+(e&&e.code||'網路')+'），沒有更改。');return}
     // 劃假掛在夥伴代碼底下：先把整份劃假（含異動紀錄）複製到新代碼，換完再清掉舊的，劃假才不會不見
     const ls=await FB.getDoc(FB.doc(FB.db,'leaves',oldCode));
     const lv=ls.exists()?Object.assign({},ls.data()):null;
@@ -14105,7 +14299,8 @@ document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
     catch(e){try{await FB.setDoc(FB.doc(FB.db,'leaves',oldCode),{})}catch(e2){}} // 刪不掉就清空，舊代碼查不到任何劃假
     try{await FB.deleteDoc(FB.doc(FB.db,'rosters',oldCode))}catch(e){} // 舊代碼的選名字名單（含人員名字）
     try{await FB.deleteDoc(FB.doc(FB.db,'links',oldCode))}catch(e){}
-    await codeOrgMove(oldCode,newCode); // 公司對照跟著改
+    if(so&&so.org){try{await FB.deleteDoc(FB.doc(FB.db,'codes',oldCode));delete codeOrgMap[oldCode]}catch(e){}}
+    else await codeOrgMove(oldCode,newCode); // 公司對照跟著改
     lastWritten=cloudAcked=p;cloudVer=nv;rememberVer(nv,p);viewAcked=vp;
     acctSyncRoster(); // 新代碼的選名字名單、主管代碼登入對照：立即寫，不等下次存檔（新人才不會看到「名單尚未建立」）
     moveCodeKeys(oldCode,newCode);
@@ -14148,12 +14343,31 @@ function moveCodeKeys(oldCode,newCode){ // 換夥伴代碼：這台裝置的劃�
   }catch(e){}
 }
 let mgrCloud=null,mgrCloudBusy=false; // 後台人員：雲端上所有的主管代碼 [{code,store}]
-async function mgrLoadCloud(){ // 列出雲端上的主管代碼（含其他裝置建立的）；年份封存（代碼_年份）不列
+async function orgCodesLoad(org){ // 公司後台人員：自己公司的代碼（codes 查詢要帶 org，雲端規則才放行）
+  const qs=await FB.getDocs(FB.query(FB.collection(FB.db,'codes'),FB.where('org','==',org)));
+  const rows=qs.docs.map(d=>Object.assign({id:d.id},d.data()));
+  rows.forEach(r=>{codeOrgMap[r.id]={org:r.org,kind:r.kind,store:r.store}});
+  return rows;
+}
+async function orgStoreCodes(org){return (await orgCodesLoad(org)).filter(r=>r.kind==='store').map(r=>r.id)}
+async function mgrLoadCloud(){ // 列出雲端上的主管代碼（含其他裝置建立的）；年份封存（代碼_年份）不列。平台列全部，公司後台人員列自己公司的
   if(mgrCloudBusy||!adminUser||!FB||!FB.getDocs)return;
   mgrCloudBusy=true;
   try{
-    const qs=await FB.getDocs(FB.collection(FB.db,'stores'));
-    mgrCloud=qs.docs.filter(d=>!d.id.includes('_')&&!isReservedCode(d.id)).map(d=>{let st='',vc=d.data().viewCode||'';try{const o=JSON.parse(d.data().data||'{}');st=o.store||'';vc=o.viewCode||vc}catch(e){}return {code:d.id,store:st,vc}});
+    if(adminPlat){
+      const qs=await FB.getDocs(FB.collection(FB.db,'stores'));
+      mgrCloud=qs.docs.filter(d=>!d.id.includes('_')&&!isReservedCode(d.id)).map(d=>{let st='',vc=d.data().viewCode||'';try{const o=JSON.parse(d.data().data||'{}');st=o.store||'';vc=o.viewCode||vc}catch(e){}return {code:d.id,store:st,vc}});
+    }else if(adminOrg){
+      const rows=await orgCodesLoad(adminOrg.id),vcOf={};
+      rows.filter(r=>r.kind==='view').forEach(r=>{vcOf[r.store]=r.id});
+      const list=[];
+      for(const r of rows.filter(r=>r.kind==='store')){
+        const vc=vcOf[r.id]||'';let st=r.id===storeCode&&!viewerMode?state.store||'':'';
+        if(!st&&vc)try{const x=await FB.getDoc(FB.doc(FB.db,'rosters',vc));if(x.exists())st=x.data().store||''}catch(e){} // 店名：選名字的名單上有，不用讀整份班表
+        list.push({code:r.id,store:st,vc});
+      }
+      mgrCloud=list;
+    }else mgrCloud=null;
   }catch(e){mgrCloud=null}
   mgrCloudBusy=false;
   if(document.getElementById('ovMgrPanel').classList.contains('show'))renderMgrList(true);
@@ -14183,8 +14397,8 @@ function renderMgrList(fromCloud){
 /* 公司（B1，4.1151224.049）：orgs/{內部編號}＝公司資料（名稱、公司代號、擁有者），codes/{代碼}＝主管代碼、夥伴代碼屬於哪間公司。
    店的資料本身不動；目前只有擁有者看得到、設定得了（讀不到 orgs＝不是擁有者，或規則還沒發布）。 */
 let orgList=null,codeOrgMap={};
-async function orgLoad(){
-  if(!adminUser||!FB||!FB.getDocs)return;
+async function orgLoad(){ // 平台：所有公司與代碼對照（公司後台人員列不出別間公司）
+  if(!adminPlat||!FB||!FB.getDocs){orgList=null;return}
   try{
     const qs=await FB.getDocs(FB.collection(FB.db,'orgs'));
     orgList=qs.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));
@@ -14210,6 +14424,13 @@ async function codeOrgMove(oldC,newC,patch){ // 代碼改名：公司對照跟�
     codeOrgMap[newC]=v;delete codeOrgMap[oldC];
   }catch(e){}
 }
+async function codeGet(c){try{const s=await FB.getDoc(FB.doc(FB.db,'codes',c));return s.exists()?s.data():null}catch(e){return null}}
+async function codeReserve(code,vc,org){ // 新的主管代碼（與夥伴代碼）先登記到公司，再建資料（雲端規則：公司後台人員只能替還沒有人用的代碼登記）
+  const by=(authUser&&authUser.email)||'',at=Date.now();
+  const a={org,kind:'store',store:code,at,by};await FB.setDoc(FB.doc(FB.db,'codes',code),a);codeOrgMap[code]=a;
+  if(vc){const b={org,kind:'view',store:code,at,by};await FB.setDoc(FB.doc(FB.db,'codes',vc),b);codeOrgMap[vc]=b}
+}
+function mgrNewOrg(){return (adminOrg&&adminOrg.id===adminCodeOrg&&adminOrg.id)||(adminPlat?adminCodeOrg:'')} // 在後台新增的主管代碼：歸到目前這間店的公司
 async function codeOrgPatch(c,patch){try{const r=FB.doc(FB.db,'codes',c),s=await FB.getDoc(r);if(s.exists()){await FB.setDoc(r,patch,{merge:true});codeOrgMap[c]=Object.assign({},s.data(),patch)}}catch(e){}}
 async function codeOrgDrop(c){try{if(c){await FB.deleteDoc(FB.doc(FB.db,'codes',c));delete codeOrgMap[c]}}catch(e){}}
 function renderMgrOrgs(){ // 擁有者：公司清單、改名稱與公司代號、新增公司
@@ -14217,11 +14438,12 @@ function renderMgrOrgs(){ // 擁有者：公司清單、改名稱與公司代號
   if(!orgList){box.style.display='none';box.innerHTML='';return}
   box.style.display='';
   const n=id=>Object.values(codeOrgMap).filter(v=>v.org===id&&v.kind==='store').length;
-  box.innerHTML='<div class="hr"></div><div class="sec-label">公司（只有擁有者看得到）</div>'+
-    '<div class="small-note" style="margin-top:0">每個主管代碼可以選屬於哪間公司（夥伴代碼一起）。名稱可以留空，會顯示公司代號；主管與夥伴都看不到。</div>'+
+  box.innerHTML='<div class="hr"></div><div class="sec-label">公司（只有平台看得到）</div>'+
+    '<div class="small-note" style="margin-top:0">每個主管代碼可以選屬於哪間公司（夥伴代碼一起）。公司的後台人員只看得到、進得了自己公司的店。名稱可以留空，會顯示公司代號；主管與夥伴都看不到。</div>'+
     orgList.map(o=>'<div class="mgr-orow"><input class="txt" data-org-code="'+esc(o.id)+'" value="'+esc(o.code||'')+'" aria-label="公司代號"><input class="txt" data-org-name="'+esc(o.id)+'" value="'+esc(o.name||'')+'" placeholder="名稱（可留空）" aria-label="公司名稱">'+
       '<button class="btn" data-org-save="'+esc(o.id)+'">儲存</button><small>'+n(o.id)+' 間店</small></div>').join('')+
-    '<div class="mgr-orow"><input class="txt" id="orgNewCode" placeholder="公司代號（可留空）"><input class="txt" id="orgNewName" placeholder="名稱（可留空）"><button class="btn primary" id="btnOrgAdd">新增公司</button></div>';
+    '<div class="mgr-orow"><input class="txt" id="orgNewCode" placeholder="公司代號（可留空）"><input class="txt" id="orgNewName" placeholder="名稱（可留空）"></div>'+
+    '<div class="mgr-orow"><input class="txt" id="orgNewOwner" type="email" placeholder="擁有者 email（留空＝自己）" autocapitalize="off" autocorrect="off"><button class="btn primary" id="btnOrgAdd">新增公司</button></div>';
 }
 document.getElementById('mgrOrgs').addEventListener('click',async ev=>{
   const sv=ev.target.closest('[data-org-save]'),add=ev.target.closest('#btnOrgAdd');
@@ -14232,25 +14454,27 @@ document.getElementById('mgrOrgs').addEventListener('click',async ev=>{
   if(!code&&add)code=genCode();
   if(!codeOk(code)){alert('公司代號限用'+CODE_RULE+'。');return}
   if(orgList.some(o=>o.id!==id&&o.code===code)){alert('公司代號「'+code+'」已經有公司在用，請換一個。');return}
+  const ownIn=add?String(document.getElementById('orgNewOwner').value||'').trim().toLowerCase():'';
+  if(ownIn&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownIn)){alert('擁有者 email 格式不正確。');return}
   try{
-    const by=(adminUser&&adminUser.email)||'';
+    const by=(adminUser&&adminUser.email)||'',owner=ownIn||String(by).toLowerCase();
     if(add){
-      const v={name,code,owner:by,at:Date.now(),by};
+      const v={name,code,owner,at:Date.now(),by};
       await FB.setDoc(FB.doc(FB.db,'orgs',id),v);
-      if(by)await FB.setDoc(FB.doc(FB.db,'orgs',id,'admins',by),{email:by,role:'owner',at:Date.now()});
+      if(owner)await FB.setDoc(FB.doc(FB.db,'orgs',id,'admins',owner),{email:owner,role:'owner',at:Date.now(),by});
       orgList.push(Object.assign({id},v));showToast('已新增公司「'+(name||code)+'」');
     }else{
       await FB.setDoc(FB.doc(FB.db,'orgs',id),{name,code},{merge:true});
       const o=orgList.find(x=>x.id===id);if(o){o.name=name;o.code=code}showToast('已儲存公司「'+(name||code)+'」');
     }
     renderMgrList(true);
-  }catch(e){alert(e&&e.code==='permission-denied'?'只有擁有者可以設定公司（或 Firestore 規則還沒發布）。':'儲存失敗，請確認網路連線。')}
+  }catch(e){alert(e&&e.code==='permission-denied'?'只有平台可以設定公司（或 Firestore 規則還沒發布）。':'儲存失敗，請確認網路連線。')}
 });
 document.getElementById('mgrList').addEventListener('change',async ev=>{
   const sel=ev.target.closest('[data-mgr-org]');if(!sel)return;
   sel.disabled=true;
   try{await codeOrgSet(sel.dataset.mgrOrg,sel.dataset.vc||'',sel.value);showToast(sel.value?'已設定「'+sel.dataset.mgrOrg+'」屬於「'+orgName(orgList.find(o=>o.id===sel.value))+'」':'已拿掉「'+sel.dataset.mgrOrg+'」的公司')}
-  catch(e){alert(e&&e.code==='permission-denied'?'只有擁有者可以設定公司（或 Firestore 規則還沒發布）。':'設定失敗，請確認網路連線。')}
+  catch(e){alert(e&&e.code==='permission-denied'?'只有平台可以設定公司（或 Firestore 規則還沒發布）。':'設定失敗，請確認網路連線。')}
   renderMgrList(true);
 });
 document.getElementById('mgrList').addEventListener('click',async ev=>{
@@ -14276,6 +14500,8 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
       if(used){alert('代碼「'+newCode+'」已被'+(used==='view'?'夥伴代碼':'主管代碼')+'使用，請換一個。');return}
       const oldSnap=await FB.getDoc(oldRef);
       if(!oldSnap.exists()){alert('找不到原本的資料，可能已被刪除。');removeCodeHistory(oldCode);renderMgrList();return}
+      const oc=await codeGet(oldCode); // 屬於公司：新代碼先登記到同一間公司，才建得了資料
+      if(oc&&oc.org)try{await codeReserve(newCode,'',oc.org)}catch(e){alert('無法把「'+newCode+'」登記到公司（'+(e&&e.code||'網路')+'），沒有改名。');return}
       const isCur=storeCode===oldCode;
       if(isCur&&unsubCloud){unsubCloud();unsubCloud=null} // 先停掉舊代碼的監聽：刪掉舊代碼時才不會當成被刪除而清空畫面
       const od=oldSnap.data(); // 先取出內容：刪掉舊文件後不再讀它
@@ -14285,7 +14511,7 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
         try{await FB.setDoc(mvRef,{to:newCode,vc:od.viewCode||'',lock:!!od.lock,at:FB.serverTimestamp()})}catch(e){} // 去向：開著舊代碼的其他主管裝置自動跟過來
         await FB.deleteDoc(oldRef);
       }
-      catch(e){try{await FB.deleteDoc(mvRef)}catch(x){}if(isCur)await connectStore(oldCode,false,true);throw e}
+      catch(e){try{await FB.deleteDoc(mvRef)}catch(x){}if(oc&&oc.org)try{await FB.deleteDoc(FB.doc(FB.db,'codes',newCode));delete codeOrgMap[newCode]}catch(x){}if(isCur)await connectStore(oldCode,false,true);throw e}
       try{await FB.deleteDoc(FB.doc(FB.db,'moved',newCode))}catch(e){} // 新名字以前若改名留過去向，作廢
       let ys=[],vc=od.viewCode||'';try{const o=JSON.parse(od.data);ys=o.arcYears||[];vc=vc||o.viewCode||''}catch(e){}
       await arcMoveDocs('stores',oldCode,newCode,ys,vc?{viewCode:vc}:null); // 主管那份的年份封存一起搬（viewCode 以主檔為準）
@@ -14294,7 +14520,9 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
         try{await FB.setDoc(FB.doc(FB.db,'links',vc),{mgr:newCode})}catch(e){} // 後台人員用夥伴代碼開後台時，找到改名後的主管代碼
       }
       try{await FB.deleteDoc(FB.doc(FB.db,'gates',oldCode))}catch(e){} // 舊代碼的登入對照
-      await codeOrgMove(oldCode,newCode,{store:newCode});if(vc)await codeOrgPatch(vc,{store:newCode}); // 公司對照跟著改
+      if(oc&&oc.org){try{await FB.deleteDoc(FB.doc(FB.db,'codes',oldCode));delete codeOrgMap[oldCode]}catch(e){}}
+      else await codeOrgMove(oldCode,newCode,{store:newCode});
+      if(vc)await codeOrgPatch(vc,{store:newCode}); // 公司對照跟著改
       if(vc&&FB.getDocs)try{ // 帳號裡記的主管代碼（設為主管時自動切換用）改成新的
         const qs=await FB.getDocs(FB.collection(FB.db,'views',vc,'members'));
         for(const d of qs.docs)if(d.data().mc===oldCode)await FB.setDoc(d.ref,{mc:newCode},{merge:true});
@@ -14381,10 +14609,12 @@ async function bkPutParts(col,id,vc,str){
 }
 async function bkReadParts(col,id,n){const a=[];for(let i=0;i<n;i++){const sn=await FB.getDoc(FB.doc(FB.db,col,id,'parts',String(i)));a.push(sn.exists()?sn.data().d:'')}return JSON.parse(a.join(''))}
 async function bkDropDoc(col,b){try{for(let i=0;i<(b.parts||0);i++)await FB.deleteDoc(FB.doc(FB.db,col,b.id,'parts',String(i)));await FB.deleteDoc(FB.doc(FB.db,col,b.id))}catch(e){}}
+async function bkOrgOf(vc){const c=vc?await codeGet(vc):null;return (c&&c.org)||''} // 備份屬於哪間公司（雲端規則：要等於夥伴代碼所屬的公司）
 async function bkWrite(P,kind,note){ // kind：auto 自動、manual 立即備份、pre 還原前／更換前（先寫內容，最後寫摘要）
-  const at=nowMs(),str=JSON.stringify(P),sum=bkSum(P),id=P.code+'~'+bkStamp(at)+'-'+kind;
+  const at=nowMs(),str=JSON.stringify(P),sum=bkSum(P),id=P.code+'~'+bkStamp(at)+'-'+kind,org=await bkOrgOf(P.vc);
   const parts=await bkPutParts('backups',id,P.vc||'',str);
-  await FB.setDoc(FB.doc(FB.db,'backups',id),{code:P.code,vc:P.vc||'',at,kind,note:note||'',by:(authUser&&authUser.email)||'',sum,hash:P.hash||'',parts,size:str.length});
+  const d={code:P.code,vc:P.vc||'',at,kind,note:note||'',by:(authUser&&authUser.email)||'',sum,hash:P.hash||'',parts,size:str.length};if(org)d.org=org;
+  await FB.setDoc(FB.doc(FB.db,'backups',id),d);
   return {id,at,sum};
 }
 async function bkOne(code,kind,note){ // 備份一個主管代碼；自動備份時，跟上一份相同就只記錄「已檢查」
@@ -14422,12 +14652,13 @@ async function bkDeviceList(code){
 /* 每天自動：後台人員備份全部主管代碼並清理過期的；主管備份自己的 */
 async function bkDaily(){
   if(bkBusy||!bkCanWrite())return;
-  const key='paiban-bk-day-'+(adminUser?'@all':storeCode),today=bkYmd(nowMs());
+  const key='paiban-bk-day-'+(adminPlat?'@all':adminOrg?'@'+adminOrg.id:storeCode),today=bkYmd(nowMs());
   try{if(localStorage.getItem(key)===today)return}catch(e){}
   bkBusy=true;
   try{
     let codes=[storeCode];
-    if(adminUser){try{const qs=await FB.getDocs(FB.collection(FB.db,'stores'));codes=qs.docs.map(d=>d.id).filter(id=>!id.includes('_')&&!isReservedCode(id))}catch(e){}}
+    if(adminPlat){try{const qs=await FB.getDocs(FB.collection(FB.db,'stores'));codes=qs.docs.map(d=>d.id).filter(id=>!id.includes('_')&&!isReservedCode(id))}catch(e){}}
+    else if(adminOrg){try{codes=await orgStoreCodes(adminOrg.id);if(!codes.includes(storeCode))codes.push(storeCode)}catch(e){}} // 公司後台人員：自己公司的店
     let ok=0;
     for(const c of codes){try{await bkOne(c,'auto');ok++}catch(e){}}
     if(ok===codes.length)try{localStorage.setItem(key,today)}catch(e){}
@@ -14447,15 +14678,18 @@ function bkKeepSet(list,now){ // 保留：每日 14 天、每週 8 週、每月 
   });
   return keep;
 }
+function bkScope(col){ // 平台看全部；公司後台人員只看自己公司的（查詢要帶 org，雲端規則才放行）
+  const c=FB.collection(FB.db,col);return !adminPlat&&adminOrg?FB.query(c,FB.where('org','==',adminOrg.id)):c;
+}
 async function bkPrune(){
   try{
-    const qs=await FB.getDocs(FB.collection(FB.db,'backups')),by={},now=nowMs();
+    const qs=await FB.getDocs(bkScope('backups')),by={},now=nowMs();
     qs.docs.forEach(d=>{const b=Object.assign({},d.data(),{id:d.id});(by[b.code]=by[b.code]||[]).push(b)});
     for(const c in by){const list=by[c].sort((a,b)=>b.at-a.at),keep=bkKeepSet(list,now);for(const b of list)if(!keep.has(b.id))await bkDropDoc('backups',b)}
   }catch(e){}
 }
 async function bkList(code){ // 後台人員：這個代碼的備份（新到舊）
-  const qs=await FB.getDocs(FB.query(FB.collection(FB.db,'backups'),FB.where('code','==',code)));
+  const qs=await FB.getDocs(!adminPlat&&adminOrg?FB.query(FB.collection(FB.db,'backups'),FB.where('org','==',adminOrg.id),FB.where('code','==',code)):FB.query(FB.collection(FB.db,'backups'),FB.where('code','==',code)));
   return qs.docs.map(d=>Object.assign({},d.data(),{id:d.id})).sort((a,b)=>b.at-a.at);
 }
 function bkTarget(){return cfgTargetCode||(!viewerMode?storeCode:'')||''}
@@ -14490,7 +14724,7 @@ function renderBk(){
   let h='<div class="bk-status"><div class="row"><b>雲端</b><span>'+(c.err?'<span class="ng">讀取不到</span>':last?'<span class="ok">✓ 每天自動備份</span>　最近 '+esc(bkWhen(last.at))+(last.by?'（'+esc(bkWho(last.by))+'）':''):'還沒有備份，第一次開啟 App 後自動建立')+'</span></div>'+
     '<div class="row"><b>這台裝置</b><span>'+(dv?'最近 '+esc(bkWhen(dv.savedAt))+'，保留 7 天':'還沒有，後台人員開啟 App 後自動建立')+'</span></div></div>'+
     '<div class="bk-keep">保留：每日 14 天、每週 8 週、每月 12 個月；沒有變動的日子不重複存。<button type="button" class="bk-q" data-bkq>備份了哪些？</button></div>'+
-    '<div class="bk-tip" hidden>主管代碼的班表、人員、設定與年份封存，以及夥伴代碼底下的帳號、劃假、換班、補位抽籤與選名字的名單。每天第一位開啟 App 的主管或後台人員自動備份；後台人員開啟時一次備份全部主管代碼。只有後台人員能查看與還原。</div>';
+    '<div class="bk-tip" hidden>主管代碼的班表、人員、設定與年份封存，以及夥伴代碼底下的帳號、劃假、換班、補位抽籤與選名字的名單。每天第一位開啟 App 的主管或後台人員自動備份；後台人員開啟時一次備份自己公司的全部主管代碼。只有後台人員能查看與還原。</div>';
   if(c.err)h+='<div class="bk-warn">'+esc(c.err)+'</div>';
   const grp=[['每日','14 天',b=>now-b.at<=14*BK_DAY],['每週','8 週',b=>now-b.at>14*BK_DAY&&now-b.at<=56*BK_DAY],['每月','12 個月',b=>now-b.at>56*BK_DAY]];
   grp.forEach(([t,k,f])=>{const a=L.filter(f);if(a.length)h+='<div class="bk-sec">'+t+'<span>'+k+'</span></div>'+a.map(b=>bkItemHtml(b,'cloud')).join('')});
@@ -14602,7 +14836,7 @@ document.getElementById('btnBkvGo').addEventListener('click',async()=>{
     if(ks.includes('leaves')&&Object.keys(T.leaves.w).length){await FB.setDoc(FB.doc(FB.db,'leaves',vc),T.leaves.w,{merge:true});done.push('劃假 '+T.leaves.n+' 筆')}
     if(ks.includes('swaps')){const o={};if(Object.keys(T.swaps.w).length)o.swaps=T.swaps.w;if(Object.keys(T.swaps.wd).length)o.draw=T.swaps.wd;if(Object.keys(o).length){await FB.setDoc(FB.doc(FB.db,'leaves',vc),o,{merge:true});done.push('換班紀錄、補位抽籤 '+T.swaps.n+' 筆')}}
     if(ks.includes('store')){
-      if(T.store.missing)await bkRestoreStore(v.P,false);
+      if(T.store.missing)await bkRestoreStore(v.P,false,(v.meta&&v.meta.org)||'');
       else{document.getElementById('ovAdmin').classList.remove('show');applyBackup(JSON.parse(JSON.stringify(v.P.store)))}
       done.push('班表、人員、設定');
     }
@@ -14613,8 +14847,12 @@ document.getElementById('btnBkvGo').addEventListener('click',async()=>{
   if(bkCache){try{bkCache.list=await bkList(bkCache.code)}catch(e){}renderBk()}
   bkMenuSum();
 });
-async function bkRestoreStore(P,fromTrash){ // 雲端沒有這個主管代碼：整組寫回（主管那份、夥伴那份、封存、帳號、劃假、名單、對照）
+async function bkRestoreStore(P,fromTrash,org){ // 雲端沒有這個主管代碼：整組寫回（主管那份、夥伴那份、封存、帳號、劃假、名單、對照）；org：屬於公司的先登記回去
   const code=P.code,o=JSON.parse(JSON.stringify(P.store)),vc=o.viewCode||P.vc||'';
+  if(org){
+    if(!(await codeGet(code)))await codeReserve(code,'',org);
+    if(vc&&!(await codeGet(vc)))try{const v={org,kind:'view',store:code,at:Date.now(),by:(authUser&&authUser.email)||''};await FB.setDoc(FB.doc(FB.db,'codes',vc),v);codeOrgMap[vc]=v}catch(e){}
+  }
   const full=Object.assign({},o,{_v:newVerId(),_p:''}),str=JSON.stringify(full);
   await FB.setDoc(FB.doc(FB.db,'stores',code),{data:str,updatedAt:FB.serverTimestamp(),viewCode:vc,lock:acctVerifyCfg(o.config)});
   for(const Y in (P.arc||{})){const a=P.arc[Y];
@@ -14633,12 +14871,13 @@ async function bkRestoreStore(P,fromTrash){ // 雲端沒有這個主管代碼：
 }
 /* ── 回收區 ── */
 async function trPut(type,code,vc,P,what){ // 刪除前先放進回收區；失敗就丟出錯誤，由呼叫的地方決定要不要繼續刪
-  const at=nowMs(),str=JSON.stringify(P),id=type+'~'+code+'~'+bkStamp(at);
+  const at=nowMs(),str=JSON.stringify(P),id=type+'~'+code+'~'+bkStamp(at),org=await bkOrgOf(vc);
   const parts=await bkPutParts('trash',id,vc||'',str);
-  await FB.setDoc(FB.doc(FB.db,'trash',id),{type,code,vc:vc||'',at,until:at+30*BK_DAY,by:(authUser&&authUser.email)||'',what,parts,size:str.length});
+  const d={type,code,vc:vc||'',at,until:at+30*BK_DAY,by:(authUser&&authUser.email)||'',what,parts,size:str.length};if(org)d.org=org;
+  await FB.setDoc(FB.doc(FB.db,'trash',id),d);
   return id;
 }
-async function trList(){const qs=await FB.getDocs(FB.collection(FB.db,'trash'));return qs.docs.map(d=>Object.assign({},d.data(),{id:d.id})).sort((a,b)=>b.at-a.at)}
+async function trList(){const qs=await FB.getDocs(bkScope('trash'));return qs.docs.map(d=>Object.assign({},d.data(),{id:d.id})).sort((a,b)=>b.at-a.at)}
 async function trPrune(){try{const now=nowMs();for(const t of await trList())if(t.until<now)await bkDropDoc('trash',t)}catch(e){}}
 async function openTr(){
   trCache={list:null,err:'',open:{}};
@@ -14681,7 +14920,7 @@ document.getElementById('trBody').addEventListener('click',async ev=>{
       let ex=false;try{ex=(await FB.getDoc(FB.doc(FB.db,'stores',t.code))).exists()}catch(e){}
       if(ex){alert('雲端已經有主管代碼「'+t.code+'」，無法放回。若要放回，請先把現有的代碼改名或刪除。');return}
       if(!confirm('放回主管代碼「'+t.code+'」？\n'+trDetail(t,P)))return;
-      try{await bkRestoreStore(P,true)}catch(e){alert('放回失敗（'+(e&&e.code||'網路')+'）。');return}
+      try{await bkRestoreStore(P,true,t.org||'')}catch(e){alert('放回失敗（'+(e&&e.code||'網路')+'）。');return}
       recordCodeHistory(t.code);
     }else if(t.type==='leaves'){
       if(!confirm('放回這些劃假紀錄？\n'+trDetail(t,P)+'\n\n目前已有的不會被覆蓋。'))return;
@@ -14713,6 +14952,7 @@ async function delCodePlan(code){
       const l=await FB.getDoc(FB.doc(FB.db,'links',vc));
       if(l.exists()&&l.data().mgr&&l.data().mgr!==code)return {vc,keep:true,by:l.data().mgr};
     }catch(e){}
+    if(!adminPlat){const cv=await codeGet(vc);if(cv)return cv.store===code?{vc,keep:false}:{vc,keep:true,by:cv.store}} // 公司後台人員：夥伴代碼登記在哪個主管代碼底下
     try{
       const qs=await FB.getDocs(FB.collection(FB.db,'stores'));
       for(const d of qs.docs){
@@ -14759,8 +14999,8 @@ document.getElementById('btnConfirmDelCode').addEventListener('click',async()=>{
       try{await FB.deleteDoc(FB.doc(FB.db,'links',pairedView))}catch(e){}
     }
     try{await FB.deleteDoc(FB.doc(FB.db,'gates',code))}catch(e){} // 主管代碼登入畫面用的對照
-    await codeOrgDrop(code);if(pairedView)await codeOrgDrop(pairedView); // 公司對照
     try{await FB.deleteDoc(FB.doc(FB.db,'moved',code))}catch(e){} // 這個名字以前改名留下的去向（同名重建過）
+    await codeOrgDrop(code);if(pairedView)await codeOrgDrop(pairedView); // 公司對照（資料刪掉之後才能拿掉）
     removeCodeHistory(code);
     if(storeCode===code){
       storeCode=null;
@@ -14797,7 +15037,7 @@ document.getElementById('btnMgrCreate').addEventListener('click',async()=>{
     code=await genFreeCode();
   }
   document.getElementById('ovMgrPanel').classList.remove('show');
-  if(await connectStore(code,true,false)){
+  if(await connectStore(code,true,false,{org:mgrNewOrg()})){
     alert('已建立主管代碼：'+code);
   }
 });
@@ -15435,7 +15675,7 @@ document.getElementById('sheetTitle').addEventListener('input',scheduleSave);
 /* 點空白處：純選單／說明類視窗＝按它的「關閉」鈕（走同一套流程）；其他有輸入或設定的視窗一律不關，避免誤觸放棄修改 */
 const BACKDROP_CLOSE={ovNotice:'btnCloseNotice',ovMore:'btnCloseMore',ovHelp:'btnCloseHelp',ovHidden:'btnCloseHidden',ovStaffList:'btnCloseStaffList',
   ovOT:'btnCloseOT',ovTotal:'btnCloseTotal',ovCoverage:'btnCloseCoverage',ovReport:'btnCloseReport',
-  ovExportChoice:'btnCloseExportChoice',ovCodes:'btnCloseCodes',ovLook:'btnCloseLook',ovUpdates:'btnCloseUpdates',ovInstall:'btnCloseInstall',ovPublish:'btnPubLater',ovLvChk:'btnLvChkBack',ovPubChk:'btnPubChkBack',ovRedline:'btnRlCancel',ovAcctAdmin:'btnCloseAcctAdmin',ovAcctReject:'btnArCancel',ovCfgAdmins:'btnCloseAdmins',ovSwap:'btnSwapClose',ovSwapRv:'btnSwapRvClose',ovSwNt:'btnSwNtClose',ovBk:'btnBkClose',ovBkView:'btnBkvBack',ovTr:'btnTrClose',ovNotify:'btnNtDone',ovAnn:'btnAnnClose',ovAnnShow:'btnAnnShowOk'};
+  ovExportChoice:'btnCloseExportChoice',ovCodes:'btnCloseCodes',ovLook:'btnCloseLook',ovUpdates:'btnCloseUpdates',ovInstall:'btnCloseInstall',ovPublish:'btnPubLater',ovLvChk:'btnLvChkBack',ovPubChk:'btnPubChkBack',ovRedline:'btnRlCancel',ovAcctAdmin:'btnCloseAcctAdmin',ovAcctReject:'btnArCancel',ovCfgAdmins:'btnCloseAdmins',ovOrg:'btnOrgClose',ovSwap:'btnSwapClose',ovSwapRv:'btnSwapRvClose',ovSwNt:'btnSwNtClose',ovBk:'btnBkClose',ovBkView:'btnBkvBack',ovTr:'btnTrClose',ovNotify:'btnNtDone',ovAnn:'btnAnnClose',ovAnnShow:'btnAnnShowOk'};
 document.querySelectorAll('.overlay').forEach(ov=>ov.addEventListener('click',ev=>{
   if(ev.target!==ov||ov.id==='ovCell')return; // 排班格子另有處理：改動即時套用，點外面直接關
   const btn=BACKDROP_CLOSE[ov.id]&&document.getElementById(BACKDROP_CLOSE[ov.id]);
