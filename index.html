@@ -3259,7 +3259,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="sec-label">排班</div>
       <ul class="hul">
         <li>按「🔒 排班」解鎖後方可編輯，再按一次即鎖定。</li>
-        <li><b>⚡ 一鍵排班</b>　解鎖後出現在工具列，不用設定也能排：人數、時段都照後台的覆蓋檢查規則推算（開店、中段、收班各幾人，紅字日至少「紅字日人數」；時段提醒標到的班段不用）。視窗分成五頁：〔排班〕上方唯讀列出店的規定、最後修改的人與時間、「回到預設」，下面選擇範圍（整個月或指定日期）、每日目標人數與每天收班人數（一～日、國定假日各一格；空白＝照店的規定）；〔順序〕把日子分組，每組由上往下列出要排的上班時間，每天照順序排到目標人數為止，收班人數不夠時先排後面的收班時段，「排不到改」＝原本的時間沒有人能上時改排的時間，沒有分到組的日子照規定推算，可按「照這個開始自訂」；〔班段〕依星期勾選要用的班段；〔人員〕設定每個人能不能開店、收班，偏好早班或晚班，以及能上的班段，支援要點「要排」才會排；〔進階〕設定休假與班段的排法（見下一點）。設定會記住，也可按「只存設定」。已排好的格子不動，只補空格。排完直接回到班表：日期上標出要留意的日子（藍色「−1」＝人數還差幾人，點了看可以找誰；紅、黃「！」同覆蓋檢查與連續上班），完整清單按草稿列的「結果」。正職盡量連著上同一種班；連續上班天數接著上個月月底與下個月月初已排的班計算；國定假日正職優先上班，要重新計算連續天數時，先在前面的平日排休；上個月底已連上 6 天、這個月第一天就是國定假日時，那天不排，結果會列出。</li>
+        <li><b>⚡ 一鍵排班</b>　解鎖後出現在工具列，不用設定也能排：每天人數與收班人數照前 3 個月同一種日子（星期幾、國定假日）實際排的，不少於後台的覆蓋檢查規則（前幾個月沒有排班就照規則：開店、中段、收班各幾人，紅字日至少「紅字日人數」）；時段照規則推算，時段提醒標到的班段不用。視窗分成五頁：〔排班〕上方唯讀列出店的規定、最後修改的人與時間、「回到預設」，下面選擇範圍（整個月或指定日期）、每日目標人數與每天收班人數（一～日、國定假日各一格；空白＝照前 3 個月實際排的）；〔順序〕把日子分組，每組由上往下列出要排的上班時間，每天照順序排到目標人數為止，收班人數不夠時先排後面的收班時段，「排不到改」＝原本的時間沒有人能上時改排的時間，沒有分到組的日子照規定推算，可按「照這個開始自訂」；〔班段〕依星期勾選要用的班段；〔人員〕設定每個人能不能開店、收班，偏好早班或晚班，以及能上的班段，支援要點「要排」才會排；〔進階〕設定休假與班段的排法（見下一點）。設定會記住，也可按「只存設定」。已排好的格子不動，只補空格。排完直接回到班表：日期上標出要留意的日子（藍色「−1」＝人數還差幾人，點了看可以找誰；紅、黃「！」同覆蓋檢查與連續上班），完整清單按草稿列的「結果」。正職盡量連著上同一種班；連續上班天數接著上個月月底與下個月月初已排的班計算；國定假日正職優先上班，要重新計算連續天數時，先在前面的平日排休；上個月底已連上 6 天、這個月第一天就是國定假日時，那天不排，結果會列出。</li>
         <li>排法：先排正職，月休照額度，其餘日子上班（國定假日也是正職優先）；只排一段日期時，月休依這段日期占當月空格的比例分配。目標人數或覆蓋檢查規則還不夠時再排計時，計時之間平均分配。</li>
         <li>〔進階〕預設：正職月休盡量連休 2 天（可改 3 天）、週末休假輪流、連著上同一類班；計時休息任 7 天休 2 天（可改成人不夠時任 7 天休 1 天，結果會列出）；盡量避免前一天收班、隔天開店（可改成不排）；開店、收班輪流。不需要的項目可以刪除，「＋ 新增」可加：指定兩人不要同一天休、指定星期幾休、計時每週最多幾天。固定不變：正職最多連上 6 天；國定假日正職盡量上班，月休排在平日。</li>
         <li>挑班段時先符合覆蓋檢查規則；開店只排規則要的人數，其他人分散到不同班段、早晚平衡；參考偏好與時段提醒，以及〔進階〕的排法。</li>
@@ -8858,9 +8858,9 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151224.053';
+const APP_VERSION='4.1151224.054';
 const CHANGELOG=[
-  {v:'2026.12.24',ver:'4.1151224.053',add:[
+  {v:'2026.12.24',ver:'4.1151224.054',add:[
     ['一鍵排班新增〔進階〕頁：月休連休（盡量 2 天或 3 天）、週末休假輪流、正職連著上同一類班、計時休息（任 7 天休 2 天，或人不夠時任 7 天休 1 天）、前一天收班隔天開店（盡量避免或不排）、開店收班輪流，可以改或刪除，預設跟原本的排法一樣。',1],
     ['〔進階〕的「＋ 新增」可加：指定兩人不要同一天休、指定星期幾休、計時每週最多幾天。',1],
     ['還沒有後台人員的店（例如用「建立新店家」建的），第一次按「後台設定」時，登入後可以把自己設成這間店的後台人員；建立新店家本身照舊，不用登入。',1],
@@ -8873,6 +8873,8 @@ const CHANGELOG=[
     ['一鍵排班新增〔順序〕頁：把日子分組（例如日～四、五六與國定假日），每組由上往下列出要排的上班時間，每天照順序排到目標人數為止；每一格可設「排不到改」另一個時間。',1],
     ['一鍵排班的〔排班〕頁新增「每天收班人數」（依星期與國定假日）：照順序排時，收班人數還不夠就先排後面的收班時段。',1]
   ],fix:[
+    ['一鍵排班的人數、收班人數空白時，照前 3 個月同一種日子（星期幾、國定假日）實際排的人數，不少於店的規定；前幾個月沒有排班才只照店的規定。',1],
+    ['一鍵排班照時段順序排時，已排好的班先對同一個時間的格子，不會佔掉「排不到改」那格，多出來的正職排到原本的時間（例如國定假日不會兩位正職都排 10:30）；計時補不滿時，先留住清單前面的格子（例如收班）。',1],
     ['說明、教學、通知設定與換班、後台的提示改用中性的用詞。'],
     ['店的規定（後台設定的班段、覆蓋檢查規則、時段提醒、分段工時、發布方式、帳號驗證、換班設定、劃假的送出前檢查）另外存一份，雲端只接受後台人員修改；屬於公司的店，只有後台人員能刪除。',1],
     ['一鍵排班挑班時，正職盡量連著上同一種班（早、中、晚），不會每天跳來跳去；清單前面的時段先給正職。',1],
@@ -9650,7 +9652,35 @@ function autoDefTarget(w,nat){ // 目標人數空白：規則加總，紅字日�
   const C=cfg(),redR=C.rules.find(r=>r.on&&r.kind==='redMin'),b=autoDefPlan(w,nat).base;
   return (w===0||w===6||nat)&&redR?Math.max(b,redR.min):b;
 }
-function autoTarget(d,ac){const v=isNational(d)?ac.hol:ac.tg[weekday(d)];return v==null?autoDefTarget(weekday(d),isNational(d)):v}
+function autoTarget(d,ac){const v=isNational(d)?ac.hol:ac.tg[weekday(d)];return v==null?autoDefTargetH(weekday(d),isNational(d)):v}
+/* 前 3 個月實際排的（4.1151224.054）：人數、收班人數空白時，照前 3 個月同一種日子（星期幾、國定假日）實際上班人數與收班人數的中位數；
+   店的規定是下限；前幾個月沒有排班才只照店的規定。國定假日沒有資料時照週六。 */
+let autoHistMemo={k:'',v:null};
+function autoHist(){
+  const k0=(storeCode||'')+'|'+state.y+'-'+state.m+'|'+(cloudVer||'')+'|'+stableStr(cfg().rules)+'|'+stableStr(cfg().presetsCommon.concat(cfg().presetsPart));
+  if(autoHistMemo.k===k0)return autoHistMemo.v;
+  const n={},c={};
+  for(let i=1;i<=3;i++){
+    let y=state.y,m=state.m-i;while(m<1){m+=12;y--}
+    if(!state.months[y+'-'+m])continue;
+    withMonth(y+'-'+m,()=>{
+      const T=autoTimes(),N=daysInMonth(),ms=monthStaff();
+      for(let d=1;d<=N;d++){
+        const sh=ms.map(s=>entryOf(s.id,d)).filter(e=>e&&e.t==='shift');
+        if(sh.length<2)continue; // 還沒排的日子不算
+        const k=isNational(d)?7:weekday(d);
+        (n[k]=n[k]||[]).push(sh.length);(c[k]=c[k]||[]).push(sh.filter(e=>fullRange(e).e>=T.closeT).length);
+      }
+    });
+  }
+  const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b[Math.floor(b.length/2)]};
+  const v={tg:{},cl:{}};
+  for(let k=0;k<=7;k++)if(n[k]&&n[k].length>=(k===7?1:2)){v.tg[k]=med(n[k]);v.cl[k]=med(c[k])}
+  if(v.tg[7]==null&&v.tg[6]!=null){v.tg[7]=v.tg[6];v.cl[7]=v.cl[6]}
+  autoHistMemo={k:k0,v};return v;
+}
+function autoDefTargetH(w,nat){const h=autoHist().tg[nat?7:w],r=autoDefTarget(w,nat);return h==null?r:Math.max(h,r)} // 人數空白
+function autoDefClose(k){const h=autoHist().cl[k],m=autoTimes().closeMin;return h==null?m:Math.max(h,m)} // 收班人數空白（k：0 日…6 六、7 國定假日）
 function autoTimes(){ // 開店＝最早的上班時間；收班＝覆蓋檢查規則「下班到這個時間之後」（沒有就用最晚的下班時間）
   const C=cfg(),allP=C.presetsCommon.concat(C.presetsPart),cr=C.rules.find(r=>r.on&&r.kind==='endAfter'&&r.times[0]!=null);
   const openT=allP.length?Math.min(...allP.map(p=>p[0])):540;
@@ -9687,7 +9717,7 @@ function autoRun(from,to){
   const pres=(st,d)=>(st.type==='full'?presF:presP).filter(p=>{const k=autoPK(p);return !(offD[k]||[]).includes(dk(d))&&!(st.noShift||[]).includes(k)}); // 這天能用、這個人能上的班段
   const okFlag=(st,p)=>!(p[0]<=openT&&st.noOpen)&&!(p[1]>=closeT&&st.noClose);
   // ── 時段順序：這天要排哪些開始時間（由上往下排到目標人數；收班人數不夠時先排後面的收班時段）──
-  const clT=d=>{const v=(ac.cl||[])[dk(d)];return v==null?T.closeMin:v}; // 這天的收班人數
+  const clT=d=>{const v=(ac.cl||[])[dk(d)];return v==null?autoDefClose(dk(d)):v}; // 這天的收班人數（空白＝前 3 個月實際排的，不少於店的規定）
   const dayP=d=>presP.filter(p=>!(offD[autoPK(p)]||[]).includes(dk(d))); // 這天有開的班段
   const wantMemo={};
   function wantOf(d){ // null＝這天沒有設定時段順序，照原本的方式排
@@ -9891,9 +9921,10 @@ function autoRun(from,to){
     if(want){
       if(tgt0(d)>want.length)cap.push({d,want:tgt0(d),n:want.length});
       const left=want.map(x=>Object.assign({},x)); // 還沒有人的時段（照清單順序）
-      const take=(s0,e0)=>{ // 已排好的班佔掉一格：同開始時間優先，再來是收班與否相同、時間最近的
-        let bi=-1,bs=Infinity;left.forEach((x,i)=>{const sc=(x.s===s0||x.alt===s0?0:100+Math.abs(x.s-s0)/10)+((e0>=closeT)!==x.cl?50:0);if(sc<bs){bs=sc;bi=i}});
-        if(bi>=0)left.splice(bi,1);
+      const back=[]; // 已排好的班用「排不到改」的時間佔掉的格子：原本的時間留給多出來、一定要排的人（例如國定假日的正職）
+      const take=(s0,e0)=>{ // 已排好的班佔掉一格：原本的時間相同優先，其次「排不到改」的時間相同，再來是收班與否相同、時間最近的
+        let bi=-1,bs=Infinity;left.forEach((x,i)=>{const sc=(x.s===s0?0:x.alt===s0?1:100+Math.abs(x.s-s0)/10)+((e0>=closeT)!==x.cl?50:0);if(sc<bs){bs=sc;bi=i}});
+        if(bi>=0){const x=left[bi];if(x.s!==s0&&x.alt===s0)back.push({s:x.s,alt:null,cl:x.cl});left.splice(bi,1)}
       };
       fixedW.forEach(st=>{const v=workView(P[st.id][d].e);take(v.s,v.e)});
       others.forEach(st=>{const e=entryOf(st.id,d);if(isShift(e)){const v=workView(e);take(v.s,v.e)}});
@@ -9916,13 +9947,18 @@ function autoRun(from,to){
       const must=W.concat(P0,drawnP); // 一定要排的人：上班的正職、部分請假、補位抽籤抽中的人
       drawnP.forEach(s=>{if(!pick.includes(s))pick.push(s)});
       const free=pool.filter(s=>!P[s.id][d].drawn);
-      const poolCan=left.map(x=>free.some(s=>sCost(s,x,'both'))); // 這一格之後找得到計時嗎
-      const cand=left.concat(want.extra||[]),nL=left.length; // 上班的人比格子多：再用清單後面的格子
+      const canFill=left.map(x=>free.filter(s=>sCost(s,x,'both'))); // 這一格之後可以補的計時
+      const leftPen=used=>{ // 一定要排的人分完後，剩下的格子照清單順序補計時（每人一格）；補不到的格子：越前面扣越多
+        let pen=0;const tk=new Set();
+        left.forEach((x,j)=>{if(used.has(j))return;const s=canFill[j].find(p=>!tk.has(p));if(s)tk.add(s);else pen+=200+(left.length-j)*30});
+        return pen;
+      };
+      const cand=left.concat(back,want.extra||[]),nL=left.length; // 上班的人比格子多：先用被「排不到改」佔掉的原本時間，再用清單後面的格子
       const M=must.map(st=>cand.map((x,j)=>{const o=sCost(st,x,'both');return o?{c:o.c+j*10+(j>=nL?100:0),s:o.s}:null})); // 清單前面的格子先給一定要排的人（正職優先）
       let bestA=null,bestC=Infinity;const A=[];
       (function dfs(i,used,c){ // 一定要排的人分配到各格（人少時窮舉）
         if(c>=bestC)return;
-        if(i===must.length){let pen=0;left.forEach((x,j)=>{if(!used.has(j)&&!poolCan[j])pen+=200});if(c+pen<bestC){bestC=c+pen;bestA=A.slice()}return}
+        if(i===must.length){const pen=leftPen(used);if(c+pen<bestC){bestC=c+pen;bestA=A.slice()}return}
         let any=false;
         for(let j=0;j<cand.length;j++){if(used.has(j)||!M[i][j])continue;any=true;used.add(j);A[i]=j;dfs(i+1,used,c+M[i][j].c);used.delete(j)}
         A[i]=-1;dfs(i+1,used,c+(any?300:0)); // 沒有合適的格子（或格子不夠）：照原本的方式挑班段
@@ -10133,9 +10169,9 @@ function autoOpen(mode){
   document.querySelectorAll('input[name=auRange]').forEach(r=>r.checked=r.value==='all');
   const cm=autoTimes().closeMin,inp=(a,v,ph)=>'<td><input type="number" min="0" max="30" inputmode="numeric" '+a+(ph!=null?' placeholder="'+ph+'"':'')+' value="'+v+'"></td>';
   document.getElementById('auTg').innerHTML='<tr><th></th>'+AU_COLS.map((w,i)=>'<th'+(w===0||w===6||w===7?' class="red"':'')+'>'+AU_COLN[i]+'</th>').join('')+'</tr>'+
-    '<tr><th>人數</th>'+AU_COLS.map(w=>{const v=w===7?ac.hol:ac.tg[w];return inp('data-autg="'+(w===7?'hol':w)+'"',v==null?'':v,autoDefTarget(w===7?1:w,w===7))}).join('')+'</tr>'+
-    '<tr><th>收班</th>'+AU_COLS.map(w=>inp('data-aucl="'+w+'"',ac.cl[w]==null?'':ac.cl[w],cm)).join('')+'</tr>';
-  document.getElementById('auClNote').textContent='「國」＝國定假日。空白＝照店的規定（灰色數字）；收班人數不夠時，先排後面的收班時段。';
+    '<tr><th>人數</th>'+AU_COLS.map(w=>{const v=w===7?ac.hol:ac.tg[w];return inp('data-autg="'+(w===7?'hol':w)+'"',v==null?'':v,autoDefTargetH(w===7?1:w,w===7))}).join('')+'</tr>'+
+    '<tr><th>收班</th>'+AU_COLS.map(w=>inp('data-aucl="'+w+'"',ac.cl[w]==null?'':ac.cl[w],autoDefClose(w))).join('')+'</tr>';
+  document.getElementById('auClNote').textContent='「國」＝國定假日。空白＝照前 3 個月實際排的人數（灰色數字，不少於店的規定；前幾個月沒有排班就照店的規定）；收班人數不夠時，先排後面的收班時段。';
   document.getElementById('auRules').innerHTML=auRulesHtml();
   auSet={off:JSON.parse(JSON.stringify(ac.off||{})),ppl:{},sl:JSON.parse(JSON.stringify(ac.sl||[])),hb:JSON.parse(JSON.stringify(ac.hb||HB_DEF))}; // 這次視窗裡的設定（開始排班或只存設定時才寫回）
   auHbAddOpen=false;
@@ -10168,17 +10204,17 @@ function auRulesHtml(){ // 〔排班〕頁上方：店的規定（後台設定�
     else if(r.kind==='endAfter')parts.push(fmtHM(r.times[0])+' 以後下班 '+r.min+' 人');
     else if(r.kind==='redMin')parts.push('紅字日至少 '+r.min+' 人');
   });
-  const wd=autoDefTarget(1,false),we=autoDefTarget(6,false);
+  const wd=autoDefTargetH(1,false),we=autoDefTargetH(6,false);
   return '<div class="au-rh"><b>店的規定</b><small>後台設定，這裡只能看</small></div>'+
     '<div>'+(parts.length?esc(parts.join('・')):'後台沒有開啟覆蓋檢查規則。')+'</div>'+
-    '<div class="au-rd">不用設定也能排：人數空白＝照規定（平日 '+wd+' 人'+(we!==wd?'、六日與國定假日 '+we+' 人':'')+'），時段照規定推算；要細調再看〔順序〕〔班段〕〔人員〕〔進階〕。</div>'+
+    '<div class="au-rd">不用設定也能排：人數、收班人數空白＝照前 3 個月實際排的（例如週一 '+wd+' 人'+(we!==wd?'、週六 '+we+' 人':'')+'；不少於店的規定），時段照規定推算；要細調再看〔順序〕〔班段〕〔人員〕〔進階〕。</div>'+
     '<div class="au-rm"><span>'+(ac.at?'最後修改：'+esc(ac.by||'主管')+'，'+fmtDateTimeShort(ac.at):'還沒有人修改，照店的規定')+'</span><button type="button" class="btn" id="btnAuReset">回到預設</button></div>';
 }
 function fmtDateTimeShort(t){const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 function auDefGroups(){ // 沒有自訂順序的日子：照規定推算的順序，順序相同的日子併在一起
   const used=new Set();auSet.sl.forEach(g=>g.days.forEach(n=>used.add(n)));
   const out=[];AU_COLS.filter(w=>!used.has(w)).forEach(w=>{
-    const P=autoDefPlan(w===7?1:w,w===7),n=Math.max(P.base,Math.min(P.list.length,autoDefTarget(w===7?1:w,w===7))),L=P.list.slice(0,Math.max(n,P.base+2)),key=JSON.stringify(L);
+    const P=autoDefPlan(w===7?1:w,w===7),n=Math.max(P.base,Math.min(P.list.length,autoDefTargetH(w===7?1:w,w===7))),L=P.list.slice(0,Math.max(n,P.base+2)),key=JSON.stringify(L);
     const g=out.find(o=>o.key===key);if(g)g.days.push(w);else out.push({key,days:[w],list:L,base:P.base});
   });
   return out;
