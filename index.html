@@ -3810,6 +3810,34 @@ const UNSYNCED_BASE='paiban-unsynced-base'; // 那些修改是以哪一版雲端
 /* 版本：每次寫入在資料裡附上 _v（這一版）與 _p（以哪一版為基準）。
    收到其他裝置的更新時，用「基準、這台、雲端」三份逐格合併：只有一邊改的格子用那一邊，兩邊都改同一格才以雲端為準並提示。
    這樣兩台同時排班、或寫入失敗期間其他裝置有更新，都不會把對方的修改蓋掉。 */
+let cloudSpec=null, specDeny=false; // 雲端另存的店的規定（stores/{代碼}.spec，4.1151224.053）；specDeny：這次寫入規定被拒（其實不是後台人員），之後照雲端那份寫
+/* 店的規定（後台設定）：另存在主管代碼文件的 spec 欄位，雲端規則只准後台人員改。班表資料（data）裡的 config 仍留一份完整的，
+   給還沒更新的舊版 App、備份與還原用；有 spec 時以 spec 為準。劃假的開放設定、一鍵排班、人員由主管改，不在這裡。 */
+const SPEC_KEYS=['presetsCommon','presetsPart','calUrl','rules','coverage','warnRules','warn','split','pub','acct','swap'];
+function specOf(c){
+  c=c||{};const o={};SPEC_KEYS.forEach(k=>{if(c[k]!==undefined)o[k]=c[k]});
+  const L=c.leave||{};if(L.chk!==undefined||L.minH!==undefined)o.leave={chk:L.chk,minH:L.minH}; // 劃假的送出前檢查
+  return o;
+}
+function specApply(){ // 以雲端另存的那份為準；有改到 state.config 回傳 true
+  if(cloudSpec==null)return false;
+  let sp;try{sp=JSON.parse(cloudSpec)}catch(e){return false}
+  if(!sp||typeof sp!=='object')return false;
+  const c=Object.assign({},state.config||{}),before=stableStr(c);
+  SPEC_KEYS.forEach(k=>{if(sp[k]!==undefined)c[k]=sp[k];else delete c[k]});
+  const L=Object.assign({},c.leave||{});delete L.chk;delete L.minH;
+  if(sp.leave){if(sp.leave.chk!==undefined)L.chk=sp.leave.chk;if(sp.leave.minH!==undefined)L.minH=sp.leave.minH}
+  if(c.leave||Object.keys(L).length)c.leave=L;
+  if(stableStr(c)===before)return false;
+  state.config=c;return true;
+}
+function specWritable(){ // 雲端規則認得的後台人員：平台，或這個主管代碼所屬公司的後台人員（email 驗證過）
+  return !!(adminUser&&storeCode&&adminProbeCode===storeCode&&(adminPlat||(adminOrg&&adminOrg.id===adminCodeOrg))&&!specDeny);
+}
+function specFieldNow(){ // 寫主管代碼文件時帶的 spec：後台人員＝目前的規定；其他人＝雲端上原本那份（沒有就不帶）
+  const v=specWritable()?stableStr(specOf(state.config)):cloudSpec;
+  return v==null?{}:{spec:v};
+}
 let cloudVer='', sentFull=[], verMap=new Map(), remoteSeq=0; // remoteSeq：套用其他裝置更新的次數（寫入途中有新版本進來，就不要用自己這版蓋掉基準）
 function newVerId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function strHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+s.length.toString(36)}
@@ -4681,6 +4709,7 @@ async function connectStore(code,isNew,silent,opts){ // opts.org：在後台新�
        if(acctVerifyCfg(pc.config)&&!(await acctCanEnter(pc.viewCode,true,code))){ // 帳號驗證開：App 這邊也把關，不只靠雲端規則
          acctClearScreen();acctEnterGate(code,true,{vc:pc.viewCode||null,soft:!acctLockedCfg(pc.config)});return true}}
       lastWritten=cloudAcked=sm.content;cloudVer=sm.v;rememberVer(sm.v,sm.content);viewAcked='';
+      cloudSpec=typeof snap.data().spec==='string'?snap.data().spec:null;specDeny=false;
       if(keepLocal){ // 上次寫入雲端失敗：這台的修改跟雲端逐格合併後重新寫入（雲端在這之後有其他裝置的修改也保得住）
         let conf=[];
         if(base&&base.data&&base.data!==sm.content){
@@ -4688,6 +4717,7 @@ async function connectStore(code,isNew,silent,opts){ // opts.org：在後台新�
         }
         setTimeout(()=>{showToast('<div class="ts-h">重新寫入雲端</div><div class="ts-n">這台裝置有上次沒寫進雲端的修改，已與雲端合併並重新寫入。</div>',4500,true);mergeNotice(conf,state.staff);pushCloud()},800);
       }else applyPayload(lastWritten);
+      specApply();
       renderAll();
       acctFixLock(ref,snap.data()); // 雲端的鎖跟帳號驗證設定不一致：補上，讓雲端規則也把關
     }else if(isNew){
@@ -4708,6 +4738,7 @@ async function connectStore(code,isNew,silent,opts){ // opts.org：在後台新�
       const nv=newVerId(),full=lastWritten.slice(0,-1)+',"_v":"'+nv+'","_p":""}';rememberSent(full);
       await FB.setDoc(ref,{data:full,updatedAt:FB.serverTimestamp(),viewCode:state.viewCode,lock:acctVerify()});
       cloudAcked=lastWritten;cloudVer=nv;rememberVer(nv,lastWritten);viewAcked=JSON.stringify(viewPayloadOf(JSON.parse(lastWritten)));
+      cloudSpec=null;specDeny=false; // 新店家：規定在建立的人（後台人員）下次存檔時另存
       await FB.setDoc(FB.doc(FB.db,'views',state.viewCode),{data:viewAcked,updatedAt:FB.serverTimestamp(),lock:acctLocked(),verify:acctVerify()}); // 夥伴代碼跟主管代碼一起建立，不用等到下次存檔才補上
       renderAll();
     }else{
@@ -4757,10 +4788,11 @@ async function connectStore(code,isNew,silent,opts){ // opts.org：在後台新�
       });
       return;
     }
+    const spv=typeof s.data().spec==='string'?s.data().spec:null,spCh=spv!==cloudSpec;cloudSpec=spv; // 另存的店的規定
     const full=s.data().data;
-    if(!full||sentFull.includes(full))return; // 自己寫入的回音
+    if(!full||sentFull.includes(full)){if(spCh&&specApply())renderAll();return} // 自己寫入的回音
     const sm=splitMeta(full),d=sm.content;
-    if(d===cloudAcked)return; // 雲端退回已知的版本（寫入被拒）或內容沒變
+    if(d===cloudAcked){if(spCh&&specApply())renderAll();return} // 雲端退回已知的版本（寫入被拒）或內容沒變
     // 其他裝置的更新：這台有還沒寫上去的修改、或對方不是在最新版上改的（同時排班），就逐格合併
     let next=d,conf=[],differs=false,keptLocal=false;
     const local=payloadStr(),concurrent=!!(sm.p&&cloudVer&&sm.p!==cloudVer);
@@ -4778,7 +4810,7 @@ async function connectStore(code,isNew,silent,opts){ // opts.org：在後台新�
     try{viewAcked=JSON.stringify(viewPayloadOf(JSON.parse(d)))}catch(e){viewAcked=''}
     {
       let viewChanged=false;
-      tourRealDo(()=>{const pv=state.viewCode;applyPayload(next);viewChanged=!!pv&&state.viewCode!==pv});
+      tourRealDo(()=>{const pv=state.viewCode;applyPayload(next);specApply();viewChanged=!!pv&&state.viewCode!==pv});
       tourRealDo(()=>{if(pubFinalizePlans())scheduleSave();pubArmTimer()});
       if(viewChanged){ // 夥伴代碼在其他裝置換發了：劃假改看新代碼
         tourRealDo(()=>watchLeave());
@@ -4909,15 +4941,19 @@ async function pushCloud(){
   pubTrack(); // 已發布的月份有修改：先留下夥伴那份要看的版本
   const p=payloadStr();
   const vp=state.viewCode?JSON.stringify(viewPayloadOf(JSON.parse(p))):''; // 唯讀鏡像，供夥伴代碼讀取：只放已發布的內容
-  if(p===cloudAcked&&(!vp||vp===viewAcked)){if(cloudFail)cloudWriteOk();return true} // 雲端都已確認收到
+  const spF=specFieldNow(),spNew=spF.spec===undefined?null:spF.spec,spDirty=spNew!==cloudSpec; // 後台人員改了規定、或第一次另存
+  if(p===cloudAcked&&!spDirty&&(!vp||vp===viewAcked)){if(cloudFail)cloudWriteOk();return true} // 雲端都已確認收到
   lastWritten=p;
   const code=storeCode,vc=state.viewCode,seq=remoteSeq;
+  let spTry=false;
   try{
-    if(p!==cloudAcked){
+    if(p!==cloudAcked||spDirty){
       const nv=newVerId(),full=p.slice(0,-1)+',"_v":"'+nv+'","_p":"'+cloudVer+'"}'; // 這一版、以哪一版為基準
       rememberSent(full);rememberVer(nv,p);
-      await FB.setDoc(FB.doc(FB.db,'stores',code),{data:full,updatedAt:FB.serverTimestamp(),viewCode:vc||'',lock:acctVerify()}); // viewCode／lock：班表保護由 Firestore 規則把關
-      if(storeCode===code&&seq===remoteSeq){cloudAcked=p;cloudVer=nv}
+      spTry=spDirty;
+      await FB.setDoc(FB.doc(FB.db,'stores',code),Object.assign({data:full,updatedAt:FB.serverTimestamp(),viewCode:vc||'',lock:acctVerify()},spF)); // viewCode／lock：班表保護由 Firestore 規則把關；spec：店的規定
+      spTry=false;
+      if(storeCode===code&&seq===remoteSeq){cloudAcked=p;cloudVer=nv;cloudSpec=spNew}
       acctSyncRoster(); // 主檔寫好了：對照、名單跟著主檔記的夥伴代碼（沒變就不會重寫）
     }
     if(vp&&vp!==viewAcked){
@@ -4927,7 +4963,9 @@ async function pushCloud(){
     cloudWriteOk();
     arcFixFields(); // 班表保護、帳號驗證改了：年份封存跟著改（設定沒變時不讀）
     return true;
-  }catch(e){cloudWriteFail();return false}
+  }catch(e){
+    if(spTry&&e&&e.code==='permission-denied'&&!specDeny){specDeny=true;return pushCloud()} // 規定的修改被拒：照雲端那份再寫一次（班表的修改照樣存）
+    cloudWriteFail();return false}
 }
 function cloudWriteFail(){ // 寫入被雲端拒絕（例如權限、資料過大）：修改先留在這台裝置，稍後自動重試
   cloudFail++;
@@ -7257,7 +7295,7 @@ function lvNextAsk(list,title){ // 「2 月劃假也在開放中（1/5 截止）
     ov.querySelector('.m-title').textContent=title||'還有月份開放中';
     const due=x=>x.solo?'個別開放，'+fmtLv(x.solo.to,x.solo.toT,1)+' 截止':fmtLv(x.L.to,x.L.toT,1)+' 截止',m=x=>parseYm(x.ym).m+' 月';
     document.getElementById('lvNextText').textContent=(list.length===1?m(list[0])+'劃假也在開放中（'+due(list[0])+'）'
-      :list.map(x=>m(x)+'（'+due(x)+'）').join('、')+'的劃假也在開放中')+'，你還沒送出。要接著劃 '+m(list[0])+'嗎？';
+      :list.map(x=>m(x)+'（'+due(x)+'）').join('、')+'的劃假也在開放中')+'，還沒送出。要接著劃 '+m(list[0])+'嗎？';
     go.textContent='去劃 '+m(list[0]);
     const done=v=>{ov.classList.remove('show');go.onclick=later.onclick=null;res(v)};
     go.onclick=()=>done(true);later.onclick=()=>done(false);
@@ -8820,9 +8858,9 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151224.052';
+const APP_VERSION='4.1151224.053';
 const CHANGELOG=[
-  {v:'2026.12.24',ver:'4.1151224.052',add:[
+  {v:'2026.12.24',ver:'4.1151224.053',add:[
     ['一鍵排班新增〔進階〕頁：月休連休（盡量 2 天或 3 天）、週末休假輪流、正職連著上同一類班、計時休息（任 7 天休 2 天，或人不夠時任 7 天休 1 天）、前一天收班隔天開店（盡量避免或不排）、開店收班輪流，可以改或刪除，預設跟原本的排法一樣。',1],
     ['〔進階〕的「＋ 新增」可加：指定兩人不要同一天休、指定星期幾休、計時每週最多幾天。',1],
     ['還沒有後台人員的店（例如用「建立新店家」建的），第一次按「後台設定」時，登入後可以把自己設成這間店的後台人員；建立新店家本身照舊，不用登入。',1],
@@ -8835,6 +8873,8 @@ const CHANGELOG=[
     ['一鍵排班新增〔順序〕頁：把日子分組（例如日～四、五六與國定假日），每組由上往下列出要排的上班時間，每天照順序排到目標人數為止；每一格可設「排不到改」另一個時間。',1],
     ['一鍵排班的〔排班〕頁新增「每天收班人數」（依星期與國定假日）：照順序排時，收班人數還不夠就先排後面的收班時段。',1]
   ],fix:[
+    ['說明、教學、通知設定與換班、後台的提示改用中性的用詞。'],
+    ['店的規定（後台設定的班段、覆蓋檢查規則、時段提醒、分段工時、發布方式、帳號驗證、換班設定、劃假的送出前檢查）另外存一份，雲端只接受後台人員修改；屬於公司的店，只有後台人員能刪除。',1],
     ['一鍵排班挑班時，正職盡量連著上同一種班（早、中、晚），不會每天跳來跳去；清單前面的時段先給正職。',1],
     ['一鍵排班遇到劃了整天不能上的日子，填「指定休息」，看得出是對方指定的休息，不是排休。',1],
     ['一鍵排班排完直接回到班表，不再跳出結果清單：人數不夠的日子在日期上標藍色「−差幾人」，點了看還可以找誰；清單改成按草稿列的「結果」再看。',1]
@@ -10700,9 +10740,9 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       {enter:()=>{if(pvSwapOk())pvSwap('new')},leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap.show .modal'))||tourShown($('#btnSwap')),h:'🔁 換班',b:()=>'於此申請：<br>① 選擇自己要換出的班<br>② 選擇<b>代班</b>（由對方上這一班，自己改為排休）或<b>換班</b>（雙方互換彼此的班）<br>③ 選擇對象<br>④ 確認內容，可留言，按「送出」。<br>'+
         swFlowText(S)+(ver?'':'<br>申請時選擇自己的名字。')+'<br>也可以直接在班表上<b>長按自己的班</b>，帶到申請並選好這一班。'},
       {enter:()=>{if(pvSwapOk())pvSwap('list')},leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap.show .modal'))||tourShown($('#btnSwap')),h:'申請紀錄',b:()=>'「🔁 換班」的<b>「申請紀錄」</b>列出跟自己有關的申請與進度，可撤回自己的申請。'+
-        (S.peer?'<br>有人申請由你代班、或與你換班時，於此<b>同意或婉拒</b>。':'')+'<br>申請中的班，班表上標示「換」。<br>對方與主管開了推播通知的話，送出、同意等動作後會自動收到；也可用 <b>LINE</b> 傳送通知。'},
+        (S.peer?'<br>收到代班或換班申請時，於此<b>同意或婉拒</b>。':'')+'<br>申請中的班，班表上標示「換」。<br>對方與主管開了推播通知的話，送出、同意等動作後會自動收到；也可用 <b>LINE</b> 傳送通知。'},
       ...(ver?[{el:()=>tourShown($('#btnMore')),h:'帳號登入',b:()=>'此班表使用帳號：換班需先於「⋯」→<b>「帳號登入」</b>登入，選擇自己的名字，經主管啟用後即可申請，名字自動帶入。'+(acctState()==='active'?'<br>這台裝置已登入。':'')}]:[]),
-      {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:'跟自己有關的換班申請也列於 🔔'+(S.peer?'；需要你回覆時出現'+RED('紅點'):'')+'。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'有人找你換班、對方回覆、主管核准或退回的通知。'},
+      {el:()=>tourShown($('#btnNotice')),h:'🔔 通知',b:'跟自己有關的換班申請也列於 🔔'+(S.peer?'；需要回覆時出現'+RED('紅點'):'')+'。'+'<br>開啟<b>推播通知</b>（「⋯」→「通知」）後，App 沒打開也會在手機收到'+'換班申請、對方回覆、主管核准或退回的通知。'},
       {el:()=>tourShown($('#btnHelp')),h:'說明',b:'詳細規則列於「？」的「換班　·　代班」；想實際操作一次，可用「？」的<b>「🔁 換班／代班練習」</b>。<br>換班教學到此結束。'}
     ];
     return [
@@ -10727,8 +10767,8 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         b:'點選清單中的<b>姓名</b>開啟編輯。<br>右側開關決定該員<b>本月是否排班</b>（請長假、留停時關閉）。'},
       {enter:()=>{if(!ov('ovStaff')){list();const st=monthStaff()[0];if(st)openStaff(st.id)}},el:()=>[tourShown($('#btnMoveUp')),tourShown($('#btnMoveDown')),tourShown($('#btnRemoveMonth')),tourShown($('#btnDelStaff'))].filter(Boolean),act:1,
         need:()=>pracHas('staffLeave','staffDel'),auto:1,h:'④ 離職、刪除',
-        b:'<b>上移／下移</b>：調整班表上的順序。<br><b>離職</b>：可先填最後上班日，之後自動畫紅線，次月起移出，可於「離職人員」復原。<br><b>刪除</b>：只用於輸入錯誤，所有月份的班一併刪除。<br>請按「離職」或「刪除」試試。'},
-      {enter:()=>pvShut('ovStaff','ovStaffList'),h:'練習結束',b:'剛才的新增、離職都<b>沒有儲存</b>。<br>實際新增人員後，記得解鎖排班把他排進班表。'}
+        b:'<b>上移／下移</b>：調整班表上的順序。<br><b>離職</b>：可先填最後上班日，之後自動畫紅線，次月起移出，可於「離職人員」復原。<br><b>刪除</b>：只用於輸入錯誤，所有月份的班一併刪除。<br>可按「離職」或「刪除」練習。'},
+      {enter:()=>pvShut('ovStaff','ovStaffList'),h:'練習結束',b:'剛才的新增、離職都<b>沒有儲存</b>。<br>實際新增人員後，解鎖排班即可排進班表。'}
     ];
   }
   if(role==='pSwap'){ // 換班／代班練習
@@ -10746,7 +10786,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
         b:'<b>代班</b>：對方上這一班，自己改為排休。<br><b>換班</b>：雙方互換彼此的班，選好對象後，再點選要換對方的哪一班。<br>選擇對象；灰色的是當天已有班、不能代班的人。'},
       {enter:()=>open('new'),el:()=>tourShown($('#btnSwapSend')),act:1,need:()=>pracHas('swSend'),auto:1,h:(mgr?'④ 登記':'③ 送出'),
         b:mgr?'確認規則提醒後按<b>「寫入並發布」</b>（我要換班時是「送出」）：實際會直接寫入班表並發布，雙方收到通知。':'可留言給對方，按<b>「送出申請」</b>。'+(S.peer?'對方在 App 中同意':'')+(S.mgr?(S.peer?'、':'')+'主管核准':'')+'後寫入班表。'},
-      ...(mgr?[]:[{enter:()=>open('list'),el:()=>ov()?tourShown($('#ovSwap .modal')):null,act:1,h:'④ 申請紀錄',b:'剛送出的申請列在「申請紀錄」（練習的只在這個畫面上）。<br>可撤回自己的申請；有人找你換班時，在這裡<b>同意或婉拒</b>。'}]),
+      ...(mgr?[]:[{enter:()=>open('list'),el:()=>ov()?tourShown($('#ovSwap .modal')):null,act:1,h:'④ 申請紀錄',b:'剛送出的申請列在「申請紀錄」（練習的只在這個畫面上）。<br>可撤回自己的申請；收到換班申請時，在這裡<b>同意或婉拒</b>。'}]),
       {enter:()=>pvShut('ovSwap','ovSwNt'),h:'練習結束',b:'剛才的'+(mgr?'登記':'申請')+'<b>沒有送出</b>。<br>實際送出後，也可以用 LINE 傳送通知給對方與主管。'}
     ];
   }
@@ -10760,7 +10800,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       {enter:()=>{if(!ov()){const b=$('#sheet .ot-btn');if(b)b.click()}},el:()=>grp(0),act:1,h:'② 月總工時制',b:'正職：<b>實際總工時 － 應上時數</b>；特休、公差、職災算進已上時數。<br>不足時以黃色顯示。'},
       {enter:()=>{if(!ov()){const b=$('#sheet .ot-btn');if(b)b.click()}},el:()=>grp(1),act:1,h:'③ 逐日級距',b:'依國定假日出勤、月休不足、單日超過 8 小時、連續出勤，逐日計算加班。'},
       {enter:()=>{if(!ov()){const b=$('#sheet .ot-btn');if(b)b.click()}},el:()=>{const t=$('#otBody [data-ots="detail"]');return t?tourShown(t):grp(1)},act:1,need:()=>!ov(),auto:1,h:'④ 逐日明細',
-        b:'每天的時長、扣休、實際工時，方便跟人資系統對帳。<br>點選<b>日期</b>跳到班表上那一天，請點一個試試。'},
+        b:'每天的時長、扣休、實際工時，方便跟人資系統對帳。<br>點選<b>日期</b>跳到班表上那一天，可點任一個練習。'},
       {el:()=>tourShown($('.sheet-wrap')),h:'練習結束',b:'剛才跳到的日子在班表上標示出來。<br>實際的加班時數，點自己班表上姓名旁的 ⋯ 查看；結束後換回原本的班表。'}
     ];
   }
@@ -10782,9 +10822,9 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
     return [
       {h:'帳號審核練習',b:'以<b>示範帳號</b>（Kelly、Jason、Amanda、Simon）練習審核。<br>練習中<b>不會改到真的帳號</b>。'},
       {enter:open,el:()=>{const r=rows('[data-aa="ok"],[data-aa="mgrok"]');return r.length?r:null},act:1,need:()=>pracHas('acctOk','acctNo'),auto:1,h:'① 待審核',
-        b:'夥伴用邀請連結登入、選好名字後，列在<b>待審核</b>。確認是本人後按<b>啟用</b>；不是的話按<b>退回</b>（可填理由）。<br>標「申請主管」的，啟用就成為主管。請按一個試試。'},
+        b:'夥伴用邀請連結登入、選好名字後，列在<b>待審核</b>。確認是本人後按<b>啟用</b>；不是的話按<b>退回</b>（可填理由）。<br>標「申請主管」的，啟用就成為主管。可按任一個練習。'},
       {enter:open,el:()=>{const r=rows('[data-aa="role"]');return r.length?r:null},act:1,need:()=>pracHas('acctRole','acctOff'),auto:1,h:'② 主管或夥伴',
-        b:'已啟用的帳號可<b>設為主管／設為夥伴</b>（身分調整後，對方的 App 自動換代碼），或<b>停用</b>。<br>請按一個試試。'},
+        b:'已啟用的帳號可<b>設為主管／設為夥伴</b>（身分調整後，對方的 App 自動換代碼），或<b>停用</b>。<br>可按任一個練習。'},
       {enter:open,el:()=>tourShown($('#aaBody .acct-chips'))||tourShown($('#aaBody')),h:'③ 尚未建立帳號',b:'人員名單中還沒申請帳號的人列在下方，可複製邀請連結傳給他們。'},
       {enter:()=>pvShut('ovAcctAdmin'),h:'練習結束',b:'剛才的操作<b>沒有儲存</b>。<br>實際審核在「⋯」→「帳號」。'}
     ];
@@ -11017,7 +11057,7 @@ function tourSteps(role,full){ // full：完整新手教學，走到排班、開
       {enter:()=>pvSwap('new'),leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap .modal')),h:'申請換班（預覽）',
         b:'① 選擇自己要換出的班　② <b>代班</b>（對方上這一班，自己改排休）或<b>換班</b>（雙方互換）　③ 選擇對象　④ 確認內容，可留言，按「送出」。<br>以上為預覽，不會送出。'},
       {enter:()=>pvSwap('list'),leave:()=>pvShut('ovSwap'),el:()=>tourShown($('#ovSwap .modal')),h:'申請紀錄（預覽）',
-        b:'列出跟自己有關的申請與進度，可撤回自己的申請；有人找你代班或換班時，於此<b>同意或婉拒</b>。'}
+        b:'列出跟自己有關的申請與進度，可撤回自己的申請；收到代班或換班申請時，於此<b>同意或婉拒</b>。'}
     ]:[]),
     {el:()=>tourShown($('#btnLook')),h:'外觀設定',b:'可調整字級、顏色與深色模式，僅影響本裝置。'},
     ...(full?[PV_LOOK]:[]),
@@ -11993,14 +12033,14 @@ function pushWho(){ // 這支手機的通知要送給誰；need：還不能開�
 }
 const PUSH_SHIFT=['shift','上班提醒','提醒自己的班，只看已發布的班；休假的日子不提醒。'];
 function pushTypes(w){ // 這個身分看得到的種類
-  if(w.role==='mgr')return [['pub','班表發布或更新','其他主管發布班表（含預約時間到）後通知；自己發布的不通知。'],['swap','換班待核准','有換班申請等你核准時通知。'],['acct','帳號申請待核准','有夥伴申請帳號時通知。'],
+  if(w.role==='mgr')return [['pub','班表發布或更新','其他主管發布班表（含預約時間到）後通知；自己發布的不通知。'],['swap','換班待核准','有換班申請待核准時通知。'],['acct','帳號申請待核准','有夥伴申請帳號時通知。'],
     ['lvChgS','夥伴劃假','夥伴新增、修改或取消劃假時通知，寫出改了哪幾天；同一個人連續修改只留最新一則。'],['lvChgM','主管劃假','其他主管新增、修改或取消自己的劃假時通知。'],
     ['lvSum','劃假截止摘要','劃假截止時通知一次：送出人數、未送出的人，以及可上班人數不足的天數（有設補位抽籤門檻時）。'],['ann','主管公告','其他主管發送公告時通知；自己發的不通知。'],
     ...(w.sid?[PUSH_SHIFT]:[])];
-  if(w.pend)return [['acct','帳號審核結果','主管通過或退回你的申請時通知。']];
-  const all=[['pub','班表發布或更新','主管發布班表（含預約時間到）後通知；更新時動到自己的班，會寫出是哪幾天。'],['swap','換班','有人找你換班；對方同意或婉拒；主管核准或退回。'],
+  if(w.pend)return [['acct','帳號審核結果','主管通過或退回帳號申請時通知。']];
+  const all=[['pub','班表發布或更新','主管發布班表（含預約時間到）後通知；更新時動到自己的班，會寫出是哪幾天。'],['swap','換班','收到換班申請；對方同意或婉拒；主管核准或退回。'],
     ['ann','主管公告','主管發送公告時通知。'],PUSH_SHIFT,
-    ['lvOpen','劃假開放','開放劃假時通知。'],['solo','個別開放劃假','主管單獨為你開放劃假時通知。'],['lvRemind','劃假截止提醒','還沒劃假時，截止前提醒。'],['draw','補位抽籤結果','抽到你補位，或補位撤銷時通知。']];
+    ['lvOpen','劃假開放','開放劃假時通知。'],['solo','個別開放劃假','主管個別開放劃假時通知。'],['lvRemind','劃假截止提醒','還沒劃假時，截止前提醒。'],['draw','補位抽籤結果','抽中補位，或補位撤銷時通知。']];
   return w.anon?all.filter(x=>x[0]==='pub'||x[0]==='lvOpen'||x[0]==='ann').map(x=>x[0]==='pub'?[x[0],x[1],'主管發布班表（含預約時間到）後通知。']:x):all;
 }
 function pushShAt(){const v=pushPrefs().shAt;return PUSH_SHAT.some(x=>x[0]===v)?v:'n21'}
@@ -13083,14 +13123,14 @@ function swapToast(){
     if(t===null){ // 第一次：以前的申請不另外通知
       try{localStorage.setItem(key,String(maxAt));if(localStorage.getItem(swSeenKey())===null)localStorage.setItem(swSeenKey(),String(maxAt))}catch(e){}
       const wm=swWaitMe();
-      if(wm.length&&!ovShown('ovSwap'))swToastLater('<div class="ts-h">🔁 換班申請待你回覆</div><div class="ts-k">'+esc(swEventText(wm[0]))+'</div><div class="ts-n">'+(wm.length>1?'另有 '+(wm.length-1)+' 筆。':'')+'請至「🔁 換班」→「申請紀錄」同意或婉拒。</div>');
+      if(wm.length&&!ovShown('ovSwap'))swToastLater('<div class="ts-h">🔁 換班申請待回覆</div><div class="ts-k">'+esc(swEventText(wm[0]))+'</div><div class="ts-n">'+(wm.length>1?'另有 '+(wm.length-1)+' 筆。':'')+'請至「🔁 換班」→「申請紀錄」同意或婉拒。</div>');
       return;
     }
     const fresh=list.filter(r=>evAt(r)>(+t||0)&&!swIsMine(r));
     if(maxAt>(+t||0))try{localStorage.setItem(key,String(maxAt))}catch(e){}
     if(!fresh.length||ovShown('ovNotice')||ovShown('ovSwap'))return;
     const r0=fresh[0],me=swMe(),askMe=r0.st==='wb'&&r0.b===me;
-    swToastLater('<div class="ts-h">🔁 '+(askMe?'換班申請待你回覆':r0.by?'換班':'換班申請')+'</div><div class="ts-k">'+esc(swEventText(r0))+'</div>'+
+    swToastLater('<div class="ts-h">🔁 '+(askMe?'換班申請待回覆':r0.by?'換班':'換班申請')+'</div><div class="ts-k">'+esc(swEventText(r0))+'</div>'+
       '<div class="ts-n">'+(fresh.length>1?'另有 '+(fresh.length-1)+' 筆更新。':'')+(askMe?'請至「🔁 換班」→「申請紀錄」同意或婉拒。':'詳細內容列於 🔔 通知。')+'</div>');
   }else{ // 主管：新送來、等待核准的申請
     const pend=list.filter(r=>swState(r)==='wait'),maxB=pend.reduce((x,r)=>Math.max(x,r.atB||r.at||0),0);
@@ -13165,7 +13205,7 @@ function renderSwapMgr(){ // 主管：幫夥伴登記／自己申請
   document.querySelectorAll('#swTabs [data-swtab]').forEach(b=>{
     b.classList.toggle('on',b.dataset.swtab===swTab);
     if(b.dataset.swtab==='new')b.textContent='登記／申請';
-    if(b.dataset.swtab==='list')b.textContent='紀錄'+(wm?'（'+wm+' 筆待你回覆）':act?'（'+act+'）':'');
+    if(b.dataset.swtab==='list')b.textContent='紀錄'+(wm?'（'+wm+' 筆待回覆）':act?'（'+act+'）':'');
   });
   send.textContent=swMode==='proxy'?'寫入並發布':'送出';
   const keep=body.scrollTop;
@@ -13298,7 +13338,7 @@ function swNewHtml(who,proxy){
 function swCardHtml(r){
   const s=swState(r),me=swMe(),nw=evAt(r)>swSeenAt()&&!swIsMine(r);
   let h='<div class="swp-card'+(nw?' new':'')+'" data-swcard="'+esc(r.id)+'">'+
-    '<div class="swp-h"><b>'+esc(swKind(r))+'</b><span>'+esc(swPair(r))+'</span><span class="swp-st '+swStCls(s)+'">'+esc(s==='wb'&&r.b===me?'待你回覆':swStText(r))+'</span></div>'+
+    '<div class="swp-h"><b>'+esc(swKind(r))+'</b><span>'+esc(swPair(r))+'</span><span class="swp-st '+swStCls(s)+'">'+esc(s==='wb'&&r.b===me?'待回覆':swStText(r))+'</span></div>'+
     '<div class="swp-lines">'+swLinesHtml(r)+'</div>';
   if(r.msg)h+='<div class="swp-msg">留言：「'+esc(r.msg)+'」</div>';
   if(s==='rej'&&r.why)h+='<div class="swp-msg">退回原因：「'+esc(r.why)+'」</div>';
@@ -13321,7 +13361,7 @@ function swListHtml(){
   const act=list.filter(r=>SW_ACTIVE.includes(swState(r))&&!wmId.has(r.id));
   const done=list.filter(r=>!SW_ACTIVE.includes(swState(r))&&now-evAt(r)<30*864e5).sort((p,q)=>evAt(q)-evAt(p));
   let h='';
-  if(wm.length)h+='<div class="swp-sec" style="margin-top:2px">待你回覆</div>'+wm.map(swCardHtml).join('');
+  if(wm.length)h+='<div class="swp-sec" style="margin-top:2px">待回覆</div>'+wm.map(swCardHtml).join('');
   h+='<div class="swp-sec"'+(wm.length?'':' style="margin-top:2px"')+'>進行中</div>'+(act.length?act.map(swCardHtml).join(''):'<div class="swp-empty">目前沒有進行中的申請。</div>');
   if(done.length)h+='<div class="swp-sec">已結束（30 天內）</div>'+done.slice(0,20).map(swCardHtml).join('');
   return h;
@@ -13521,7 +13561,7 @@ function swNoticeHtml(){
     const s=swState(r),nw=viewerMode?((evAt(r)>seen&&!swIsMine(r))||(s==='wb'&&r.b===me)):(s==='wait'||(s==='wb'&&r.b===me));
     return '<button type="button" class="pub-nt'+(nw?' new':'')+'" '+(viewerMode||(s==='wb'&&r.b===me)?'data-swopen':'data-swrv')+'="'+esc(r.id)+'">'+
       '<span class="pub-at">'+fmtMdHm(evAt(r))+'</span><b>'+esc(swTitle(r))+'</b>'+(nw&&viewerMode?'<span class="pub-new">新</span>':'')+
-      '<span class="pub-days"><em class="sw-'+swStCls(s)+'">'+esc(s==='wb'&&r.b===me?'待你回覆':swStText(r))+'</em>'+esc(swDates(r))+'</span></button>';
+      '<span class="pub-days"><em class="sw-'+swStCls(s)+'">'+esc(s==='wb'&&r.b===me?'待回覆':swStText(r))+'</em>'+esc(swDates(r))+'</span></button>';
   }).join('');
   return h+'<div style="height:12px"></div>';
 }
@@ -13761,7 +13801,7 @@ async function claimNoteRender(){ // 登入視窗：這間店還沒有後台人�
 function openClaim(after){
   claimAfter=after||openAdminPanel;
   const em=String((authUser&&authUser.email)||'');
-  document.getElementById('claimSub').innerHTML='主管代碼「'+esc(storeCode||'')+'」還沒有後台人員。要把你（'+esc(em)+'）設成這間店的後台人員嗎？<br>系統會替這間店建一間公司，你是擁有者：之後可以新增其他後台人員，或申請加入別的公司。'+
+  document.getElementById('claimSub').innerHTML='主管代碼「'+esc(storeCode||'')+'」還沒有後台人員。要把目前登入的帳號（'+esc(em)+'）設成這間店的後台人員嗎？<br>系統會替這間店建一間公司，由這個帳號擔任擁有者：之後可以新增其他後台人員，或申請加入別的公司。'+
     (acctVerify()?'<br>這間店開了帳號驗證，要用這間店已核准的主管帳號。':'');
   renderAdminVerify('claimVerify');
   document.getElementById('claimMsg').style.display='none';
@@ -13791,7 +13831,7 @@ document.getElementById('btnClaimGo').addEventListener('click',async()=>{
     adminSession=storeCode;updateAdminBanner();acctWatchList();acctRefresh();
     if(!viewerMode&&storeCode){acctSyncRoster();setTimeout(bkDaily,6000)}
     document.getElementById('ovClaim').classList.remove('show');
-    showToast('<div class="ts-h">你是這間店的後台人員了 ✓</div><div class="ts-n">公司代號 '+esc(oc)+'，可以在後台「公司與後台人員」修改。</div>',5000,true);
+    showToast('<div class="ts-h">已設為這間店的後台人員 ✓</div><div class="ts-n">公司代號 '+esc(oc)+'，可以在後台「公司與後台人員」修改。</div>',5000,true);
     const a=claimAfter||openAdminPanel;claimAfter=null;a();
   }catch(e){
     const c=(e&&e.code)||'';
@@ -13912,13 +13952,13 @@ function renderOrg(){
     const out=o.out;
     document.getElementById('orgJoinOutState').innerHTML=out?'<div class="acct-row pend"><div class="r1"><b style="font-size:14px">已申請加入公司 '+esc(out.toCode||'')+'</b><span class="t"><button class="btn" data-joincancel="1" style="padding:3px 10px">撤回</button></span></div><div class="em">'+acctDay(out.at||0)+' 送出，等對方擁有者同意</div></div>':'';
     document.getElementById('orgJoinOutRow').style.display=out?'none':'flex';
-    document.getElementById('orgJoinNote').textContent='對方擁有者同意後，主管代碼「'+storeCode+'」（含夥伴代碼）會搬到對方公司，你也會成為對方公司的後台人員。這裡的舊備份留在目前的公司。';
+    document.getElementById('orgJoinNote').textContent='對方擁有者同意後，主管代碼「'+storeCode+'」（含夥伴代碼）會搬到對方公司，申請的帳號也會成為對方公司的後台人員。這裡的舊備份留在目前的公司。';
   }
   document.getElementById('orgAdmList').innerHTML=(o.admins||[]).map(a=>{
     const isOwn=a.role==='owner',self=a.email===me;
     const btn=isOwn?'':own&&!self?'<button class="btn" data-orgdel="'+esc(a.email)+'" style="padding:3px 10px">移除</button>':self?'<button class="btn" data-orgdel="'+esc(a.email)+'" data-self="1" style="padding:3px 10px">退出</button>':'';
     return '<div class="acct-row"><div class="r1"><b style="word-break:break-all;font-size:14px">'+esc(a.email)+'</b><span class="org-role'+(isOwn?' own':'')+'">'+(isOwn?'擁有者':'後台人員')+'</span>'+
-      (btn?'<span class="t">'+btn+'</span>':'')+'</div>'+(self?'<div class="em">你自己</div>':a.by&&!isOwn?'<div class="em">'+esc(a.by)+' 於 '+acctDay(a.at||0)+' 新增</div>':'')+'</div>';
+      (btn?'<span class="t">'+btn+'</span>':'')+'</div>'+(self?'<div class="em">目前登入的帳號</div>':a.by&&!isOwn?'<div class="em">'+esc(a.by)+' 於 '+acctDay(a.at||0)+' 新增</div>':'')+'</div>';
   }).join('')||'<div class="acct-empty">還沒有後台人員</div>';
   document.getElementById('orgAdmAddRow').style.display=own?'flex':'none';
   document.getElementById('orgAdmNote').textContent=own?'新增後，對方用這個 email 登入後台：用 Google 登入，或用 email＋密碼（第一次進後台會寄驗證信，點完連結就能進）。擁有者不能移除。':'只有擁有者能新增或移除後台人員。';
@@ -13949,7 +13989,7 @@ document.getElementById('btnOrgJoinSend').addEventListener('click',async()=>{ //
     if(!s.exists()){alert('找不到公司代號「'+c+'」，請跟對方確認。');return}
     const to=s.data().org,name=state.store||'';
     if(to===o.id){alert('這間店已經在這間公司。');return}
-    if(!confirm('申請把主管代碼「'+storeCode+'」'+(name?'（'+name+'）':'')+'加入公司「'+c+'」？\n對方擁有者同意後，這間店（含夥伴代碼）會搬到對方公司，你也會成為對方公司的後台人員。'))return;
+    if(!confirm('申請把主管代碼「'+storeCode+'」'+(name?'（'+name+'）':'')+'加入公司「'+c+'」？\n對方擁有者同意後，這間店（含夥伴代碼）會搬到對方公司，申請的帳號也會成為對方公司的後台人員。'))return;
     const at=Date.now(),em=String((authUser&&authUser.email)||'').toLowerCase(),B=FB.writeBatch(FB.db);
     B.set(FB.doc(FB.db,'orgs',to,'joins',storeCode),{store:storeCode,vc:state.viewCode||'',from:o.id,fromCode:o.code||'',name,by:em,at});
     B.set(FB.doc(FB.db,'orgs',o.id,'joinsOut',storeCode),{to,toCode:c,by:em,at});
@@ -14514,7 +14554,7 @@ async function saveCfgToTarget(newCfg){ // 寫入目前選定的代碼：自己�
     payload.config=newCfg;
     payload._p=payload._v||'';payload._v=newVerId(); // 新的一版：那邊的裝置收到後以前一版為基準合併
     const str=JSON.stringify(payload);
-    await FB.setDoc(FB.doc(FB.db,'stores',cfgTargetCode),{data:str,updatedAt:FB.serverTimestamp(),viewCode:payload.viewCode||'',lock:acctVerifyCfg(newCfg)});
+    await FB.setDoc(FB.doc(FB.db,'stores',cfgTargetCode),{data:str,updatedAt:FB.serverTimestamp(),viewCode:payload.viewCode||'',lock:acctVerifyCfg(newCfg),spec:stableStr(specOf(newCfg))}); // 後台人員：規定另存一份
     const vpay=Object.assign({},payload);delete vpay._v;delete vpay._p;
     if(payload.viewCode)await FB.setDoc(FB.doc(FB.db,'views',payload.viewCode),{data:JSON.stringify(viewPayloadOf(vpay)),updatedAt:FB.serverTimestamp(),lock:acctLockedCfg(newCfg),verify:acctVerifyCfg(newCfg)});
     cfgTargetPayload=payload;
@@ -14583,7 +14623,7 @@ document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
     const p=payloadStr(),nv=newVerId(),full=p.slice(0,-1)+',"_v":"'+nv+'","_p":"'+cloudVer+'"}';
     rememberSent(full);
     try{
-      await FB.setDoc(FB.doc(FB.db,'stores',storeCode),{data:full,updatedAt:FB.serverTimestamp(),viewCode:newCode,lock:acctVerify()});
+      await FB.setDoc(FB.doc(FB.db,'stores',storeCode),Object.assign({data:full,updatedAt:FB.serverTimestamp(),viewCode:newCode,lock:acctVerify()},specFieldNow()));
     }catch(e){state.viewCode=oldCode;throw e}
     const vp=JSON.stringify(viewPayloadOf(JSON.parse(p)));
     await FB.setDoc(FB.doc(FB.db,'views',newCode),{data:vp,updatedAt:FB.serverTimestamp(),lock:acctLocked(),verify:acctVerify()});
