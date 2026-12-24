@@ -680,6 +680,12 @@ body.editing .auto-btn{display:inline-block!important}
 .auto-bar{background:var(--paper);border:1.5px solid var(--line);border-left:4px solid var(--blue);color:var(--ink)}
 .auto-bar b{color:var(--blue)}
 .au-tgs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.mgr-org{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12px;font-weight:400;color:var(--muted,#888)}
+.mgr-org select.txt{flex:1;min-width:0;font-size:14px;padding:4px 6px}
+.mgr-orow{display:flex;align-items:center;gap:6px;margin-top:6px}
+.mgr-orow .txt{flex:1;min-width:0;font-size:14px;padding:6px 8px}
+.mgr-orow .btn{flex:0 0 auto;padding:6px 10px;font-size:14px}
+.mgr-orow small{flex:0 0 auto;font-size:11px;color:var(--muted,#888)}
 .au-rules{border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;line-height:1.55;background:color-mix(in srgb,var(--blue) 4%,var(--paper))}
 .au-rh{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
 .au-rh small{font-size:11px;color:var(--fade2,#888)}
@@ -2455,6 +2461,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
   <div class="modal">
     <div class="m-title">主管代碼管理</div>
     <div id="mgrList" class="chips" style="flex-direction:column;align-items:stretch"></div>
+    <div id="mgrOrgs" style="display:none"></div>
     <div id="mgrViewSection" style="display:none">
       <div class="hr"></div>
       <div class="sec-label">目前店家的夥伴代碼（發給夥伴，只能查看與劃假）</div>
@@ -8719,9 +8726,10 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151224.048';
+const APP_VERSION='4.1151224.049';
 const CHANGELOG=[
-  {v:'2026.12.24',ver:'4.1151224.048',add:[
+  {v:'2026.12.24',ver:'4.1151224.049',add:[
+    ['後台「主管代碼管理」新增「公司」：擁有者可以新增公司，替每個主管代碼選屬於哪間公司（夥伴代碼一起）；改名或刪除主管代碼、更換夥伴代碼時，公司的對照跟著改。店的資料與權限不變。',1],
     ['一鍵排班不用設定也能排：人數與時段照後台的覆蓋檢查規則推算（開店、中段、收班各幾人，時段提醒標到的班段不用）；〔排班〕頁上方列出店的規定、最後修改的人與時間，可「回到預設」；〔順序〕頁列出照規定推算的順序，可按「照這個開始自訂」。',1],
     ['一鍵排班新增〔順序〕頁：把日子分組（例如日～四、五六與國定假日），每組由上往下列出要排的上班時間，每天照順序排到目標人數為止；每一格可設「排不到改」另一個時間。',1],
     ['一鍵排班的〔排班〕頁新增「每天收班人數」（依星期與國定假日）：照順序排時，收班人數還不夠就先排後面的收班時段。',1]
@@ -14097,6 +14105,7 @@ document.getElementById('btnMgrRenameView').addEventListener('click',async()=>{
     catch(e){try{await FB.setDoc(FB.doc(FB.db,'leaves',oldCode),{})}catch(e2){}} // 刪不掉就清空，舊代碼查不到任何劃假
     try{await FB.deleteDoc(FB.doc(FB.db,'rosters',oldCode))}catch(e){} // 舊代碼的選名字名單（含人員名字）
     try{await FB.deleteDoc(FB.doc(FB.db,'links',oldCode))}catch(e){}
+    await codeOrgMove(oldCode,newCode); // 公司對照跟著改
     lastWritten=cloudAcked=p;cloudVer=nv;rememberVer(nv,p);viewAcked=vp;
     acctSyncRoster(); // 新代碼的選名字名單、主管代碼登入對照：立即寫，不等下次存檔（新人才不會看到「名單尚未建立」）
     moveCodeKeys(oldCode,newCode);
@@ -14144,16 +14153,17 @@ async function mgrLoadCloud(){ // 列出雲端上的主管代碼（含其他裝�
   mgrCloudBusy=true;
   try{
     const qs=await FB.getDocs(FB.collection(FB.db,'stores'));
-    mgrCloud=qs.docs.filter(d=>!d.id.includes('_')&&!isReservedCode(d.id)).map(d=>{let st='';try{st=JSON.parse(d.data().data||'{}').store||''}catch(e){}return {code:d.id,store:st}});
+    mgrCloud=qs.docs.filter(d=>!d.id.includes('_')&&!isReservedCode(d.id)).map(d=>{let st='',vc=d.data().viewCode||'';try{const o=JSON.parse(d.data().data||'{}');st=o.store||'';vc=o.viewCode||vc}catch(e){}return {code:d.id,store:st,vc}});
   }catch(e){mgrCloud=null}
   mgrCloudBusy=false;
   if(document.getElementById('ovMgrPanel').classList.contains('show'))renderMgrList(true);
   if(document.getElementById('ovAdmin').classList.contains('show'))renderCfgTargetOptions();
 }
 function renderMgrList(fromCloud){
-  if(!fromCloud){mgrCloud=null;mgrLoadCloud()}
+  if(!fromCloud){mgrCloud=null;mgrLoadCloud();orgLoad()}
   const hist=getCodeHistory().map(h=>({code:h.code,mine:1}));
-  (mgrCloud||[]).forEach(c=>{const h=hist.find(x=>x.code===c.code);if(h)h.store=c.store;else hist.push({code:c.code,store:c.store})});
+  (mgrCloud||[]).forEach(c=>{const h=hist.find(x=>x.code===c.code);if(h){h.store=c.store;h.vc=c.vc}else hist.push({code:c.code,store:c.store,vc:c.vc})});
+  renderMgrOrgs();
   if(mgrCloud)for(let i=hist.length-1;i>=0;i--)if(!mgrCloud.some(c=>c.code===hist[i].code)&&hist[i].code!==storeCode)hist.splice(i,1); // 雲端上已不存在的代碼不列
   const box=document.getElementById('mgrList');
   if(!hist.length){box.innerHTML='<div class="small-note">'+(adminUser?'正在讀取雲端上的主管代碼…':'這台裝置目前沒有紀錄。')+'</div>';return}
@@ -14161,13 +14171,88 @@ function renderMgrList(fromCloud){
     const cur=h.code===storeCode;
     return '<div style="display:flex;gap:6px;align-items:center;border:1.5px solid var(--grid);border-radius:8px;padding:8px 10px;margin-bottom:6px">'+
       '<span style="flex:1;font-weight:700;word-break:break-all">'+esc(h.code)+(cur?'　<span style="color:var(--blue);font-size:12px">（目前使用中）</span>':'')+
-        (h.store||!h.mine?'<span style="display:block;font-weight:400;font-size:12px;color:var(--muted,#888)">'+esc(h.store||'')+(h.mine?'':(h.store?'・':'')+'其他裝置建立')+'</span>':'')+'</span>'+
+        (h.store||!h.mine?'<span style="display:block;font-weight:400;font-size:12px;color:var(--muted,#888)">'+esc(h.store||'')+(h.mine?'':(h.store?'・':'')+'其他裝置建立')+'</span>':'')+
+        (orgList?'<label class="mgr-org">公司<select class="txt" data-mgr-org="'+esc(h.code)+'" data-vc="'+esc(h.vc||'')+'"><option value="">還沒有公司</option>'+
+          orgList.map(o=>'<option value="'+esc(o.id)+'"'+((codeOrgMap[h.code]||{}).org===o.id?' selected':'')+'>'+esc(orgName(o))+'</option>').join('')+'</select></label>':'')+'</span>'+
       (cur?'':'<button class="btn" style="padding:5px 8px" data-mgr-switch="'+esc(h.code)+'">切換</button>')+
       '<button class="btn" style="padding:5px 8px" data-mgr-rename="'+esc(h.code)+'">重新命名</button>'+
       '<button class="btn danger" style="padding:5px 8px" data-mgr-del="'+esc(h.code)+'">刪除</button>'+
       '</div>';
   }).join('');
 }
+/* 公司（B1，4.1151224.049）：orgs/{內部編號}＝公司資料（名稱、公司代號、擁有者），codes/{代碼}＝主管代碼、夥伴代碼屬於哪間公司。
+   店的資料本身不動；目前只有擁有者看得到、設定得了（讀不到 orgs＝不是擁有者，或規則還沒發布）。 */
+let orgList=null,codeOrgMap={};
+async function orgLoad(){
+  if(!adminUser||!FB||!FB.getDocs)return;
+  try{
+    const qs=await FB.getDocs(FB.collection(FB.db,'orgs'));
+    orgList=qs.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.at||0)-(b.at||0));
+    const cs=await FB.getDocs(FB.collection(FB.db,'codes')),m={};cs.docs.forEach(d=>{m[d.id]=d.data()});codeOrgMap=m;
+  }catch(e){orgList=null}
+  if(document.getElementById('ovMgrPanel').classList.contains('show'))renderMgrList(true);
+}
+function orgName(o){return o?(o.name||o.code||o.id):''} // 名稱可以留空：顯示公司代號
+async function codeOrgSet(code,vc,org){ // 主管代碼與它的夥伴代碼一起設定公司；org 空白＝拿掉
+  const by=(adminUser&&adminUser.email)||'',at=Date.now();
+  for(const [c,kind] of [[code,'store'],[vc,'view']]){
+    if(!c)continue;
+    const r=FB.doc(FB.db,'codes',c);
+    if(org){const v={org,kind,store:code,at,by};await FB.setDoc(r,v);codeOrgMap[c]=v}
+    else{await FB.deleteDoc(r);delete codeOrgMap[c]}
+  }
+}
+async function codeOrgMove(oldC,newC,patch){ // 代碼改名：公司對照跟著搬（沒有對照就不動；失敗不影響改名）
+  try{
+    const s=await FB.getDoc(FB.doc(FB.db,'codes',oldC));if(!s.exists())return;
+    const v=Object.assign({},s.data(),patch||{});
+    await FB.setDoc(FB.doc(FB.db,'codes',newC),v);await FB.deleteDoc(FB.doc(FB.db,'codes',oldC));
+    codeOrgMap[newC]=v;delete codeOrgMap[oldC];
+  }catch(e){}
+}
+async function codeOrgPatch(c,patch){try{const r=FB.doc(FB.db,'codes',c),s=await FB.getDoc(r);if(s.exists()){await FB.setDoc(r,patch,{merge:true});codeOrgMap[c]=Object.assign({},s.data(),patch)}}catch(e){}}
+async function codeOrgDrop(c){try{if(c){await FB.deleteDoc(FB.doc(FB.db,'codes',c));delete codeOrgMap[c]}}catch(e){}}
+function renderMgrOrgs(){ // 擁有者：公司清單、改名稱與公司代號、新增公司
+  const box=document.getElementById('mgrOrgs');
+  if(!orgList){box.style.display='none';box.innerHTML='';return}
+  box.style.display='';
+  const n=id=>Object.values(codeOrgMap).filter(v=>v.org===id&&v.kind==='store').length;
+  box.innerHTML='<div class="hr"></div><div class="sec-label">公司（只有擁有者看得到）</div>'+
+    '<div class="small-note" style="margin-top:0">每個主管代碼可以選屬於哪間公司（夥伴代碼一起）。名稱可以留空，會顯示公司代號；主管與夥伴都看不到。</div>'+
+    orgList.map(o=>'<div class="mgr-orow"><input class="txt" data-org-code="'+esc(o.id)+'" value="'+esc(o.code||'')+'" aria-label="公司代號"><input class="txt" data-org-name="'+esc(o.id)+'" value="'+esc(o.name||'')+'" placeholder="名稱（可留空）" aria-label="公司名稱">'+
+      '<button class="btn" data-org-save="'+esc(o.id)+'">儲存</button><small>'+n(o.id)+' 間店</small></div>').join('')+
+    '<div class="mgr-orow"><input class="txt" id="orgNewCode" placeholder="公司代號（可留空）"><input class="txt" id="orgNewName" placeholder="名稱（可留空）"><button class="btn primary" id="btnOrgAdd">新增公司</button></div>';
+}
+document.getElementById('mgrOrgs').addEventListener('click',async ev=>{
+  const sv=ev.target.closest('[data-org-save]'),add=ev.target.closest('#btnOrgAdd');
+  if(!sv&&!add)return;
+  const id=sv?sv.dataset.orgSave:'o'+genCodeSuffix(10);
+  let code=normCode((sv?document.querySelector('[data-org-code="'+id+'"]'):document.getElementById('orgNewCode')).value);
+  const name=(sv?document.querySelector('[data-org-name="'+id+'"]'):document.getElementById('orgNewName')).value.trim().slice(0,30);
+  if(!code&&add)code=genCode();
+  if(!codeOk(code)){alert('公司代號限用'+CODE_RULE+'。');return}
+  if(orgList.some(o=>o.id!==id&&o.code===code)){alert('公司代號「'+code+'」已經有公司在用，請換一個。');return}
+  try{
+    const by=(adminUser&&adminUser.email)||'';
+    if(add){
+      const v={name,code,owner:by,at:Date.now(),by};
+      await FB.setDoc(FB.doc(FB.db,'orgs',id),v);
+      if(by)await FB.setDoc(FB.doc(FB.db,'orgs',id,'admins',by),{email:by,role:'owner',at:Date.now()});
+      orgList.push(Object.assign({id},v));showToast('已新增公司「'+(name||code)+'」');
+    }else{
+      await FB.setDoc(FB.doc(FB.db,'orgs',id),{name,code},{merge:true});
+      const o=orgList.find(x=>x.id===id);if(o){o.name=name;o.code=code}showToast('已儲存公司「'+(name||code)+'」');
+    }
+    renderMgrList(true);
+  }catch(e){alert(e&&e.code==='permission-denied'?'只有擁有者可以設定公司（或 Firestore 規則還沒發布）。':'儲存失敗，請確認網路連線。')}
+});
+document.getElementById('mgrList').addEventListener('change',async ev=>{
+  const sel=ev.target.closest('[data-mgr-org]');if(!sel)return;
+  sel.disabled=true;
+  try{await codeOrgSet(sel.dataset.mgrOrg,sel.dataset.vc||'',sel.value);showToast(sel.value?'已設定「'+sel.dataset.mgrOrg+'」屬於「'+orgName(orgList.find(o=>o.id===sel.value))+'」':'已拿掉「'+sel.dataset.mgrOrg+'」的公司')}
+  catch(e){alert(e&&e.code==='permission-denied'?'只有擁有者可以設定公司（或 Firestore 規則還沒發布）。':'設定失敗，請確認網路連線。')}
+  renderMgrList(true);
+});
 document.getElementById('mgrList').addEventListener('click',async ev=>{
   const sw=ev.target.closest('[data-mgr-switch]');
   const rn=ev.target.closest('[data-mgr-rename]');
@@ -14209,6 +14294,7 @@ document.getElementById('mgrList').addEventListener('click',async ev=>{
         try{await FB.setDoc(FB.doc(FB.db,'links',vc),{mgr:newCode})}catch(e){} // 後台人員用夥伴代碼開後台時，找到改名後的主管代碼
       }
       try{await FB.deleteDoc(FB.doc(FB.db,'gates',oldCode))}catch(e){} // 舊代碼的登入對照
+      await codeOrgMove(oldCode,newCode,{store:newCode});if(vc)await codeOrgPatch(vc,{store:newCode}); // 公司對照跟著改
       if(vc&&FB.getDocs)try{ // 帳號裡記的主管代碼（設為主管時自動切換用）改成新的
         const qs=await FB.getDocs(FB.collection(FB.db,'views',vc,'members'));
         for(const d of qs.docs)if(d.data().mc===oldCode)await FB.setDoc(d.ref,{mc:newCode},{merge:true});
@@ -14673,6 +14759,7 @@ document.getElementById('btnConfirmDelCode').addEventListener('click',async()=>{
       try{await FB.deleteDoc(FB.doc(FB.db,'links',pairedView))}catch(e){}
     }
     try{await FB.deleteDoc(FB.doc(FB.db,'gates',code))}catch(e){} // 主管代碼登入畫面用的對照
+    await codeOrgDrop(code);if(pairedView)await codeOrgDrop(pairedView); // 公司對照
     try{await FB.deleteDoc(FB.doc(FB.db,'moved',code))}catch(e){} // 這個名字以前改名留下的去向（同名重建過）
     removeCodeHistory(code);
     if(storeCode===code){
