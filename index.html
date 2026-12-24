@@ -753,6 +753,19 @@ body.editing .auto-btn{display:inline-block!important}
 .au-shs{margin-top:6px;padding:6px;border-radius:8px;background:color-mix(in srgb,var(--blue) 6%,transparent)}
 .au-pc .chip,.au-shs .chip{font-size:13px;padding:5px 9px}
 .au-pc .chip.on,.au-shs .chip.on{background:var(--blue);border-color:var(--blue);color:var(--onBlue)}
+.au-hbn{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:700;font-size:14px;margin-bottom:4px}
+.au-x{background:none;border:0;font:inherit;font-size:13px;font-weight:400;color:var(--fade2,#888);padding:2px 4px;cursor:pointer;white-space:nowrap}
+.au-hbd{font-size:13px;color:var(--fade2,#888);margin:0 0 6px;line-height:1.5}
+.au-hbp{margin-top:6px;padding:6px 8px;border-radius:8px;background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.au-hbp .au-hbn{font-size:13px;margin-bottom:4px}
+.au-hbp .au-pc .chip{min-width:34px;justify-content:center;text-align:center}
+.au-hbr{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px}
+.au-hbr .au-sel{flex:1;min-width:0;width:auto;font-size:15px;padding:6px 8px;height:auto}
+.au-hbu{font-size:13px;align-self:center}
+.au-hbf{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.au-hbadd{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.au-hba{text-align:left;font:inherit;font-size:13px;color:var(--ink);background:var(--paper);border:1.5px dashed var(--grid);border-radius:8px;padding:8px 10px;cursor:pointer;line-height:1.5}
+.au-hba b{display:block;font-size:14px}
 .au-shs .chip:not(.on){color:var(--fade2,#888);text-decoration:line-through}
 .pub-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 6px;padding:6px 10px;border-radius:8px;font-size:13px;line-height:1.5}
 .pub-bar span{flex:1;min-width:12em}
@@ -2113,6 +2126,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <button type="button" class="pg-t" data-pgt="1" role="tab">順序</button>
       <button type="button" class="pg-t" data-pgt="2" role="tab">班段</button>
       <button type="button" class="pg-t" data-pgt="3" role="tab">人員</button>
+      <button type="button" class="pg-t" data-pgt="4" role="tab">進階</button>
     </div>
     <section class="pg on" role="tabpanel">
       <div class="au-rules" id="auRules"></div>
@@ -2128,7 +2142,7 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="small-note" id="auClNote"></div>
       <div class="sec-label">排班對象</div>
       <div class="small-note" id="auWho" style="margin-top:2px"></div>
-      <div class="small-note">先排正職（月休照額度、盡量連休；國定假日也是正職優先），不夠再排計時。整天特休、事假直接填入；劃了整天不能上的日子填「指定休息」；只請一段假時，排一個包住請假時段的班。補位抽籤抽中的人優先排。</div>
+      <div class="small-note">先排正職（月休照額度；國定假日也是正職優先），不夠再排計時；休假與班段的排法在〔進階〕。整天特休、事假直接填入；劃了整天不能上的日子填「指定休息」；只請一段假時，排一個包住請假時段的班。補位抽籤抽中的人優先排。</div>
     </section>
     <section class="pg" role="tabpanel">
       <div class="small-note" style="margin-top:0">每天由上往下排到目標人數為止；收班人數還不夠時，先排後面的收班時段。「排不到改」：原本的時間沒有人能上，改排這個時間。沒有分到組的日子照店的規定推算（列在最下面）；同時段的第二人（例如帶新人）請手動排。</div>
@@ -2141,6 +2155,10 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
     <section class="pg" role="tabpanel">
       <div class="small-note" style="margin-top:0">開店、收班只排有標記的人；早班、晚班是偏好（都不選＝不限）；「班段」可選這個人能上的班段。支援要點「要排」才會排。</div>
       <div id="auPeople"></div>
+    </section>
+    <section class="pg" role="tabpanel">
+      <div class="small-note" style="margin-top:0">一鍵排班怎麼安排休假與班段。預設＝原本的排法；不需要的項目可以刪除（刪除＝不管這項），「＋ 新增」可以加回來或加其他項目。</div>
+      <div id="auHb"></div>
     </section>
     <div class="m-actions">
       <button class="btn primary" id="btnAuGo">開始排班</button>
@@ -3241,9 +3259,10 @@ html.dark .tour-tip{border:1px solid #4a4e56;background:#2a2d34}
       <div class="sec-label">排班</div>
       <ul class="hul">
         <li>按「🔒 排班」解鎖後方可編輯，再按一次即鎖定。</li>
-        <li><b>⚡ 一鍵排班</b>　解鎖後出現在工具列，不用設定也能排：人數、時段都照後台的覆蓋檢查規則推算（開店、中段、收班各幾人，紅字日至少「紅字日人數」；時段提醒標到的班段不用）。視窗分成四頁：〔排班〕上方唯讀列出店的規定、最後修改的人與時間、「回到預設」，下面選擇範圍（整個月或指定日期）、每日目標人數與每天收班人數（一～日、國定假日各一格；空白＝照店的規定）；〔順序〕把日子分組，每組由上往下列出要排的上班時間，每天照順序排到目標人數為止，收班人數不夠時先排後面的收班時段，「排不到改」＝原本的時間沒有人能上時改排的時間，沒有分到組的日子照規定推算，可按「照這個開始自訂」；〔班段〕依星期勾選要用的班段；〔人員〕設定每個人能不能開店、收班，偏好早班或晚班，以及能上的班段，支援要點「要排」才會排。設定會記住，也可按「只存設定」。已排好的格子不動，只補空格。排完直接回到班表：日期上標出要留意的日子（藍色「−1」＝人數還差幾人，點了看可以找誰；紅、黃「！」同覆蓋檢查與連續上班），完整清單按草稿列的「結果」。正職盡量連著上同一種班；連續上班天數接著上個月月底與下個月月初已排的班計算；國定假日正職優先上班，要重新計算連續天數時，先在前面的平日排休；上個月底已連上 6 天、這個月第一天就是國定假日時，那天不排，結果會列出。</li>
-        <li>排法：先排正職，月休照額度、盡量連休，其餘日子上班（國定假日也是正職優先）；只排一段日期時，月休依這段日期占當月空格的比例分配。目標人數或覆蓋檢查規則還不夠時再排計時，計時之間平均分配，任 7 天至少休 2 天。</li>
-        <li>挑班段時先符合覆蓋檢查規則；開店只排規則要的人數，其他人分散到不同班段、早晚平衡；參考偏好與時段提醒，開店、收班盡量輪流，避免前一天收班、隔天開店。</li>
+        <li><b>⚡ 一鍵排班</b>　解鎖後出現在工具列，不用設定也能排：人數、時段都照後台的覆蓋檢查規則推算（開店、中段、收班各幾人，紅字日至少「紅字日人數」；時段提醒標到的班段不用）。視窗分成五頁：〔排班〕上方唯讀列出店的規定、最後修改的人與時間、「回到預設」，下面選擇範圍（整個月或指定日期）、每日目標人數與每天收班人數（一～日、國定假日各一格；空白＝照店的規定）；〔順序〕把日子分組，每組由上往下列出要排的上班時間，每天照順序排到目標人數為止，收班人數不夠時先排後面的收班時段，「排不到改」＝原本的時間沒有人能上時改排的時間，沒有分到組的日子照規定推算，可按「照這個開始自訂」；〔班段〕依星期勾選要用的班段；〔人員〕設定每個人能不能開店、收班，偏好早班或晚班，以及能上的班段，支援要點「要排」才會排；〔進階〕設定休假與班段的排法（見下一點）。設定會記住，也可按「只存設定」。已排好的格子不動，只補空格。排完直接回到班表：日期上標出要留意的日子（藍色「−1」＝人數還差幾人，點了看可以找誰；紅、黃「！」同覆蓋檢查與連續上班），完整清單按草稿列的「結果」。正職盡量連著上同一種班；連續上班天數接著上個月月底與下個月月初已排的班計算；國定假日正職優先上班，要重新計算連續天數時，先在前面的平日排休；上個月底已連上 6 天、這個月第一天就是國定假日時，那天不排，結果會列出。</li>
+        <li>排法：先排正職，月休照額度，其餘日子上班（國定假日也是正職優先）；只排一段日期時，月休依這段日期占當月空格的比例分配。目標人數或覆蓋檢查規則還不夠時再排計時，計時之間平均分配。</li>
+        <li>〔進階〕預設：正職月休盡量連休 2 天（可改 3 天）、週末休假輪流、連著上同一類班；計時休息任 7 天休 2 天（可改成人不夠時任 7 天休 1 天，結果會列出）；盡量避免前一天收班、隔天開店（可改成不排）；開店、收班輪流。不需要的項目可以刪除，「＋ 新增」可加：指定兩人不要同一天休、指定星期幾休、計時每週最多幾天。固定不變：正職最多連上 6 天；國定假日正職盡量上班，月休排在平日。</li>
+        <li>挑班段時先符合覆蓋檢查規則；開店只排規則要的人數，其他人分散到不同班段、早晚平衡；參考偏好與時段提醒，以及〔進階〕的排法。</li>
         <li>劃假：整天不能上填「指定休息」（看得出是對方指定的，不是排休）；整天特休、事假直接填入；只請一段假時，排一個包住請假時段的班（例如 13:30～22:00，其中 17:00～22:00 特休）。補位抽籤抽中的人當天視為可上班，優先排入。</li>
         <li>排出來的格子以<b>虛線框</b>標示（草稿），不會自動發布。班表上方可看「結果」（人數不足的日子與當天還可以找的人、每人的上班天數與月休或時數）、「重排」（全部或選擇日期，只重排還沒手動改過的格子）、「保留」或「全部復原」。草稿在按「保留」之前不寫進班表：登入帳號時只有這個帳號看得到（換手機也在），沒登入時只存在這台裝置；鎖定排班或重新整理後草稿仍在，再次解鎖可繼續。發布時還有草稿會先詢問。</li>
         <li><b>發布</b>　班表經「發布」後開放夥伴查看。新的月份預設為草稿，班表上方顯示目前狀態（尚未發布／有修改尚未發布／已發布）。</li>
@@ -3604,6 +3623,19 @@ function normSplit(s){ // 補齊並檢查分段設定，不合理就回到預設
 }
 const AUTO_DEF={tg:[null,null,null,null,null,null,null],hol:null}; // 一鍵排班的每日目標人數：日、一…六，國定假日；null＝照店的規定推算
 const AUTO_OLD_TG='5,4,4,4,4,5,5|5'; // 047 以前的預設值：存檔剛好是這個，當成沒設定
+const HB_DEF={rest:2,red:1,same:1,p7:2,co:'avoid',rot:1}; // 一鍵排班〔進階〕的預設（＝原本的排法）；沒有的鍵＝刪除了（p7 不能刪）
+function normHb(h){ // null＝沒改過（照預設）
+  if(!h||typeof h!=='object'||Array.isArray(h))return null;
+  const o={},okId=v=>typeof v==='string'&&v.length>0&&v.length<40;
+  if(h.rest===2||h.rest===3)o.rest=h.rest;
+  ['red','same','rot'].forEach(k=>{if(h[k])o[k]=1});
+  o.p7=h.p7===1?1:2;
+  if(h.co==='avoid'||h.co==='never')o.co=h.co;
+  if(Array.isArray(h.pair)){const seen=new Set();o.pair=h.pair.filter(p=>Array.isArray(p)&&p.length===2&&okId(p[0])&&okId(p[1])&&p[0]!==p[1]).map(p=>p.slice().sort()).filter(p=>{const k=p.join('|');if(seen.has(k))return false;seen.add(k);return true}).slice(0,30)}
+  if(h.wday&&typeof h.wday==='object'){o.wday={};Object.keys(h.wday).filter(okId).slice(0,60).forEach(id=>{o.wday[id]=[...new Set((Array.isArray(h.wday[id])?h.wday[id]:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<=6))].sort()})}
+  if(h.wmax&&typeof h.wmax==='object'){o.wmax={};Object.keys(h.wmax).filter(okId).slice(0,60).forEach(id=>{const n=Math.round(+h.wmax[id]);if(n>=1&&n<=6)o.wmax[id]=n})}
+  return stableStr(o)===stableStr(HB_DEF)?null:o;
+}
 function normAutoCfg(a){
   a=a||{};const cl=n=>Math.max(0,Math.min(30,Math.round(+n||0)));
   const off={};if(a.off&&typeof a.off==='object')Object.keys(a.off).forEach(k=>{const v=(a.off[k]||[]).map(Number).filter(n=>n>=0&&n<=7);if(v.length)off[k]=v});
@@ -3619,7 +3651,7 @@ function normAutoCfg(a){
   const nv=v=>v==null||v===''?null:cl(v);
   let tg=Array.isArray(a.tg)&&a.tg.length===7?a.tg.map(nv):AUTO_DEF.tg.slice(),hol=a.hol!=null&&a.hol!==''?cl(a.hol):AUTO_DEF.hol;
   if(tg.join(',')+'|'+hol===AUTO_OLD_TG){tg=AUTO_DEF.tg.slice();hol=null}
-  return {tg,hol,off,cl:cls,sl,by:typeof a.by==='string'?a.by.slice(0,40):'',at:+a.at||0}; // off：班段 's-e' → 不用的日子（0 日…6 六、7 國定假日）
+  return {tg,hol,off,cl:cls,sl,hb:normHb(a.hb),by:typeof a.by==='string'?a.by.slice(0,40):'',at:+a.at||0}; // off：班段 's-e' → 不用的日子（0 日…6 六、7 國定假日）
 }
 function autoPK(p){return p[0]+'-'+p[1]}
 var autoDraft=null; // 一鍵排班的草稿 {k:月份, map:Map('sid:d'→自動排的內容), res:最近一次結果}；只在這台裝置、重新整理後就是一般的格子
@@ -8788,9 +8820,11 @@ document.getElementById('btnInstallGuide').addEventListener('click',()=>{
    更新次數自目前大版本上線起，每上傳一次 index.html 加 1，換日不歸零，到下一個大版本才重新計數（4.0 在 11/26 是 014）。
    每次更新：APP_VERSION 改成「4.115MMDD.次數」，CHANGELOG 最上面同一天的那筆 ver 跟著改；新的一天加一筆。
    add＝新增功能，fix＝問題改善；項目寫成 [文字, 1] 表示只有主管會用到（夥伴代碼不顯示） */
-const APP_VERSION='4.1151224.051';
+const APP_VERSION='4.1151224.052';
 const CHANGELOG=[
-  {v:'2026.12.24',ver:'4.1151224.051',add:[
+  {v:'2026.12.24',ver:'4.1151224.052',add:[
+    ['一鍵排班新增〔進階〕頁：月休連休（盡量 2 天或 3 天）、週末休假輪流、正職連著上同一類班、計時休息（任 7 天休 2 天，或人不夠時任 7 天休 1 天）、前一天收班隔天開店（盡量避免或不排）、開店收班輪流，可以改或刪除，預設跟原本的排法一樣。',1],
+    ['〔進階〕的「＋ 新增」可加：指定兩人不要同一天休、指定星期幾休、計時每週最多幾天。',1],
     ['還沒有後台人員的店（例如用「建立新店家」建的），第一次按「後台設定」時，登入後可以把自己設成這間店的後台人員；建立新店家本身照舊，不用登入。',1],
     ['「公司與後台人員」新增公司代號修改、把這間店申請加入其他公司，以及同意或拒絕別間公司的加入申請。',1],
     ['後台改成看公司：能進後台的是這間店所屬公司的後台人員，只看得到、設定得了自己公司的店（選主管代碼、管理主管代碼、備份與還原、回收區）；在後台新增的主管代碼自動歸到同一間公司。',1],
@@ -9596,6 +9630,7 @@ function autoAvail(sid,d,drawn){ // null＝整天不能上；{leave:k}＝整天�
 }
 function autoRun(from,to){
   const N=daysInMonth(),C=cfg(),ac=C.auto,T=autoTimes(),openT=T.openT,closeT=T.closeT;
+  const hb=ac.hb||HB_DEF; // 〔進階〕的排法
   const rules=C.rules.filter(r=>r.on&&r.kind!=='redMin'),redR=C.rules.find(r=>r.on&&r.kind==='redMin');
   const warns=C.warnRules.filter(w=>w.on);
   const presF=C.presetsCommon.slice(),presP=C.presetsCommon.concat(C.presetsPart);
@@ -9695,8 +9730,9 @@ function autoRun(from,to){
       if(x.end+a.real>6)sc+=(x.end+a.real-6)*1000; // 下個月已排的班接起來會超過連 6
       else if(x.end+a.all>6)sc+=400; // 下個月月初是國定假日：月底先休，假日才能上班
     });
+    const fwk=(st,d)=>{const c=P[st.id][d];return !!(c&&((c.fix&&isShift(c.e))||c.part||(c.free&&!R[st.id].has(d)&&!PL[st.id].off.has(d))))}; // 這天會上班
     for(const d of days){
-      const fw=fulls.filter(st=>{const c=P[st.id][d];return c&&((c.fix&&isShift(c.e))||c.part||(c.free&&!R[st.id].has(d)&&!PL[st.id].off.has(d)))}).length;
+      const fw=fulls.filter(st=>fwk(st,d)).length;
       const short=tgt(d)-fw-partSupply[d]-otherFixed[d];if(short>0)sc+=short*short*80;
       sc+=Math.pow(fw-ideal[d],2)*6;
       if(fulls.length>=2&&fw===0)sc+=300; // 整天沒有正職
@@ -9705,22 +9741,28 @@ function autoRun(from,to){
     fulls.forEach(st=>{
       const S=R[st.id],NO=PL[st.id].off;
       const isOff=x=>{if(S.has(x)||NO.has(x))return true;const c=P[st.id][x];return !!(c&&(c.forced||(c.fix&&(c.e.t==='rest'||c.e.t==='desig'))))};
-      S.forEach(d=>{const a=isOff(d-1),b=isOff(d+1);if(!a&&!b)sc+=14;else if(a&&b)sc+=4}); // 單休扣分；連休三天以上小扣分
+      if(hb.rest===2)S.forEach(d=>{const a=isOff(d-1),b=isOff(d+1);if(!a&&!b)sc+=14;else if(a&&b)sc+=4}); // 單休扣分；連休三天以上小扣分
+      else if(hb.rest===3)S.forEach(d=>{let L=1;for(let x=d-1;x>=d-4&&isOff(x);x--)L++;for(let x=d+1;x<=d+4&&isOff(x);x++)L++;sc+=L===1?14:L===2?6:L===3?0:3*(L-3)}); // 盡量連休 3 天
+      const wp=(hb.wday&&hb.wday[st.id])||[];if(wp.length)days.forEach(d=>{if(wp.includes(weekday(d))&&fwk(st,d))sc+=25}); // 指定星期幾休
       reds.push([...S].filter(d=>isRed(d)).length);
     });
-    const mean=reds.reduce((a,b)=>a+b,0)/(reds.length||1);
-    reds.forEach(v=>{sc+=Math.pow(v-mean,2)*10});
+    if(hb.red){const mean=reds.reduce((a,b)=>a+b,0)/(reds.length||1);reds.forEach(v=>{sc+=Math.pow(v-mean,2)*10})} // 週末休假輪流
+    (hb.pair||[]).forEach(([a,b])=>{ // 指定兩人不要同一天休（兩位都是正職）
+      const A=fulls.find(x=>x.id===a),B=fulls.find(x=>x.id===b);if(!A||!B)return;
+      for(const d of days)if(!fwk(A,d)&&!fwk(B,d))sc+=80;
+    });
     return sc;
   }
   function fullInit(){
     const R={};
     fulls.forEach(st=>{
-      const S=new Set(),cd=cand[st.id],c=cd.slice().sort((a,b)=>(tgt(a)-tgt(b))+(rnd()-.5)*3);
+      const wp=(hb.wday&&hb.wday[st.id])||[],pw=d=>wp.includes(weekday(d))?1:0; // 指定星期幾休：先放這幾天
+      const S=new Set(),cd=cand[st.id],c=cd.slice().sort((a,b)=>(tgt(a)-tgt(b))-(pw(a)-pw(b))*3+(rnd()-.5)*3);
       for(const d of c){
         if(S.size>=need[st.id])break;
         if(S.has(d))continue;
         S.add(d);
-        if(S.size<need[st.id]){const nb=cd.includes(d+1)&&!S.has(d+1)?d+1:(cd.includes(d-1)&&!S.has(d-1)?d-1:null);if(nb)S.add(nb)}
+        for(let k=1;k<(hb.rest||1)&&S.size<need[st.id];k++){const nb=cd.includes(d+k)&&!S.has(d+k)?d+k:(cd.includes(d-k)&&!S.has(d-k)?d-k:null);if(nb)S.add(nb);else break} // 連休
       }
       R[st.id]=S;
     });
@@ -9758,15 +9800,25 @@ function autoRun(from,to){
     if(c.fix||c.lv)return countsTowardStreak(c.e);
     return !!(c.part||c.skip||c.work);
   };
-  const ok7=(sid,d)=>{ // 加上這天後，含這天的每個 7 天區間最多上 5 天
-    for(let k=d-6;k<=d;k++){let n=0;for(let j=k;j<k+7;j++){if(j===d||wOn(sid,j))n++}if(n>5)return false}
+  const ok7=(sid,d,mx=5)=>{ // 加上這天後，含這天的每個 7 天區間最多上 mx 天（任 7 天休 2 天＝5；人不夠時休 1 天＝6）
+    for(let k=d-6;k<=d;k++){let n=0;for(let j=k;j<k+7;j++){if(j===d||wOn(sid,j))n++}if(n>mx)return false}
     return true;
   };
+  const capOk=(sid,d)=>{ // 計時每週最多幾天（週一到週日）
+    const m=hb.wmax&&hb.wmax[sid];if(!m)return true;
+    const s0=d-((weekday(d)+6)%7);let n=1;for(let j=s0;j<s0+7;j++){if(j!==d&&wOn(sid,j))n++}
+    return n<=m;
+  };
+  const offOn=(id,d)=>{const c=P[id]&&P[id][d];if(c)return !!(c.rest||c.natOff||c.forced||c.lv||(c.fix&&!isShift(c.e)));const e=entryOf(id,d);return !!e&&!isShift(e)}; // 這天已確定休
+  const pairNeed=(st,d)=>(hb.pair||[]).some(p=>p.includes(st.id)&&offOn(p[0]===st.id?p[1]:p[0],d)); // 指定的另一位這天休：這位優先上
+  const wdayOf=(st,d)=>!!(hb.wday&&(hb.wday[st.id]||[]).includes(weekday(d))); // 指定這個星期休：最後才排
+  const looseL=[];
   const opts=(st,d)=>{ // 這個人這天可排的班段
     const c=P[st.id][d];if(!c)return [];
-    if(c.part)return c.opts;
+    const noCo=hb.co==='never'&&prevEnd(st.id,d)>=closeT; // 前一天收班：今天不排開店
+    if(c.part)return noCo?c.opts.filter(p=>viewP(st,d,p).s>openT):c.opts;
     const av=c.av;
-    return pres(st,d).filter(p=>(!av||av.fit(p[0],p[1]))&&okFlag(st,p));
+    return pres(st,d).filter(p=>(!av||av.fit(p[0],p[1]))&&okFlag(st,p)&&!(noCo&&p[0]<=openT));
   };
   const viewP=(st,d,p)=>{const c=P[st.id][d];return c&&c.part?workView({t:'shift',s:p[0],e:p[1],al:[c.part.t,c.part.t2]}):{s:p[0],e:p[1]}}; // 實際在店的時段
   const canOpen=(st,d)=>opts(st,d).some(p=>viewP(st,d,p).s<=openT),canClose=(st,d)=>opts(st,d).some(p=>viewP(st,d,p).e>=closeT);
@@ -9788,9 +9840,11 @@ function autoRun(from,to){
     const P0=parts.filter(st=>{const c=P[st.id][d];return c&&c.part}); // 部分請假：當天要上班
     const fixedW=staff.filter(st=>{const c=P[st.id][d];return c&&c.fix&&isShift(c.e)});
     let needN=tgt(d)-(W.length+P0.length+fixedW.length+otherFixed[d]);
-    const pool=parts.filter(st=>{const c=P[st.id][d];return c&&c.free&&opts(st,d).length&&(c.drawn||ok7(st.id,d))});
+    const pool=parts.filter(st=>{const c=P[st.id][d];return c&&c.free&&opts(st,d).length&&(c.drawn||(capOk(st.id,d)&&ok7(st.id,d,hb.p7===1?6:5)))});
     const pick=P0.slice();
-    const order=()=>pool.filter(s=>!pick.includes(s)).sort((a,b)=>((P[b.id][d].drawn?1:0)-(P[a.id][d].drawn?1:0))*10+(pCount[a.id]/pAv[a.id]-pCount[b.id]/pAv[b.id])+(rnd()-.5)*.08);
+    const loose=s=>!P[s.id][d].drawn&&!ok7(s.id,d); // 人不夠時才排：任 7 天只休 1 天
+    const pen=s=>(loose(s)?100:0)+(wdayOf(s,d)?5:0)-(pairNeed(s,d)?3:0);
+    const order=()=>pool.filter(s=>!pick.includes(s)).sort((a,b)=>((P[b.id][d].drawn?1:0)-(P[a.id][d].drawn?1:0))*10+(pen(a)-pen(b))+(pCount[a.id]/pAv[a.id]-pCount[b.id]/pAv[b.id])+(rnd()-.5)*.08);
     const fixedCap=fn=>fixedW.filter(st=>{const r=fullRange(P[st.id][d].e);return fn==='o'?r.s<=openT:r.e>=closeT}).length+
       others.filter(st=>{const e=entryOf(st.id,d);if(!isShift(e))return false;const r=fullRange(e);return fn==='o'?r.s<=openT:r.e>=closeT}).length;
     const want=wantOf(d),slotAt={}; // 照時段順序排：每個人這天的開始時間
@@ -9810,10 +9864,10 @@ function autoRun(from,to){
           const fp=s0==null||(which!=='both'&&which!==k)?null:fitP(st,s0,x.cl);if(!fp)return;
           const v=viewP(st,d,fp),mid=(v.s+v.e)/2;
           let c=pen;const ps=prevS(st.id,d);
-          if(st.type==='full'&&ps!=null)c+=Math.abs(s0-ps)/60*6; // 正職跟前一天的上班時間差越多扣越多
-          if(s0<=openT&&prevEnd(st.id,d)>=closeT)c+=45; // 前一天收班、今天開店
+          if(hb.same&&st.type==='full'&&ps!=null)c+=Math.abs(s0-ps)/60*6; // 正職跟前一天的上班時間差越多扣越多
+          if(hb.co&&s0<=openT&&prevEnd(st.id,d)>=closeT)c+=45; // 前一天收班、今天開店
           if(st.pref==='am'&&mid>=cut)c+=25;if(st.pref==='pm'&&mid<cut)c+=25;
-          if(s0<=openT)c+=opens[st.id]*3;if(x.cl)c+=closes[st.id]*3;
+          if(hb.rot){if(s0<=openT)c+=opens[st.id]*3;if(x.cl)c+=closes[st.id]*3}
           if(best==null||c<best.c)best={c,s:s0};
         });
         return best;
@@ -9837,9 +9891,9 @@ function autoRun(from,to){
       must.forEach((st,i)=>{const j=bestA?bestA[i]:-1;if(j>=0){usedJ.add(j);slotAt[st.id]=M[i][j].s}});
       left.forEach((x,j)=>{ // 剩下的格子照清單順序找計時（原本的時間都排不到，才用排不到改的時間）
         if(usedJ.has(j))return;
-        const fair=s=>pCount[s.id]/pAv[s.id]*40;
-        const pickOne=which=>order().map(s=>({s,c:sCost(s,x,which)})).filter(o=>o.c).sort((a,b)=>(a.c.c+fair(a.s))-(b.c.c+fair(b.s)))[0];
-        const o=pickOne('main')||pickOne('alt');
+        const fair=s=>pCount[s.id]/pAv[s.id]*40+pen(s)*20;
+        const pickOne=(which,lo)=>order().filter(s=>lo||!loose(s)).map(s=>({s,c:sCost(s,x,which)})).filter(o=>o.c).sort((a,b)=>(a.c.c+fair(a.s))-(b.c.c+fair(b.s)))[0];
+        const o=pickOne('main')||pickOne('alt')||pickOne('main',1)||pickOne('alt',1); // 任 7 天只休 1 天的人：原本的時間、排不到改的時間都找不到別人才排
         if(!o)return;
         pick.push(o.s);slotAt[o.s.id]=o.c.s;usedJ.add(j);
       });
@@ -9850,13 +9904,15 @@ function autoRun(from,to){
     while(W.concat(pick).filter(st=>canOpen(st,d)).length+fixedCap('o')<openMin){const c=order().find(s=>canOpen(s,d));if(!c)break;pick.push(c);needN--}
     while(needN>0){const c=order()[0];if(!c)break;pick.push(c);needN--}
     }
-    pick.forEach(s=>{const c=P[s.id][d];if(!c.part)c.work=1;pCount[s.id]++});
+    pick.forEach(s=>{const c=P[s.id][d];if(c.free&&loose(s))looseL.push({sid:s.id,d});if(!c.part)c.work=1;pCount[s.id]++});
     parts.forEach(s=>{const c=P[s.id][d];if(c&&c.free&&!c.work)c.rest=1});
     if(needN>0){ // 人不夠：列出當天還可以找誰
       const alt=[];
       others.filter(st=>st.type==='sup').forEach(st=>{const e=entryOf(st.id,d),x=leaveDayOf(st.id,state.y,state.m,d);if((!e||e.t==='rest')&&!(x&&x.m==='all'))alt.push(staffName(st)+'（支援）')});
       fulls.forEach(st=>{const c=P[st.id][d];if(c&&c.rest)alt.push(staffName(st)+'（當天排休，月休要改到別天）')});
-      parts.forEach(st=>{const c=P[st.id][d];if(c&&c.rest&&opts(st,d).length&&!ok7(st.id,d))alt.push(staffName(st)+'（再上會超過任 7 天休 2 天）')});
+      parts.forEach(st=>{const c=P[st.id][d];if(!(c&&c.rest&&opts(st,d).length))return;
+        if(!capOk(st.id,d))alt.push(staffName(st)+'（這週已排 '+hb.wmax[st.id]+' 天）');
+        else if(!ok7(st.id,d,hb.p7===1?6:5))alt.push(staffName(st)+(hb.p7===1?'（再上會 7 天沒有休息）':'（再上會超過任 7 天休 2 天）'));});
       short.push({d,want:tgt(d),got:tgt(d)-needN,alt});
     }
     // ── ③ 挑班段 ──
@@ -9884,10 +9940,9 @@ function autoRun(from,to){
           const st=workers[i],v=viewP(st,d,p),mid=(v.s+v.e)/2;
           if(st.pref==='am'&&mid>=cut)sc+=25;if(st.pref==='pm'&&mid<cut)sc+=25;
           warns.forEach(w=>{if(w.days.includes(wd)&&w.times.includes(w.field==='start'?p[0]:p[1]))sc+=30});
-          if(v.s<=openT&&prevEnd(st.id,d)>=closeT)sc+=45; // 前一天收班、今天開店
-          if(st.type==='full'){const ps=prevS(st.id,d);if(ps!=null)sc+=Math.abs(v.s-ps)/60*4} // 正職盡量連著上同一種班
-          if(v.s<=openT)sc+=opens[st.id]*3;
-          if(v.e>=closeT)sc+=closes[st.id]*3;
+          if(hb.co&&v.s<=openT&&prevEnd(st.id,d)>=closeT)sc+=45; // 前一天收班、今天開店
+          if(hb.same&&st.type==='full'){const ps=prevS(st.id,d);if(ps!=null)sc+=Math.abs(v.s-ps)/60*4} // 正職盡量連著上同一種班
+          if(hb.rot){if(v.s<=openT)sc+=opens[st.id]*3;if(v.e>=closeT)sc+=closes[st.id]*3} // 開店、收班輪流
           if(st.type!=='full'&&(p[1]-p[0])<240)sc+=6;
         });
         return sc;
@@ -9914,6 +9969,7 @@ function autoRun(from,to){
       const r0=R.miss[0];
       const helps=st=>opts(st,d).some(p=>{const v=viewP(st,d,p);return r0.kind==='start'?r0.times.includes(v.s):r0.kind==='endAfter'?v.e>=r0.times[0]:(v.s<=r0.times[0]&&v.e>r0.times[0])});
       const c=order().find(helps);if(!c)break;
+      if(loose(c))looseL.push({sid:c.id,d});
       pick.push(c);const cc=P[c.id][d];cc.work=1;cc.rest=0;pCount[c.id]++;workers.push(c);added++;
       R=assign();
     }
@@ -9938,7 +9994,10 @@ function autoRun(from,to){
   const drawnUsed=cells.filter(x=>P[x.sid][x.d].drawn&&isShift(x.e)).map(x=>({sid:x.sid,d:x.d}));
   const noFull=fulls.length?days.filter(d=>!fulls.some(st=>{const c=P[st.id][d];return c&&isShift(c.fix?c.e:c.e)})):[];
   const tgts={};days.forEach(d=>{tgts[d]=tgt(d)});
-  return {cells,manual,notes,short,ruleMiss,drawnUsed,over,noFull,cap,tgts,from,to};
+  const isOffF=(id,d)=>{const c=P[id]&&P[id][d];if(c){if(c.skip)return false;if(c.fix)return !isShift(c.e);return !((c.work||c.part)&&c.e&&isShift(c.e))}const e=entryOf(id,d);return !!e&&!isShift(e)};
+  const ms=monthStaff(),inM=id=>ms.some(s=>s.id===id);
+  const pairHit=(hb.pair||[]).filter(([a,b])=>inM(a)&&inM(b)).map(([a,b])=>({a,b,ds:days.filter(d=>isOffF(a,d)&&isOffF(b,d))})).filter(x=>x.ds.length);
+  return {cells,manual,notes,short,ruleMiss,drawnUsed,over,noFull,cap,tgts,from,to,loose:looseL,pairHit};
 }
 /* 草稿：記下每格自動排的內容；之後手動改過（內容不一樣了）的格子就不算草稿，復原、重排都不動它 */
 function autoUid(){const u=(FB&&FB.auth&&FB.auth.currentUser)||authUser;return u&&u.uid&&FB&&storeCode?u.uid:''}
@@ -10038,9 +10097,10 @@ function autoOpen(mode){
     '<tr><th>收班</th>'+AU_COLS.map(w=>inp('data-aucl="'+w+'"',ac.cl[w]==null?'':ac.cl[w],cm)).join('')+'</tr>';
   document.getElementById('auClNote').textContent='「國」＝國定假日。空白＝照店的規定（灰色數字）；收班人數不夠時，先排後面的收班時段。';
   document.getElementById('auRules').innerHTML=auRulesHtml();
-  auSet={off:JSON.parse(JSON.stringify(ac.off||{})),ppl:{},sl:JSON.parse(JSON.stringify(ac.sl||[]))}; // 這次視窗裡的設定（開始排班或只存設定時才寫回）
+  auSet={off:JSON.parse(JSON.stringify(ac.off||{})),ppl:{},sl:JSON.parse(JSON.stringify(ac.sl||[])),hb:JSON.parse(JSON.stringify(ac.hb||HB_DEF))}; // 這次視窗裡的設定（開始排班或只存設定時才寫回）
+  auHbAddOpen=false;
   monthStaff().forEach(x=>{auSet.ppl[x.id]={noOpen:!!x.noOpen,noClose:!!x.noClose,pref:x.pref||'',autoSup:!!x.autoSup,noShift:(x.noShift||[]).slice()}});
-  auWhoRender();auSlotsRender();auShiftsRender();auPeopleRender();
+  auWhoRender();auSlotsRender();auShiftsRender();auPeopleRender();auHbRender();
   auSyncRange();
   const o=document.getElementById('ovAuto');pgReset(o.querySelector('[data-pgroot]'));o.classList.add('show');
 }
@@ -10071,7 +10131,7 @@ function auRulesHtml(){ // 〔排班〕頁上方：店的規定（後台設定�
   const wd=autoDefTarget(1,false),we=autoDefTarget(6,false);
   return '<div class="au-rh"><b>店的規定</b><small>後台設定，這裡只能看</small></div>'+
     '<div>'+(parts.length?esc(parts.join('・')):'後台沒有開啟覆蓋檢查規則。')+'</div>'+
-    '<div class="au-rd">不用設定也能排：人數空白＝照規定（平日 '+wd+' 人'+(we!==wd?'、六日與國定假日 '+we+' 人':'')+'），時段照規定推算；要細調再看〔順序〕〔班段〕〔人員〕。</div>'+
+    '<div class="au-rd">不用設定也能排：人數空白＝照規定（平日 '+wd+' 人'+(we!==wd?'、六日與國定假日 '+we+' 人':'')+'），時段照規定推算；要細調再看〔順序〕〔班段〕〔人員〕〔進階〕。</div>'+
     '<div class="au-rm"><span>'+(ac.at?'最後修改：'+esc(ac.by||'主管')+'，'+fmtDateTimeShort(ac.at):'還沒有人修改，照店的規定')+'</span><button type="button" class="btn" id="btnAuReset">回到預設</button></div>';
 }
 function fmtDateTimeShort(t){const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
@@ -10173,12 +10233,79 @@ document.getElementById('auPeople').addEventListener('click',ev=>{
     else if(k==='sh')auOpenSid=auOpenSid===b.dataset.sid?null:b.dataset.sid;}
   auPeopleRender();auWhoRender();auSyncRange();
 });
+/* 〔進階〕：一鍵排班的排法。auSet.hb 有的鍵＝要排班照顧的項目；刪除＝拿掉這個鍵；「＋ 新增」從 HB_ITEMS 加回來（add＝加入時的值） */
+const HB_ITEMS=[
+  {k:'rest',g:'正職',n:'月休連休',opts:[[2,'盡量 2 天'],[3,'盡量 3 天']],add:2},
+  {k:'red',g:'正職',n:'週末休假輪流',d:'正職輪流在週末休假，不集中在同幾個人。',add:1},
+  {k:'same',g:'正職',n:'連著上同一類班',d:'正職盡量連著上同一類班（早、中、晚），不要每天換。',add:1},
+  {k:'p7',g:'計時',n:'計時休息',opts:[[2,'任 7 天休 2 天'],[1,'人不夠時任 7 天休 1 天']],fix:1},
+  {k:'wmax',g:'計時',n:'計時每週最多幾天',d:'週一到週日算一週，含上個月底、下個月初已排的班。',add:{}},
+  {k:'pair',g:'指定人員',n:'指定兩人不要同一天休',d:'盡量不要同一天休；排不開時結果會列出來。',add:[]},
+  {k:'wday',g:'指定人員',n:'指定星期幾休',d:'盡量在選的星期休。',add:{}},
+  {k:'co',g:'班段',n:'前一天收班、隔天開店',opts:[['avoid','盡量避免'],['never','不排']],add:'avoid'},
+  {k:'rot',g:'班段',n:'開店、收班輪流',d:'每個人開店、收班的次數盡量平均。',add:1}
+];
+const AU_WD=[1,2,3,4,5,6,0];
+let auHbAddOpen=false;
+function auHbRender(){
+  const h=auSet.hb,ms=monthStaff(),nm=id=>{const st=ms.find(x=>x.id===id);return st?staffName(st):null};
+  const on=HB_ITEMS.filter(it=>h[it.k]!=null),off=HB_ITEMS.filter(it=>h[it.k]==null);
+  let html='',g0='';
+  on.forEach(it=>{
+    if(it.g!==g0){html+='<div class="sec-label">'+it.g+'</div>';g0=it.g}
+    html+='<div class="au-p"><div class="au-hbn"><span>'+it.n+'</span>'+(it.fix?'':'<button type="button" class="au-x" data-hbdel="'+it.k+'">刪除</button>')+'</div>';
+    if(it.d)html+='<div class="au-hbd">'+it.d+'</div>';
+    if(it.opts)html+='<div class="au-pc">'+it.opts.map(([v,t])=>'<button type="button" class="chip'+(h[it.k]===v?' on':'')+'" data-hbv="'+it.k+'" data-v="'+v+'">'+t+'</button>').join('')+'</div>';
+    if(it.k==='pair')html+=auHbPairs(h.pair,nm,ms);
+    if(it.k==='wday')html+=auHbPeople('wday',h.wday,nm,autoStaff());
+    if(it.k==='wmax')html+=auHbPeople('wmax',h.wmax,nm,autoStaff().filter(st=>st.type!=='full'));
+    html+='</div>';
+  });
+  html+='<div class="au-hbf">'+(off.length?'<button type="button" class="btn" id="btnHbAdd">＋ 新增'+(auHbAddOpen?' ▴':' ▾')+'</button>':'')+'<button type="button" class="btn" id="btnHbReset">回到預設</button></div>';
+  if(auHbAddOpen&&off.length)html+='<div class="au-hbadd">'+off.map(it=>'<button type="button" class="au-hba" data-hbadd="'+it.k+'"><b>＋ '+it.n+'</b>'+(it.d||it.opts.map(o=>o[1]).join('／'))+'</button>').join('')+'</div>';
+  html+='<div class="small-note">固定：正職最多連上 6 天；國定假日正職盡量上班，月休排在平日。</div>';
+  document.getElementById('auHb').innerHTML=html;
+}
+function auHbPairs(L,nm,ms){ // 指定兩人不要同一天休：已設的組＋加一組
+  const rows=L.filter(p=>nm(p[0])&&nm(p[1])).map(p=>'<div class="au-hbp"><div class="au-hbn"><span>'+esc(nm(p[0]))+'、'+esc(nm(p[1]))+'</span><button type="button" class="au-x" data-hbpdel="'+p.join('|')+'">刪除</button></div></div>').join('');
+  const opt=j=>ms.map((st,i)=>'<option value="'+st.id+'"'+(i===j?' selected':'')+'>'+esc(staffName(st))+'</option>').join('');
+  return rows+(ms.length>=2?'<div class="au-hbr"><select class="txt au-sel" id="hbPa">'+opt(0)+'</select><select class="txt au-sel" id="hbPb">'+opt(1)+'</select><button type="button" class="btn" id="btnHbPair">加入</button></div>':'');
+}
+function auHbPeople(k,M,nm,cands){ // 指定星期幾休、計時每週最多幾天：每人一格＋加人
+  const rows=Object.keys(M).filter(id=>nm(id)).map(id=>'<div class="au-hbp"><div class="au-hbn"><span>'+esc(nm(id))+'</span><button type="button" class="au-x" data-hbrm="'+k+'" data-sid="'+id+'">刪除</button></div><div class="au-pc">'+
+    (k==='wday'?AU_WD.map(w=>'<button type="button" class="chip'+(M[id].includes(w)?' on':'')+'" data-hbw="'+id+'" data-w="'+w+'">'+WD[w]+'</button>').join('')
+      :[1,2,3,4,5].map(n=>'<button type="button" class="chip'+(M[id]===n?' on':'')+'" data-hbm="'+id+'" data-n="'+n+'">'+n+'</button>').join('')+'<span class="au-hbu">天</span>')+'</div></div>').join('');
+  const left=cands.filter(st=>!(st.id in M));
+  return rows+(left.length?'<div class="au-hbr"><select class="txt au-sel" id="hbAdd_'+k+'">'+left.map(st=>'<option value="'+st.id+'">'+esc(staffName(st))+'</option>').join('')+'</select><button type="button" class="btn" data-hbpadd="'+k+'">加入</button></div>':(cands.length?'':'<div class="au-hbd">'+(k==='wmax'?'這個月沒有計時或支援。':'這個月還沒有人員。')+'</div>'));
+}
+document.getElementById('auHb').addEventListener('click',ev=>{
+  const t=ev.target.closest('button');if(!t)return;
+  const h=auSet.hb,ds=t.dataset;
+  if(ds.hbdel)delete h[ds.hbdel];
+  else if(ds.hbv)h[ds.hbv]=isNaN(+ds.v)?ds.v:+ds.v;
+  else if(t.id==='btnHbAdd')auHbAddOpen=!auHbAddOpen;
+  else if(ds.hbadd){const it=HB_ITEMS.find(x=>x.k===ds.hbadd);h[it.k]=JSON.parse(JSON.stringify(it.add));auHbAddOpen=false}
+  else if(t.id==='btnHbReset'){auSet.hb=JSON.parse(JSON.stringify(HB_DEF));auHbAddOpen=false;showToast('〔進階〕已回到預設，按「只存設定」或「開始排班」才會存起來。',3500)}
+  else if(t.id==='btnHbPair'){
+    const a=document.getElementById('hbPa').value,b=document.getElementById('hbPb').value;
+    if(a===b){showToast('請選兩位不同的人。',2500);return}
+    const p=[a,b].sort();if(!h.pair.some(x=>x[0]===p[0]&&x[1]===p[1]))h.pair.push(p);
+  }
+  else if(ds.hbpdel){const k=ds.hbpdel;h.pair=h.pair.filter(x=>x.join('|')!==k)}
+  else if(ds.hbw){const L=h.wday[ds.hbw],w=+ds.w,i=L.indexOf(w);if(i<0)L.push(w);else L.splice(i,1)}
+  else if(ds.hbm)h.wmax[ds.hbm]=+ds.n;
+  else if(ds.hbrm)delete h[ds.hbrm][ds.sid];
+  else if(ds.hbpadd){const k=ds.hbpadd,id=document.getElementById('hbAdd_'+k).value;if(id)h[k][id]=k==='wday'?[]:3}
+  else return;
+  const sc=document.getElementById('auHb').closest('section'),top=sc?sc.scrollTop:0;
+  auHbRender();if(sc)sc.scrollTop=top;
+});
 function auSaveSet(){ // 寫回：每日目標人數、班段的星期（後台設定裡的 auto），每個人的條件（人員資料）
   const tg=[null,null,null,null,null,null,null];let hol=null;
   document.querySelectorAll('#auTg [data-autg]').forEach(i=>{const v=i.value.trim()===''?null:Math.max(0,Math.min(30,Math.round(+i.value||0)));if(i.dataset.autg==='hol')hol=v;else tg[+i.dataset.autg]=v}); // 空白＝照店的規定
   const cl=Array(8).fill(null);document.querySelectorAll('#auTg [data-aucl]').forEach(i=>{if(i.value.trim()!=='')cl[+i.dataset.aucl]=Math.max(0,Math.min(30,Math.round(+i.value||0)))});
   const sl=auSet.sl.map(g=>({days:g.days.slice().sort((a,b)=>a-b),list:g.list.map(x=>x.alt!=null?{s:x.s,alt:x.alt}:{s:x.s})})).filter(g=>g.days.length||g.list.length);
-  const old=cfg().auto,nw={tg,hol,off:auSet.off,cl,sl},sig=o=>stableStr({tg:o.tg,hol:o.hol,off:o.off||{},cl:o.cl,sl:o.sl||[]});
+  const old=cfg().auto,nw={tg,hol,off:auSet.off,cl,sl,hb:normHb(auSet.hb)},sig=o=>stableStr({tg:o.tg,hol:o.hol,off:o.off||{},cl:o.cl,sl:o.sl||[],hb:o.hb||null});
   const same=sig(old)===sig(normAutoCfg(nw)); // 設定沒變：不改最後修改的記錄
   state.config=state.config||{};state.config.auto=Object.assign(nw,same?{by:old.by||'',at:old.at||0}:{by:auWho(),at:Date.now()});
   Object.keys(auSet.ppl).forEach(id=>{const st=state.staff.find(x=>x.id===id),o=auSet.ppl[id];if(!st)return;
@@ -10210,6 +10337,9 @@ function autoWarns(r){ // 一鍵排班結果「需要留意」的每一項（HTM
   if((r.noFull||[]).length)warn.push('沒有正職上班：'+r.noFull.map(d=>state.m+'/'+d).join('、'));
   if((r.cap||[]).length)warn.push('時段順序的格數比目標人數少，只排到清單的格數：'+r.cap.map(x=>state.m+'/'+x.d+'（目標 '+x.want+'，排 '+x.n+'）').join('、'));
   r.notes.forEach(x=>warn.push(esc(nm(x.sid)+' '+x.txt)));
+  const LS={};(r.loose||[]).forEach(x=>{(LS[x.sid]=LS[x.sid]||[]).push(x.d)});
+  Object.keys(LS).forEach(id=>warn.push(esc(nm(id))+' 人不夠，任 7 天只休 1 天：'+LS[id].map(d=>state.m+'/'+d).join('、')));
+  (r.pairHit||[]).forEach(x=>warn.push(esc(nm(x.a)+'、'+nm(x.b))+' 同一天休：'+x.ds.map(d=>state.m+'/'+d).join('、')));
   r.manual.forEach(x=>warn.push(esc(md(x.d)+' '+nm(x.sid)+'：'+x.why+'，留給主管排')));
   return warn;
 }
